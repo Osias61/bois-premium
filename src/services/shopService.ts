@@ -1,0 +1,582 @@
+import { INITIAL_CATALOG_PRODUCTS } from "@/data/initialProducts";
+import { isSupabaseConfigured, supabase } from "@/integrations/supabase/client";
+import type {
+  CartItem,
+  EmailLog,
+  Order,
+  OrderCustomerDetails,
+  OrderItem,
+  OrderStatus,
+  Product,
+  ProductInput,
+} from "@/types";
+
+const LOCAL_PRODUCTS_KEY = "bois_premium_products_v1";
+const LOCAL_ORDERS_KEY = "bois_premium_orders_v1";
+const LOCAL_EMAILS_KEY = "bois_premium_emails_v1";
+const MERCHANT_EMAIL = "commandes@bois-premium.fr";
+
+interface DbProductRow {
+  id: string;
+  name: string;
+  slug: string;
+  category: string;
+  price_cents: number;
+  compare_at_price_cents: number | null;
+  discount_percent: number | null;
+  rating: number | null;
+  reviews_count: number | null;
+  availability: string;
+  essence: string;
+  log_length: string;
+  volume: string;
+  weight_approx: string | null;
+  drying: string | null;
+  moisture_level: string | null;
+  pci: string | null;
+  ash_rate: string | null;
+  quality: string | null;
+  log_type: string | null;
+  origin: string | null;
+  conditioning: string | null;
+  usage_timing: string | null;
+  ignition_behavior: string | null;
+  combustion_performance: string | null;
+  short_summary: string;
+  description: string;
+  image_url: string;
+  stock: number;
+  is_active: boolean;
+  created_at: string;
+  updated_at: string;
+}
+
+function mapDbProduct(row: DbProductRow): Product {
+  return {
+    id: row.id,
+    name: row.name,
+    slug: row.slug,
+    category: row.category,
+    priceCents: row.price_cents,
+    compareAtPriceCents: row.compare_at_price_cents,
+    discountPercent: row.discount_percent,
+    rating: row.rating !== null ? Number(row.rating) : null,
+    reviewsCount: row.reviews_count,
+    availability: row.availability,
+    essence: row.essence,
+    logLength: row.log_length,
+    volume: row.volume,
+    weightApprox: row.weight_approx,
+    drying: row.drying,
+    moistureLevel: row.moisture_level,
+    pci: row.pci,
+    ashRate: row.ash_rate,
+    quality: row.quality,
+    logType: row.log_type,
+    origin: row.origin,
+    conditioning: row.conditioning,
+    usageTiming: row.usage_timing,
+    ignitionBehavior: row.ignition_behavior,
+    combustionPerformance: row.combustion_performance,
+    shortSummary: row.short_summary,
+    description: row.description,
+    imageUrl: row.image_url,
+    stock: row.stock,
+    isActive: row.is_active,
+    createdAt: row.created_at,
+    updatedAt: row.updated_at,
+  };
+}
+
+function toDbProductPayload(input: ProductInput) {
+  return {
+    name: input.name,
+    slug: input.slug,
+    category: input.category,
+    price_cents: input.priceCents,
+    compare_at_price_cents: input.compareAtPriceCents,
+    discount_percent: input.discountPercent,
+    rating: input.rating,
+    reviews_count: input.reviewsCount ?? 0,
+    availability: input.availability,
+    essence: input.essence,
+    log_length: input.logLength,
+    volume: input.volume,
+    weight_approx: input.weightApprox,
+    drying: input.drying,
+    moisture_level: input.moistureLevel,
+    pci: input.pci,
+    ash_rate: input.ashRate,
+    quality: input.quality,
+    log_type: input.logType,
+    origin: input.origin,
+    conditioning: input.conditioning,
+    usage_timing: input.usageTiming,
+    ignition_behavior: input.ignitionBehavior,
+    combustion_performance: input.combustionPerformance,
+    short_summary: input.shortSummary,
+    description: input.description,
+    image_url: input.imageUrl,
+    stock: input.stock,
+    is_active: input.isActive,
+  };
+}
+
+function getLocalProducts(): Product[] {
+  const raw = localStorage.getItem(LOCAL_PRODUCTS_KEY);
+  if (!raw) {
+    localStorage.setItem(LOCAL_PRODUCTS_KEY, JSON.stringify(INITIAL_CATALOG_PRODUCTS));
+    return INITIAL_CATALOG_PRODUCTS;
+  }
+  try {
+    const parsed = JSON.parse(raw) as Product[];
+    return Array.isArray(parsed) ? parsed : INITIAL_CATALOG_PRODUCTS;
+  } catch {
+    return INITIAL_CATALOG_PRODUCTS;
+  }
+}
+
+function saveLocalProducts(products: Product[]): void {
+  localStorage.setItem(LOCAL_PRODUCTS_KEY, JSON.stringify(products));
+}
+
+function getLocalOrders(): Order[] {
+  const raw = localStorage.getItem(LOCAL_ORDERS_KEY);
+  if (!raw) return [];
+  try {
+    const parsed = JSON.parse(raw) as Order[];
+    return Array.isArray(parsed) ? parsed : [];
+  } catch {
+    return [];
+  }
+}
+
+function saveLocalOrders(orders: Order[]): void {
+  localStorage.setItem(LOCAL_ORDERS_KEY, JSON.stringify(orders));
+}
+
+function getLocalEmailLogs(): EmailLog[] {
+  const raw = localStorage.getItem(LOCAL_EMAILS_KEY);
+  if (!raw) return [];
+  try {
+    const parsed = JSON.parse(raw) as EmailLog[];
+    return Array.isArray(parsed) ? parsed : [];
+  } catch {
+    return [];
+  }
+}
+
+function saveLocalEmailLogs(logs: EmailLog[]): void {
+  localStorage.setItem(LOCAL_EMAILS_KEY, JSON.stringify(logs));
+}
+
+export async function fetchPublicProducts(): Promise<Product[]> {
+  if (isSupabaseConfigured && supabase) {
+    const { data, error } = await supabase
+      .from("products")
+      .select("*")
+      .eq("is_active", true)
+      .order("price_cents", { ascending: true });
+
+    if (error) {
+      throw new Error("Impossible de charger le catalogue des produits.");
+    }
+    return (data as DbProductRow[]).map(mapDbProduct);
+  }
+
+  return getLocalProducts()
+    .filter((p) => p.isActive)
+    .sort((a, b) => a.priceCents - b.priceCents);
+}
+
+export async function fetchProductBySlug(slug: string): Promise<Product | null> {
+  if (isSupabaseConfigured && supabase) {
+    const { data, error } = await supabase
+      .from("products")
+      .select("*")
+      .eq("slug", slug)
+      .eq("is_active", true)
+      .maybeSingle();
+
+    if (error) {
+      throw new Error("Impossible de charger la fiche produit.");
+    }
+    return data ? mapDbProduct(data as DbProductRow) : null;
+  }
+
+  return getLocalProducts().find((p) => p.slug === slug && p.isActive) ?? null;
+}
+
+export async function fetchAllProductsAdmin(): Promise<Product[]> {
+  if (isSupabaseConfigured && supabase) {
+    const { data, error } = await supabase
+      .from("products")
+      .select("*")
+      .order("created_at", { ascending: false });
+
+    if (error) {
+      throw new Error("Impossible de charger les produits administrateur.");
+    }
+    return (data as DbProductRow[]).map(mapDbProduct);
+  }
+
+  return getLocalProducts();
+}
+
+export async function saveProductAdmin(input: ProductInput, id?: string): Promise<Product> {
+  if (isSupabaseConfigured && supabase) {
+    const payload = toDbProductPayload(input);
+    const query = id
+      ? supabase.from("products").update(payload).eq("id", id).select("*").single()
+      : supabase.from("products").insert(payload).select("*").single();
+
+    const { data, error } = await query;
+    if (error) {
+      throw new Error(error.message || "Erreur lors de l'enregistrement du produit.");
+    }
+    return mapDbProduct(data as DbProductRow);
+  }
+
+  const now = new Date().toISOString();
+  const products = getLocalProducts();
+  if (id) {
+    const updated = products.map((p) =>
+      p.id === id ? { ...input, id, createdAt: p.createdAt, updatedAt: now } : p,
+    );
+    saveLocalProducts(updated);
+    return updated.find((p) => p.id === id)!;
+  }
+
+  const created: Product = {
+    ...input,
+    id: crypto.randomUUID(),
+    createdAt: now,
+    updatedAt: now,
+  };
+  saveLocalProducts([created, ...products]);
+  return created;
+}
+
+export async function bulkUpsertProductsAdmin(inputs: ProductInput[]): Promise<number> {
+  if (inputs.length === 0) return 0;
+
+  if (isSupabaseConfigured && supabase) {
+    const payloads = inputs.map(toDbProductPayload);
+    const { error } = await supabase
+      .from("products")
+      .upsert(payloads, { onConflict: "slug" });
+
+    if (error) {
+      throw new Error(error.message || "Erreur lors de l'import en masse.");
+    }
+    return inputs.length;
+  }
+
+  const now = new Date().toISOString();
+  const existing = [...getLocalProducts()];
+
+  for (const input of inputs) {
+    const idx = existing.findIndex((p) => p.slug === input.slug);
+    if (idx >= 0) {
+      existing[idx] = {
+        ...input,
+        id: existing[idx].id,
+        createdAt: existing[idx].createdAt,
+        updatedAt: now,
+      };
+    } else {
+      existing.unshift({
+        ...input,
+        id: crypto.randomUUID(),
+        createdAt: now,
+        updatedAt: now,
+      });
+    }
+  }
+
+  saveLocalProducts(existing);
+  return inputs.length;
+}
+
+export async function seedInitialCatalogAdmin(): Promise<number> {
+  const inputs: ProductInput[] = INITIAL_CATALOG_PRODUCTS.map(
+    ({ id: _id, createdAt: _c, updatedAt: _u, ...rest }) => rest,
+  );
+  return bulkUpsertProductsAdmin(inputs);
+}
+
+export async function deleteProductAdmin(id: string): Promise<void> {
+  if (isSupabaseConfigured && supabase) {
+    const { error } = await supabase.from("products").delete().eq("id", id);
+    if (error) {
+      throw new Error("Impossible de supprimer ce produit.");
+    }
+    return;
+  }
+
+  const remaining = getLocalProducts().filter((p) => p.id !== id);
+  saveLocalProducts(remaining);
+}
+
+export interface CreateOrderResult {
+  orderId: string;
+  orderNumber: string;
+  totalCents: number;
+  status: OrderStatus;
+}
+
+export async function createCustomerOrder(
+  customer: OrderCustomerDetails,
+  cartItems: CartItem[],
+): Promise<CreateOrderResult> {
+  if (cartItems.length === 0) {
+    throw new Error("Votre panier est vide.");
+  }
+
+  if (isSupabaseConfigured && supabase) {
+    const { data, error } = await supabase.rpc("create_order_secure", {
+      p_customer_name: customer.customerName,
+      p_customer_email: customer.customerEmail,
+      p_customer_phone: customer.customerPhone,
+      p_delivery_address: customer.deliveryAddress,
+      p_delivery_postal_code: customer.deliveryPostalCode,
+      p_delivery_city: customer.deliveryCity,
+      p_delivery_notes: customer.deliveryNotes,
+      p_items: cartItems.map((item) => ({
+        product_id: item.product.id,
+        quantity: item.quantity,
+      })),
+    });
+
+    if (error || !data) {
+      throw new Error(
+        error?.message || "Nous n'avons pas pu valider votre commande. Réessayez.",
+      );
+    }
+
+    const result = data as {
+      order_id: string;
+      order_number: string;
+      total_cents: number;
+      status: OrderStatus;
+    };
+
+    // Déclenche optionnellement l'Edge Function si déployée (sinon les email_logs sont déjà en base)
+    supabase.functions
+      .invoke("send-order-emails", { body: { orderId: result.order_id } })
+      .catch(() => {});
+
+    return {
+      orderId: result.order_id,
+      orderNumber: result.order_number,
+      totalCents: result.total_cents,
+      status: result.status,
+    };
+  }
+
+  // Fallback local sécurisé en calculant depuis les produits locaux
+  const products = getLocalProducts();
+  const now = new Date().toISOString();
+  const orderId = crypto.randomUUID();
+  const orderNumber = `BP-${now.slice(0, 10).replace(/-/g, "")}-${orderId
+    .slice(0, 5)
+    .toUpperCase()}`;
+
+  let totalCents = 0;
+  const orderItems: OrderItem[] = [];
+
+  for (const item of cartItems) {
+    const dbProd = products.find((p) => p.id === item.product.id && p.isActive);
+    if (!dbProd) {
+      throw new Error(`Le produit "${item.product.name}" n'est plus disponible.`);
+    }
+    if (dbProd.stock < item.quantity) {
+      throw new Error(`Stock insuffisant pour "${dbProd.name}".`);
+    }
+    const subtotalCents = dbProd.priceCents * item.quantity;
+    totalCents += subtotalCents;
+    orderItems.push({
+      id: crypto.randomUUID(),
+      orderId,
+      productId: dbProd.id,
+      productName: dbProd.name,
+      unitPriceCents: dbProd.priceCents,
+      quantity: item.quantity,
+      subtotalCents,
+    });
+  }
+
+  // Décrémentation du stock local
+  saveLocalProducts(
+    products.map((p) => {
+      const ordered = cartItems.find((c) => c.product.id === p.id);
+      return ordered ? { ...p, stock: Math.max(0, p.stock - ordered.quantity), updatedAt: now } : p;
+    }),
+  );
+
+  const newOrder: Order = {
+    id: orderId,
+    orderNumber,
+    customerName: customer.customerName.trim(),
+    customerEmail: customer.customerEmail.trim(),
+    customerPhone: customer.customerPhone.trim(),
+    deliveryAddress: customer.deliveryAddress.trim(),
+    deliveryPostalCode: customer.deliveryPostalCode.trim(),
+    deliveryCity: customer.deliveryCity.trim(),
+    deliveryNotes: customer.deliveryNotes.trim() || null,
+    totalCents,
+    status: "pending_payment",
+    stripeLinkSentAt: null,
+    createdAt: now,
+    updatedAt: now,
+    items: orderItems,
+  };
+
+  saveLocalOrders([newOrder, ...getLocalOrders()]);
+
+  const linesSummary = orderItems
+    .map(
+      (i) =>
+        `- ${i.quantity} x ${i.productName} (${(i.subtotalCents / 100).toFixed(2)} €)`,
+    )
+    .join("\n");
+
+  const customerLog: EmailLog = {
+    id: crypto.randomUUID(),
+    orderId,
+    recipientEmail: newOrder.customerEmail,
+    emailType: "customer_recap",
+    subject: `Confirmation de votre commande ${orderNumber} — Bois Premium`,
+    bodyText: `Bonjour ${newOrder.customerName},\n\nMerci pour votre commande chez Bois Premium !\n\nNuméro : ${orderNumber}\n\nArticles :\n${linesSummary}\n\nLivraison : Offerte (0,00 €)\nTotal : ${(totalCents / 100).toFixed(2)} €\n\nAdresse de livraison :\n${newOrder.deliveryAddress}\n${newOrder.deliveryPostalCode} ${newOrder.deliveryCity}\nTél : ${newOrder.customerPhone}\n\nNous vous enverrons votre lien de paiement sécurisé Stripe par email très prochainement.`,
+    status: "simulated",
+    createdAt: now,
+  };
+
+  const adminLog: EmailLog = {
+    id: crypto.randomUUID(),
+    orderId,
+    recipientEmail: MERCHANT_EMAIL,
+    emailType: "admin_notification",
+    subject: `[Bois Premium] Nouvelle commande ${orderNumber}`,
+    bodyText: `Nouvelle commande reçue !\n\nNuméro : ${orderNumber}\nClient : ${newOrder.customerName} (${newOrder.customerEmail} / ${newOrder.customerPhone})\nAdresse : ${newOrder.deliveryAddress}, ${newOrder.deliveryPostalCode} ${newOrder.deliveryCity}\nNotes : ${newOrder.deliveryNotes ?? "Aucune"}\n\nArticles :\n${linesSummary}\n\nTotal : ${(totalCents / 100).toFixed(2)} €\nAction : envoyer votre lien Stripe manuellement par email.`,
+    status: "simulated",
+    createdAt: now,
+  };
+
+  saveLocalEmailLogs([adminLog, customerLog, ...getLocalEmailLogs()]);
+
+  return {
+    orderId,
+    orderNumber,
+    totalCents,
+    status: "pending_payment",
+  };
+}
+
+export async function fetchOrdersAdmin(): Promise<Order[]> {
+  if (isSupabaseConfigured && supabase) {
+    const { data, error } = await supabase
+      .from("orders")
+      .select("*, order_items(*)")
+      .order("created_at", { ascending: false });
+
+    if (error) {
+      throw new Error("Impossible de charger les commandes.");
+    }
+
+    return (data ?? []).map((row) => ({
+      id: row.id,
+      orderNumber: row.order_number,
+      customerName: row.customer_name,
+      customerEmail: row.customer_email,
+      customerPhone: row.customer_phone,
+      deliveryAddress: row.delivery_address,
+      deliveryPostalCode: row.delivery_postal_code,
+      deliveryCity: row.delivery_city,
+      deliveryNotes: row.delivery_notes,
+      totalCents: row.total_cents,
+      status: row.status as OrderStatus,
+      stripeLinkSentAt: row.stripe_link_sent_at,
+      createdAt: row.created_at,
+      updatedAt: row.updated_at,
+      items: (row.order_items ?? []).map(
+        (item: {
+          id: string;
+          order_id: string;
+          product_id: string | null;
+          product_name: string;
+          unit_price_cents: number;
+          quantity: number;
+          subtotal_cents: number;
+        }) => ({
+          id: item.id,
+          orderId: item.order_id,
+          productId: item.product_id,
+          productName: item.product_name,
+          unitPriceCents: item.unit_price_cents,
+          quantity: item.quantity,
+          subtotalCents: item.subtotal_cents,
+        }),
+      ),
+    }));
+  }
+
+  return getLocalOrders();
+}
+
+export async function updateOrderAdmin(
+  orderId: string,
+  updates: { status?: OrderStatus; markStripeLinkSent?: boolean },
+): Promise<void> {
+  const now = new Date().toISOString();
+
+  if (isSupabaseConfigured && supabase) {
+    const payload: Record<string, unknown> = {};
+    if (updates.status) payload.status = updates.status;
+    if (updates.markStripeLinkSent) payload.stripe_link_sent_at = now;
+
+    const { error } = await supabase.from("orders").update(payload).eq("id", orderId);
+    if (error) {
+      throw new Error("Impossible de mettre à jour la commande.");
+    }
+    return;
+  }
+
+  const updated = getLocalOrders().map((order) => {
+    if (order.id !== orderId) return order;
+    return {
+      ...order,
+      status: updates.status ?? order.status,
+      stripeLinkSentAt: updates.markStripeLinkSent ? now : order.stripeLinkSentAt,
+      updatedAt: now,
+    };
+  });
+  saveLocalOrders(updated);
+}
+
+export async function fetchEmailLogsAdmin(): Promise<EmailLog[]> {
+  if (isSupabaseConfigured && supabase) {
+    const { data, error } = await supabase
+      .from("email_logs")
+      .select("*")
+      .order("created_at", { ascending: false })
+      .limit(100);
+
+    if (error) {
+      throw new Error("Impossible de charger le journal des emails.");
+    }
+
+    return (data ?? []).map((row) => ({
+      id: row.id,
+      orderId: row.order_id,
+      recipientEmail: row.recipient_email,
+      emailType: row.email_type,
+      subject: row.subject,
+      bodyText: row.body_text,
+      status: row.status,
+      createdAt: row.created_at,
+    }));
+  }
+
+  return getLocalEmailLogs();
+}
