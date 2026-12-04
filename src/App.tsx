@@ -6,6 +6,9 @@ import { HomePage } from "@/pages/HomePage";
 import { ProductDetailPage } from "@/pages/ProductDetailPage";
 import { CartPage } from "@/pages/CartPage";
 import { OrderConfirmedPage } from "@/pages/OrderConfirmedPage";
+import { GalleryPage } from "@/pages/GalleryPage";
+import { TrackOrderPage } from "@/pages/TrackOrderPage";
+import { FaqPage } from "@/pages/FaqPage";
 import { AdminLoginPage } from "@/pages/admin/AdminLoginPage";
 import { AdminProductsPage } from "@/pages/admin/AdminProductsPage";
 import { AdminOrdersPage } from "@/pages/admin/AdminOrdersPage";
@@ -22,6 +25,9 @@ export function App() {
               <Route path="/produit/:slug" element={<ProductDetailPage />} />
               <Route path="/panier" element={<CartPage />} />
               <Route path="/commande-confirmee" element={<OrderConfirmedPage />} />
+              <Route path="/galerie" element={<GalleryPage />} />
+              <Route path="/suivi-commande" element={<TrackOrderPage />} />
+              <Route path="/faq" element={<FaqPage />} />
 
               <Route path="/admin/login" element={<AdminLoginPage />} />
               <Route path="/admin" element={<AdminProductsPage />} />

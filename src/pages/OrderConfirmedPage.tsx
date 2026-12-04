@@ -84,7 +84,13 @@ export function OrderConfirmedPage() {
             </div>
           </div>
 
-          <div className="mt-8 flex justify-center">
+          <div className="mt-8 flex flex-wrap justify-center gap-3">
+            <Link
+              to="/suivi-commande"
+              className="inline-flex h-11 items-center justify-center rounded-lg border border-border bg-card px-6 text-sm font-semibold text-foreground hover:bg-muted"
+            >
+              Suivre ma commande
+            </Link>
             <Link
               to="/"
               className="inline-flex h-11 items-center justify-center rounded-lg bg-primary px-6 text-sm font-semibold text-primary-foreground hover:bg-primary/90"

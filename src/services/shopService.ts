@@ -9,6 +9,7 @@ import type {
   OrderStatus,
   Product,
   ProductInput,
+  TrackedOrder,
 } from "@/types";
 
 const LOCAL_PRODUCTS_KEY = "bois_premium_products_v1";
@@ -579,4 +580,96 @@ export async function fetchEmailLogsAdmin(): Promise<EmailLog[]> {
   }
 
   return getLocalEmailLogs();
+}
+
+export function normalizeOrderNumberInput(raw: string): string {
+  return raw
+    .trim()
+    .replace(/^commande\s+/i, "")
+    .replace(/^#/, "")
+    .trim()
+    .toUpperCase();
+}
+
+export async function trackCustomerOrder(
+  orderNumber: string,
+  email: string,
+): Promise<TrackedOrder | null> {
+  const cleanNumber = normalizeOrderNumberInput(orderNumber);
+  const cleanEmail = email.trim().toLowerCase();
+
+  if (!cleanNumber || !cleanEmail) {
+    throw new Error("Veuillez saisir votre numéro de commande et votre adresse e-mail.");
+  }
+
+  if (isSupabaseConfigured && supabase) {
+    const { data, error } = await supabase.rpc("track_order_secure", {
+      p_order_number: cleanNumber,
+      p_email: cleanEmail,
+    });
+
+    if (error) {
+      throw new Error(
+        "Impossible de consulter le suivi de commande pour le moment. Réessayez dans quelques instants.",
+      );
+    }
+
+    if (!data) return null;
+
+    const row = data as {
+      order_number: string;
+      customer_name: string;
+      delivery_postal_code: string;
+      delivery_city: string;
+      total_cents: number;
+      status: OrderStatus;
+      stripe_link_sent_at: string | null;
+      created_at: string;
+      items: {
+        product_name: string;
+        quantity: number;
+        subtotal_cents: number;
+      }[];
+    };
+
+    return {
+      orderNumber: row.order_number,
+      customerName: row.customer_name,
+      deliveryPostalCode: row.delivery_postal_code,
+      deliveryCity: row.delivery_city,
+      totalCents: row.total_cents,
+      status: row.status,
+      stripeLinkSentAt: row.stripe_link_sent_at,
+      createdAt: row.created_at,
+      items: (row.items ?? []).map((item) => ({
+        productName: item.product_name,
+        quantity: item.quantity,
+        subtotalCents: item.subtotal_cents,
+      })),
+    };
+  }
+
+  const found = getLocalOrders().find(
+    (o) =>
+      o.orderNumber.toUpperCase() === cleanNumber &&
+      o.customerEmail.trim().toLowerCase() === cleanEmail,
+  );
+
+  if (!found) return null;
+
+  return {
+    orderNumber: found.orderNumber,
+    customerName: found.customerName,
+    deliveryPostalCode: found.deliveryPostalCode,
+    deliveryCity: found.deliveryCity,
+    totalCents: found.totalCents,
+    status: found.status,
+    stripeLinkSentAt: found.stripeLinkSentAt,
+    createdAt: found.createdAt,
+    items: (found.items ?? []).map((item) => ({
+      productName: item.productName,
+      quantity: item.quantity,
+      subtotalCents: item.subtotalCents,
+    })),
+  };
 }

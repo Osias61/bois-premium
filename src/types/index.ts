@@ -102,3 +102,19 @@ export interface ExcelImportRowResult {
   errors: string[];
   rawName: string;
 }
+
+export interface TrackedOrder {
+  orderNumber: string;
+  customerName: string;
+  deliveryPostalCode: string;
+  deliveryCity: string;
+  totalCents: number;
+  status: OrderStatus;
+  stripeLinkSentAt: string | null;
+  createdAt: string;
+  items: {
+    productName: string;
+    quantity: number;
+    subtotalCents: number;
+  }[];
+}

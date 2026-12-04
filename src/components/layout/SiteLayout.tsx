@@ -1,6 +1,16 @@
 import { useState, type ReactNode } from "react";
 import { Link, useLocation } from "react-router-dom";
-import { Flame, Menu, ShieldCheck, ShoppingBag, Truck, X } from "lucide-react";
+import {
+  Camera,
+  Flame,
+  HelpCircle,
+  Menu,
+  Package,
+  ShieldCheck,
+  ShoppingBag,
+  Truck,
+  X,
+} from "lucide-react";
 import { useCart } from "@/context/CartContext";
 import { cn } from "@/lib/utils";
 
@@ -10,9 +20,9 @@ export function SiteLayout({ children }: { children: ReactNode }) {
   const location = useLocation();
 
   const navLinks = [
-    { to: "/", label: "Catalogue" },
-    { to: "/#comment-ca-marche", label: "Livraison & Paiement" },
-    { to: "/panier", label: "Panier" },
+    { to: "/galerie", label: "Galerie", icon: Camera },
+    { to: "/suivi-commande", label: "Suivi de commande", icon: Package },
+    { to: "/faq", label: "FAQ", icon: HelpCircle },
   ];
 
   return (
@@ -53,21 +63,26 @@ export function SiteLayout({ children }: { children: ReactNode }) {
           </Link>
 
           {/* Navigation desktop */}
-          <nav aria-label="Navigation principale" className="hidden items-center gap-6 md:flex">
-            {navLinks.map((link) => (
-              <Link
-                key={link.to}
-                to={link.to}
-                className={cn(
-                  "text-sm font-medium transition-colors hover:text-primary",
-                  location.pathname === link.to
-                    ? "text-primary font-semibold"
-                    : "text-muted-foreground",
-                )}
-              >
-                {link.label}
-              </Link>
-            ))}
+          <nav aria-label="Navigation principale" className="hidden items-center gap-2 md:flex">
+            {navLinks.map((link) => {
+              const Icon = link.icon;
+              const isActive = location.pathname === link.to;
+              return (
+                <Link
+                  key={link.to}
+                  to={link.to}
+                  className={cn(
+                    "inline-flex items-center gap-1.5 rounded-lg px-3.5 py-2 text-sm font-semibold transition-colors",
+                    isActive
+                      ? "bg-primary/10 text-primary"
+                      : "text-foreground/80 hover:bg-muted hover:text-foreground",
+                  )}
+                >
+                  <Icon className="h-4 w-4 text-primary" aria-hidden="true" />
+                  {link.label}
+                </Link>
+              );
+            })}
           </nav>
 
           {/* Actions droite */}
@@ -106,17 +121,28 @@ export function SiteLayout({ children }: { children: ReactNode }) {
             aria-label="Navigation mobile"
             className="border-t border-border bg-card px-4 py-3 md:hidden"
           >
-            <div className="flex flex-col gap-2">
-              {navLinks.map((link) => (
-                <Link
-                  key={link.to}
-                  to={link.to}
-                  onClick={() => setMobileMenuOpen(false)}
-                  className="rounded-lg px-3 py-2 text-sm font-medium text-foreground hover:bg-muted"
-                >
-                  {link.label}
-                </Link>
-              ))}
+            <div className="flex flex-col gap-1.5">
+              {navLinks.map((link) => {
+                const Icon = link.icon;
+                return (
+                  <Link
+                    key={link.to}
+                    to={link.to}
+                    onClick={() => setMobileMenuOpen(false)}
+                    className="inline-flex items-center gap-2.5 rounded-lg px-3 py-2.5 text-sm font-semibold text-foreground hover:bg-muted"
+                  >
+                    <Icon className="h-4 w-4 text-primary" aria-hidden="true" />
+                    {link.label}
+                  </Link>
+                );
+              })}
+              <Link
+                to="/"
+                onClick={() => setMobileMenuOpen(false)}
+                className="rounded-lg px-3 py-2 text-sm font-medium text-muted-foreground hover:bg-muted"
+              >
+                Catalogue bois de chauffe
+              </Link>
               <Link
                 to="/admin"
                 onClick={() => setMobileMenuOpen(false)}
@@ -169,8 +195,18 @@ export function SiteLayout({ children }: { children: ReactNode }) {
                 </Link>
               </li>
               <li>
-                <Link to="/panier" className="text-muted-foreground hover:text-foreground">
-                  Mon panier &amp; commande
+                <Link to="/galerie" className="text-muted-foreground hover:text-foreground">
+                  Galerie photos
+                </Link>
+              </li>
+              <li>
+                <Link to="/suivi-commande" className="text-muted-foreground hover:text-foreground">
+                  Suivi de commande
+                </Link>
+              </li>
+              <li>
+                <Link to="/faq" className="text-muted-foreground hover:text-foreground">
+                  Questions fréquentes (FAQ)
                 </Link>
               </li>
               <li>
