@@ -6,11 +6,11 @@ interface BadgeProps extends HTMLAttributes<HTMLSpanElement> {
 }
 
 const variantClasses: Record<NonNullable<BadgeProps["variant"]>, string> = {
-  default: "bg-primary/10 text-primary border-primary/20",
+  default: "bg-primary/12 text-primary border-primary/25",
   accent: "bg-accent text-accent-foreground border-accent",
   secondary: "bg-secondary text-secondary-foreground border-border",
   outline: "bg-transparent text-foreground border-border",
-  success: "bg-emerald-100 text-emerald-900 border-emerald-300",
+  success: "bg-accent/12 text-accent border-accent/25",
   destructive: "bg-destructive/15 text-destructive border-destructive/30",
 };
 

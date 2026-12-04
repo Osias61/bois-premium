@@ -113,7 +113,7 @@ export function ProductDetailPage() {
                     className="h-full w-full object-cover"
                   />
                   {product.discountPercent ? (
-                    <Badge variant="accent" className="absolute top-4 left-4 text-sm">
+                    <Badge className="absolute top-4 left-4 border-wood bg-wood text-sm text-wood-foreground">
                       -{product.discountPercent} %
                     </Badge>
                   ) : null}

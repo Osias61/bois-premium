@@ -12,6 +12,8 @@
   --color-popover-foreground: var(--popover-foreground);
   --color-primary: var(--primary);
   --color-primary-foreground: var(--primary-foreground);
+  --color-wood: var(--wood);
+  --color-wood-foreground: var(--wood-foreground);
   --color-secondary: var(--secondary);
   --color-secondary-foreground: var(--secondary-foreground);
   --color-muted: var(--muted);
@@ -32,25 +34,30 @@
 
 :root {
   --radius: 0.75rem;
-  --background: #faf7f2;
-  --foreground: #1f1a16;
+  --background: #fbf7f0;
+  --foreground: #2c1d13;
   --card: #ffffff;
-  --card-foreground: #1f1a16;
+  --card-foreground: #2c1d13;
   --popover: #ffffff;
-  --popover-foreground: #1f1a16;
-  --primary: #2d4a35;
-  --primary-foreground: #faf7f2;
-  --secondary: #efe8dc;
-  --secondary-foreground: #2a211b;
-  --muted: #f2ece1;
-  --muted-foreground: #665c52;
-  --accent: #b85d19;
+  --popover-foreground: #2c1d13;
+  /* Dominant : Ambre doré / miel (conforme WCAG AA avec texte blanc) */
+  --primary: #9e5f1c;
+  --primary-foreground: #ffffff;
+  /* Dominant structurant : Brun boisé profond (en-têtes, repères forts) */
+  --wood: #5a3b28;
+  --wood-foreground: #fbf7f0;
+  --secondary: #efe5d6;
+  --secondary-foreground: #3b271a;
+  --muted: #f3ece0;
+  --muted-foreground: #6e5949;
+  /* Accent secondaire : Vert forêt pour les touches nature & disponibilité */
+  --accent: #2d5439;
   --accent-foreground: #ffffff;
   --destructive: #b91c1c;
   --destructive-foreground: #ffffff;
-  --border: #e2d9cb;
-  --input: #d5cab8;
-  --ring: #2d4a35;
+  --border: #e5d8c5;
+  --input: #d4bfa4;
+  --ring: #9e5f1c;
 }
 
 @layer base {

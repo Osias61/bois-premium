@@ -81,10 +81,10 @@ export function HomePage() {
       <section className="border-b border-border bg-gradient-to-b from-secondary/80 to-background">
         <div className="mx-auto grid max-w-6xl items-center gap-8 px-4 py-12 sm:px-6 lg:grid-cols-12 lg:py-16">
           <div className="lg:col-span-7">
-            <Badge variant="default" className="mb-4">
+            <Badge variant="success" className="mb-4">
               100 % Bois français • Prêt à brûler
             </Badge>
-            <h1 className="text-3xl font-bold tracking-tight text-foreground sm:text-5xl">
+            <h1 className="text-3xl font-bold tracking-tight text-wood sm:text-5xl">
               Du bois de chauffage sec, livré gratuitement chez vous.
             </h1>
             <p className="mt-4 max-w-2xl text-base leading-relaxed text-muted-foreground sm:text-lg">
@@ -110,13 +110,15 @@ export function HomePage() {
           </div>
 
           <div className="lg:col-span-5">
-            <Card className="overflow-hidden border-border bg-card p-6 shadow-md">
-              <h2 className="text-lg font-semibold text-foreground">
-                Les garanties Bois Premium
-              </h2>
-              <ul className="mt-4 space-y-4 text-sm">
+            <Card className="overflow-hidden border-border bg-card shadow-md">
+              <div className="bg-wood px-6 py-3.5 text-wood-foreground">
+                <h2 className="text-base font-semibold">
+                  Les garanties Bois Premium
+                </h2>
+              </div>
+              <ul className="space-y-4 p-6 text-sm">
                 <li className="flex items-start gap-3">
-                  <span className="flex h-9 w-9 shrink-0 items-center justify-center rounded-lg bg-primary/10 text-primary">
+                  <span className="flex h-9 w-9 shrink-0 items-center justify-center rounded-lg bg-primary/12 text-primary">
                     <Flame className="h-5 w-5" aria-hidden="true" />
                   </span>
                   <div>
@@ -127,7 +129,7 @@ export function HomePage() {
                   </div>
                 </li>
                 <li className="flex items-start gap-3">
-                  <span className="flex h-9 w-9 shrink-0 items-center justify-center rounded-lg bg-primary/10 text-primary">
+                  <span className="flex h-9 w-9 shrink-0 items-center justify-center rounded-lg bg-accent/12 text-accent">
                     <Truck className="h-5 w-5" aria-hidden="true" />
                   </span>
                   <div>
@@ -138,7 +140,7 @@ export function HomePage() {
                   </div>
                 </li>
                 <li className="flex items-start gap-3">
-                  <span className="flex h-9 w-9 shrink-0 items-center justify-center rounded-lg bg-primary/10 text-primary">
+                  <span className="flex h-9 w-9 shrink-0 items-center justify-center rounded-lg bg-wood/12 text-wood">
                     <ShieldCheck className="h-5 w-5" aria-hidden="true" />
                   </span>
                   <div>
@@ -283,7 +285,7 @@ export function HomePage() {
 
           <div className="mt-8 grid gap-6 md:grid-cols-3">
             <Card className="p-6">
-              <span className="inline-flex h-10 w-10 items-center justify-center rounded-full bg-primary text-sm font-bold text-primary-foreground">
+              <span className="inline-flex h-10 w-10 items-center justify-center rounded-full bg-wood text-sm font-bold text-wood-foreground">
                 1
               </span>
               <h3 className="mt-4 text-lg font-semibold">Ajoutez votre palette au panier</h3>

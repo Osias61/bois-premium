@@ -27,16 +27,16 @@ export function SiteLayout({ children }: { children: ReactNode }) {
 
   return (
     <div className="flex min-h-screen flex-col bg-background text-foreground">
-      {/* Bandeau de réassurance */}
-      <div className="bg-primary text-primary-foreground">
+      {/* Bandeau de réassurance brun boisé dominant */}
+      <div className="bg-wood text-wood-foreground">
         <div className="mx-auto flex max-w-6xl flex-wrap items-center justify-center gap-x-6 gap-y-1 px-4 py-2 text-xs font-medium">
           <span className="inline-flex items-center gap-1.5">
-            <Truck className="h-3.5 w-3.5" aria-hidden="true" />
+            <Truck className="h-3.5 w-3.5 text-amber-300" aria-hidden="true" />
             Livraison offerte partout en France métropolitaine
           </span>
-          <span className="hidden opacity-50 sm:inline">|</span>
+          <span className="hidden opacity-40 sm:inline">|</span>
           <span className="inline-flex items-center gap-1.5">
-            <Flame className="h-3.5 w-3.5" aria-hidden="true" />
+            <Flame className="h-3.5 w-3.5 text-emerald-300" aria-hidden="true" />
             Bois sec prêt à brûler (≤ 20 % d&apos;humidité)
           </span>
         </div>
@@ -49,11 +49,11 @@ export function SiteLayout({ children }: { children: ReactNode }) {
             to="/"
             className="flex items-center gap-2.5 text-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring rounded-lg"
           >
-            <span className="flex h-10 w-10 items-center justify-center rounded-xl bg-primary text-primary-foreground shadow-sm">
+            <span className="flex h-10 w-10 items-center justify-center rounded-xl bg-wood text-amber-200 shadow-sm">
               <Flame className="h-5 w-5" aria-hidden="true" />
             </span>
             <div>
-              <span className="block font-serif text-lg font-bold leading-tight">
+              <span className="block font-serif text-lg font-bold leading-tight text-wood">
                 Bois Premium
               </span>
               <span className="block text-[11px] font-medium text-muted-foreground">
@@ -74,11 +74,17 @@ export function SiteLayout({ children }: { children: ReactNode }) {
                   className={cn(
                     "inline-flex items-center gap-1.5 rounded-lg px-3.5 py-2 text-sm font-semibold transition-colors",
                     isActive
-                      ? "bg-primary/10 text-primary"
-                      : "text-foreground/80 hover:bg-muted hover:text-foreground",
+                      ? "bg-wood text-wood-foreground shadow-xs"
+                      : "text-foreground/85 hover:bg-secondary hover:text-wood",
                   )}
                 >
-                  <Icon className="h-4 w-4 text-primary" aria-hidden="true" />
+                  <Icon
+                    className={cn(
+                      "h-4 w-4",
+                      isActive ? "text-amber-200" : "text-primary",
+                    )}
+                    aria-hidden="true"
+                  />
                   {link.label}
                 </Link>
               );
@@ -90,7 +96,7 @@ export function SiteLayout({ children }: { children: ReactNode }) {
             <Link
               to="/panier"
               aria-label={`Voir le panier (${totalCount} article${totalCount > 1 ? "s" : ""})`}
-              className="relative inline-flex h-10 items-center gap-2 rounded-lg border border-border bg-card px-3.5 text-sm font-semibold text-foreground shadow-xs transition-colors hover:bg-muted focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
+              className="relative inline-flex h-10 items-center gap-2 rounded-lg border border-primary/30 bg-card px-3.5 text-sm font-semibold text-foreground shadow-xs transition-colors hover:bg-secondary focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
             >
               <ShoppingBag className="h-4 w-4 text-primary" aria-hidden="true" />
               <span className="hidden sm:inline">Panier</span>

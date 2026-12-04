@@ -35,10 +35,12 @@ export function ProductCard({ product }: { product: Product }) {
         />
         <div className="absolute top-3 left-3 flex flex-wrap gap-1.5">
           {product.discountPercent ? (
-            <Badge variant="accent">-{product.discountPercent} %</Badge>
+            <Badge className="border-wood bg-wood text-wood-foreground">
+              -{product.discountPercent} %
+            </Badge>
           ) : null}
           {product.moistureLevel && (
-            <Badge variant="secondary" className="bg-card/95 backdrop-blur">
+            <Badge variant="success" className="bg-card/95 backdrop-blur">
               Humidité {product.moistureLevel}
             </Badge>
           )}
@@ -47,8 +49,8 @@ export function ProductCard({ product }: { product: Product }) {
 
       <div className="flex flex-1 flex-col p-5">
         <div className="flex items-center justify-between gap-2 text-xs text-muted-foreground">
-          <span className="inline-flex items-center gap-1 font-medium text-primary">
-            <Ruler className="h-3.5 w-3.5" aria-hidden="true" />
+          <span className="inline-flex items-center gap-1 font-semibold text-wood">
+            <Ruler className="h-3.5 w-3.5 text-primary" aria-hidden="true" />
             {product.logLength}
           </span>
           {product.volume && (
@@ -75,7 +77,7 @@ export function ProductCard({ product }: { product: Product }) {
               {product.reviewsCount ? ` (${product.reviewsCount})` : ""}
             </span>
           ) : null}
-          <span className="inline-flex items-center gap-1 text-primary">
+          <span className="inline-flex items-center gap-1 font-medium text-accent">
             <Check className="h-3.5 w-3.5" aria-hidden="true" />
             {outOfStock ? "Rupture temporaire" : "Livraison offerte"}
           </span>

@@ -99,7 +99,7 @@ export function TrackOrderPage() {
       <div className="mx-auto max-w-4xl px-4 py-10 sm:px-6 sm:py-14">
         <Card className="overflow-hidden rounded-2xl border-border shadow-xl">
           {/* En-tête boisé fidèle à la maquette */}
-          <div className="flex items-center justify-between bg-[#5a3b28] px-6 py-4 text-white">
+          <div className="flex items-center justify-between bg-wood px-6 py-4 text-wood-foreground">
             <div className="flex items-center gap-2.5">
               <Package className="h-5 w-5 text-amber-200" aria-hidden="true" />
               <h1 className="font-serif text-lg font-bold tracking-tight sm:text-xl">
@@ -118,7 +118,7 @@ export function TrackOrderPage() {
           {/* Corps crème */}
           <div className="bg-background px-6 py-8 sm:px-10 sm:py-10">
             <div className="mx-auto max-w-xl text-center">
-              <span className="mx-auto flex h-14 w-14 items-center justify-center rounded-full bg-[#5a3b28] text-white shadow-sm">
+              <span className="mx-auto flex h-14 w-14 items-center justify-center rounded-full bg-wood text-wood-foreground shadow-sm">
                 <Search className="h-6 w-6" aria-hidden="true" />
               </span>
               <h2 className="mt-4 font-serif text-2xl font-bold text-foreground sm:text-3xl">
@@ -146,11 +146,11 @@ export function TrackOrderPage() {
 
               <div className="grid gap-4 sm:grid-cols-2">
                 <div className="space-y-1.5">
-                  <label
+                    <label
                     htmlFor="track-order-number"
                     className="flex items-center gap-1.5 text-sm font-semibold text-foreground"
                   >
-                    <Hash className="h-4 w-4 text-accent" aria-hidden="true" />
+                    <Hash className="h-4 w-4 text-primary" aria-hidden="true" />
                     Numéro de commande
                   </label>
                   <Input
@@ -158,7 +158,7 @@ export function TrackOrderPage() {
                     value={orderNumber}
                     onChange={(e) => setOrderNumber(e.target.value)}
                     placeholder="Ex : BP-20261204-A1B2C"
-                    className="border-[#b8864b]/50 focus-visible:ring-accent"
+                    className="border-primary/50 focus-visible:ring-primary"
                   />
                 </div>
 
@@ -167,7 +167,7 @@ export function TrackOrderPage() {
                     htmlFor="track-order-email"
                     className="flex items-center gap-1.5 text-sm font-semibold text-foreground"
                   >
-                    <Mail className="h-4 w-4 text-accent" aria-hidden="true" />
+                    <Mail className="h-4 w-4 text-primary" aria-hidden="true" />
                     Adresse e-mail
                   </label>
                   <Input
@@ -190,9 +190,10 @@ export function TrackOrderPage() {
               <div className="pt-1">
                 <Button
                   type="submit"
+                  variant="primary"
                   size="lg"
                   isLoading={isLoading}
-                  className="rounded-full bg-[#ab6a24] px-7 text-white hover:bg-[#92581c]"
+                  className="rounded-full px-7"
                 >
                   Suivre ma commande
                   <ArrowRight className="h-4 w-4" aria-hidden="true" />
