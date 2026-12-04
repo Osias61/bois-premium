@@ -38,11 +38,13 @@ export function ProductDetailPage() {
   const [error, setError] = useState<string | null>(null);
   const [quantity, setQuantity] = useState(1);
   const [justAdded, setJustAdded] = useState(false);
+  const [activeImageUrl, setActiveImageUrl] = useState<string | null>(null);
 
   const loadProduct = useCallback(async () => {
     if (!slug) return;
     setIsLoading(true);
     setError(null);
+    setActiveImageUrl(null);
     try {
       const data = await fetchProductBySlug(slug);
       setProduct(data);
@@ -93,6 +95,22 @@ export function ProductDetailPage() {
     }, 450);
   };
 
+  const isCompressed =
+    product?.productSource === "compressed" ||
+    product?.category.toLowerCase().includes("compress");
+  const backCategoryPath = isCompressed
+    ? "/catalogue/bois-compresse"
+    : "/catalogue/bois-chauffage";
+
+  const gallery = useMemo(() => {
+    if (!product) return [];
+    const list = product.galleryImages?.filter(Boolean) ?? [];
+    if (list.length > 0) return list;
+    return [product.imageUrl];
+  }, [product]);
+
+  const displayedImage = activeImageUrl ?? gallery[0] ?? product?.imageUrl ?? "";
+
   return (
     <SiteLayout>
       {product && localized && (
@@ -106,11 +124,11 @@ export function ProductDetailPage() {
 
       <div className="mx-auto max-w-6xl px-4 py-6 sm:px-6 sm:py-8">
         <Link
-          to="/"
+          to={backCategoryPath}
           className="inline-flex min-h-[40px] items-center gap-1.5 text-sm font-semibold text-muted-foreground hover:text-foreground"
         >
           <ArrowLeft className="h-4 w-4" aria-hidden="true" />
-          {t.product.backToCatalog}
+          {t.product.backToCatalog} ({localized ? localized.category : t.nav.catalog})
         </Link>
 
         {isLoading ? (
@@ -145,11 +163,11 @@ export function ProductDetailPage() {
           </div>
         ) : (
           <div className="mt-5 grid gap-8 lg:grid-cols-12 lg:gap-10">
-            <div className="lg:col-span-6">
+            <div className="lg:col-span-6 space-y-3">
               <Card className="overflow-hidden border-2 border-primary/20 shadow-lg">
                 <div className="relative aspect-[4/3] bg-muted">
                   <img
-                    src={product.imageUrl}
+                    src={displayedImage}
                     alt={localized.name}
                     decoding="async"
                     className="h-full w-full object-cover"
@@ -168,11 +186,45 @@ export function ProductDetailPage() {
                   </div>
                 </div>
               </Card>
+
+              {gallery.length > 1 && (
+                <div
+                  className="flex gap-2.5 overflow-x-auto pb-1"
+                  role="group"
+                  aria-label={localized.name}
+                >
+                  {gallery.map((imgSrc, idx) => {
+                    const selected = displayedImage === imgSrc;
+                    return (
+                      <button
+                        key={imgSrc}
+                        type="button"
+                        onClick={() => setActiveImageUrl(imgSrc)}
+                        aria-pressed={selected}
+                        aria-label={`${localized.name} (${idx + 1}/${gallery.length})`}
+                        className={`h-16 w-20 shrink-0 overflow-hidden rounded-xl border-2 bg-muted transition-all ${
+                          selected
+                            ? "border-primary ring-2 ring-primary/30"
+                            : "border-border opacity-75 hover:opacity-100"
+                        }`}
+                      >
+                        <img
+                          src={imgSrc}
+                          alt=""
+                          loading="lazy"
+                          decoding="async"
+                          className="h-full w-full object-cover"
+                        />
+                      </button>
+                    );
+                  })}
+                </div>
+              )}
             </div>
 
             <div className="lg:col-span-6">
               <div className="flex flex-wrap items-center gap-2">
-                <Badge variant="secondary">{product.category}</Badge>
+                <Badge variant="secondary">{localized.category}</Badge>
                 <Badge variant="success">{localized.availability}</Badge>
               </div>
 
@@ -321,28 +373,50 @@ export function ProductDetailPage() {
                   {t.product.specsTitle}
                 </h2>
                 <dl className="mt-3 divide-y divide-border rounded-xl border border-border bg-card text-sm">
-                  {[
-                    [t.product.specEssence, product.essence],
-                    [t.product.specLength, product.logLength],
-                    [t.product.specVolume, product.volume],
-                    [t.product.specWeight, product.weightApprox],
-                    [t.product.specHumidity, product.moistureLevel],
-                    [t.product.specDrying, product.drying],
-                    [t.product.specPci, product.pci],
-                    [t.product.specAsh, product.ashRate],
-                    [t.product.specQuality, product.quality],
-                    [t.product.specOrigin, product.origin],
-                    [t.product.specConditioning, product.conditioning],
-                    [t.product.specUsage, product.usageTiming],
-                  ]
+                  {(isCompressed
+                    ? [
+                        [t.product.specEssence, product.essence],
+                        [t.product.specLength, product.logLength],
+                        [t.product.specSection, product.sectionDimension],
+                        [t.product.specBurnDuration, product.burnDuration],
+                        [t.product.specPci, product.pci],
+                        [t.product.specHumidity, product.moistureLevel],
+                        [t.product.specAsh, product.ashRate],
+                        [t.product.specComposition, product.composition],
+                        [t.product.specAdditives, product.additives],
+                        [t.product.specPalletDimensions, product.palletDimensions],
+                        [t.product.specPalletCapacity, product.palletCapacity],
+                        [t.product.specPackageWeight, product.packageWeight],
+                        [t.product.specPackageDimensions, product.packageDimensions],
+                        [t.product.specPackageCapacity, product.packageCapacity],
+                        [t.product.specPackageWrapping, product.packageWrapping],
+                        [t.product.specStorage, product.storageAdvice],
+                        [t.product.specConditioning, product.conditioning],
+                        [t.product.specOrigin, product.origin],
+                      ]
+                    : [
+                        [t.product.specEssence, product.essence],
+                        [t.product.specLength, product.logLength],
+                        [t.product.specVolume, product.volume],
+                        [t.product.specWeight, product.weightApprox],
+                        [t.product.specHumidity, product.moistureLevel],
+                        [t.product.specDrying, product.drying],
+                        [t.product.specPci, product.pci],
+                        [t.product.specAsh, product.ashRate],
+                        [t.product.specQuality, product.quality],
+                        [t.product.specOrigin, product.origin],
+                        [t.product.specConditioning, product.conditioning],
+                        [t.product.specUsage, product.usageTiming],
+                      ]
+                  )
                     .filter(([, value]) => Boolean(value))
                     .map(([label, value]) => (
                       <div
                         key={label}
-                        className="flex flex-col justify-between gap-1 px-4 py-2.5 sm:flex-row sm:items-center"
+                        className="flex flex-col justify-between gap-1 px-4 py-2.5 sm:flex-row sm:items-center sm:gap-4"
                       >
                         <dt className="font-medium text-muted-foreground">{label}</dt>
-                        <dd className="font-semibold text-foreground">{value}</dd>
+                        <dd className="font-semibold text-foreground sm:text-right">{value}</dd>
                       </div>
                     ))}
                 </dl>

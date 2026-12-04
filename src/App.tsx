@@ -9,6 +9,11 @@ import { ToastProvider } from "@/context/ToastContext";
 import { CookieBanner } from "@/components/features/CookieBanner";
 import { HomePage } from "@/pages/HomePage";
 
+const CategoryCatalogPage = lazy(() =>
+  import("@/pages/CategoryCatalogPage").then((m) => ({
+    default: m.CategoryCatalogPage,
+  })),
+);
 const ProductDetailPage = lazy(() =>
   import("@/pages/ProductDetailPage").then((m) => ({ default: m.ProductDetailPage })),
 );
@@ -70,6 +75,11 @@ export function App() {
                   <Suspense fallback={<RouteLoadingFallback />}>
                     <Routes>
                       <Route path="/" element={<HomePage />} />
+                      <Route
+                        path="/catalogue"
+                        element={<Navigate to="/catalogue/bois-chauffage" replace />}
+                      />
+                      <Route path="/catalogue/:category" element={<CategoryCatalogPage />} />
                       <Route path="/produit/:slug" element={<ProductDetailPage />} />
                       <Route path="/panier" element={<CartPage />} />
                       <Route path="/commande-confirmee" element={<OrderConfirmedPage />} />

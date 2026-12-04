@@ -1,7 +1,9 @@
+import { INITIAL_COMPRESSED_PRODUCTS } from "@/data/initialCompressedProducts";
 import { INITIAL_CATALOG_PRODUCTS } from "@/data/initialProducts";
 import { isSupabaseConfigured, supabase } from "@/integrations/supabase/client";
 import type {
   CartItem,
+  CompressedWoodRange,
   EmailLog,
   Order,
   OrderCustomerDetails,
@@ -9,13 +11,33 @@ import type {
   OrderStatus,
   Product,
   ProductInput,
+  ProductSource,
   TrackedOrder,
 } from "@/types";
 
 const LOCAL_PRODUCTS_KEY = "bois_premium_products_v1";
+const LOCAL_COMPRESSED_KEY = "bois_premium_compressed_products_v1";
 const LOCAL_ORDERS_KEY = "bois_premium_orders_v1";
 const LOCAL_EMAILS_KEY = "bois_premium_emails_v1";
 const MERCHANT_EMAIL = "commandes@bois-premium.fr";
+
+let compressedTableMissing = false;
+
+export function isCompressedTableMissingOnSupabase(): boolean {
+  return compressedTableMissing;
+}
+
+function isMissingRelationError(error: { code?: string; message?: string } | null): boolean {
+  if (!error) return false;
+  const msg = (error.message ?? "").toLowerCase();
+  return (
+    error.code === "42P01" ||
+    error.code === "PGRST205" ||
+    msg.includes("compressed_wood_products") ||
+    msg.includes("does not exist") ||
+    msg.includes("could not find the table")
+  );
+}
 
 interface DbProductRow {
   id: string;
@@ -52,12 +74,53 @@ interface DbProductRow {
   updated_at: string;
 }
 
+interface DbCompressedProductRow {
+  id: string;
+  name: string;
+  slug: string;
+  category: string;
+  range_type: CompressedWoodRange;
+  price_cents: number;
+  compare_at_price_cents: number | null;
+  discount_percent: number | null;
+  rating: number | null;
+  reviews_count: number | null;
+  availability: string;
+  essence: string;
+  log_length: string;
+  section_dimension: string;
+  moisture_level: string;
+  storage_advice: string | null;
+  composition: string;
+  additives: string;
+  ash_rate: string;
+  burn_duration: string;
+  pci: string;
+  pallet_dimensions: string;
+  pallet_capacity: string;
+  package_weight: string | null;
+  package_dimensions: string | null;
+  package_capacity: string | null;
+  package_wrapping: string | null;
+  conditioning: string;
+  origin: string;
+  short_summary: string;
+  description: string;
+  image_url: string;
+  gallery_images: string[] | null;
+  stock: number;
+  is_active: boolean;
+  created_at: string;
+  updated_at: string;
+}
+
 function mapDbProduct(row: DbProductRow): Product {
   return {
     id: row.id,
     name: row.name,
     slug: row.slug,
-    category: row.category,
+    category: row.category || "Bois de chauffage",
+    productSource: "firewood",
     priceCents: row.price_cents,
     compareAtPriceCents: row.compare_at_price_cents,
     discountPercent: row.discount_percent,
@@ -79,6 +142,59 @@ function mapDbProduct(row: DbProductRow): Product {
     usageTiming: row.usage_timing,
     ignitionBehavior: row.ignition_behavior,
     combustionPerformance: row.combustion_performance,
+    shortSummary: row.short_summary,
+    description: row.description,
+    imageUrl: row.image_url,
+    stock: row.stock,
+    isActive: row.is_active,
+    createdAt: row.created_at,
+    updatedAt: row.updated_at,
+  };
+}
+
+function mapDbCompressedProduct(row: DbCompressedProductRow): Product {
+  return {
+    id: row.id,
+    name: row.name,
+    slug: row.slug,
+    category: row.category || "Bois compressé",
+    productSource: "compressed",
+    rangeType: row.range_type,
+    priceCents: row.price_cents,
+    compareAtPriceCents: row.compare_at_price_cents,
+    discountPercent: row.discount_percent,
+    rating: row.rating !== null ? Number(row.rating) : null,
+    reviewsCount: row.reviews_count,
+    availability: row.availability,
+    essence: row.essence,
+    logLength: row.log_length,
+    volume: row.pallet_capacity,
+    weightApprox: row.package_weight,
+    drying: "Compression à chaud haute densité",
+    moistureLevel: row.moisture_level,
+    pci: row.pci,
+    ashRate: row.ash_rate,
+    quality: row.range_type,
+    logType: row.section_dimension,
+    origin: row.origin,
+    conditioning: row.conditioning,
+    usageTiming: "Immédiate",
+    ignitionBehavior: null,
+    combustionPerformance: row.burn_duration,
+    sectionDimension: row.section_dimension,
+    storageAdvice: row.storage_advice,
+    composition: row.composition,
+    additives: row.additives,
+    burnDuration: row.burn_duration,
+    palletDimensions: row.pallet_dimensions,
+    palletCapacity: row.pallet_capacity,
+    packageWeight: row.package_weight,
+    packageDimensions: row.package_dimensions,
+    packageCapacity: row.package_capacity,
+    packageWrapping: row.package_wrapping,
+    galleryImages: Array.isArray(row.gallery_images)
+      ? row.gallery_images
+      : [row.image_url],
     shortSummary: row.short_summary,
     description: row.description,
     imageUrl: row.image_url,
@@ -123,15 +239,59 @@ function toDbProductPayload(input: ProductInput) {
   };
 }
 
+function toDbCompressedProductPayload(input: ProductInput) {
+  return {
+    name: input.name,
+    slug: input.slug,
+    category: "Bois compressé",
+    range_type: input.rangeType ?? "day_premium",
+    price_cents: input.priceCents,
+    compare_at_price_cents: input.compareAtPriceCents,
+    discount_percent: input.discountPercent,
+    rating: input.rating,
+    reviews_count: input.reviewsCount ?? 0,
+    availability: input.availability,
+    essence: input.essence,
+    log_length: input.logLength,
+    section_dimension: input.sectionDimension ?? input.logType ?? "Diamètre 8,5 cm",
+    moisture_level: input.moistureLevel ?? "< 8 %",
+    storage_advice: input.storageAdvice ?? "Au sec, dans un local fermé",
+    composition: input.composition ?? "Sciure et copeaux non traités",
+    additives: input.additives ?? "Zéro additif, 100 % naturel",
+    ash_rate: input.ashRate ?? "< 1,5 %",
+    burn_duration: input.burnDuration ?? input.combustionPerformance ?? "1h30 à 2h30",
+    pci: input.pci ?? "PCI > 4,8 kWh/kg",
+    pallet_dimensions: input.palletDimensions ?? "80 cm x 120 cm x 160 cm",
+    pallet_capacity: input.palletCapacity ?? (input.volume || "80 colis"),
+    package_weight: input.packageWeight ?? input.weightApprox ?? null,
+    package_dimensions: input.packageDimensions ?? null,
+    package_capacity: input.packageCapacity ?? null,
+    package_wrapping: input.packageWrapping ?? null,
+    conditioning: input.conditioning ?? "Palette filmée",
+    origin: input.origin ?? "France, forêts gérées durablement",
+    short_summary: input.shortSummary,
+    description: input.description,
+    image_url: input.imageUrl,
+    gallery_images:
+      input.galleryImages && input.galleryImages.length > 0
+        ? input.galleryImages
+        : [input.imageUrl],
+    stock: input.stock,
+    is_active: input.isActive,
+  };
+}
+
 function getLocalProducts(): Product[] {
   const raw = localStorage.getItem(LOCAL_PRODUCTS_KEY);
   if (!raw) {
     localStorage.setItem(LOCAL_PRODUCTS_KEY, JSON.stringify(INITIAL_CATALOG_PRODUCTS));
-    return INITIAL_CATALOG_PRODUCTS;
+    return INITIAL_CATALOG_PRODUCTS.map((p) => ({ ...p, productSource: "firewood" }));
   }
   try {
     const parsed = JSON.parse(raw) as Product[];
-    return Array.isArray(parsed) ? parsed : INITIAL_CATALOG_PRODUCTS;
+    return Array.isArray(parsed)
+      ? parsed.map((p) => ({ ...p, productSource: "firewood" }))
+      : INITIAL_CATALOG_PRODUCTS;
   } catch {
     return INITIAL_CATALOG_PRODUCTS;
   }
@@ -139,6 +299,29 @@ function getLocalProducts(): Product[] {
 
 function saveLocalProducts(products: Product[]): void {
   localStorage.setItem(LOCAL_PRODUCTS_KEY, JSON.stringify(products));
+}
+
+function getLocalCompressedProducts(): Product[] {
+  const raw = localStorage.getItem(LOCAL_COMPRESSED_KEY);
+  if (!raw) {
+    localStorage.setItem(
+      LOCAL_COMPRESSED_KEY,
+      JSON.stringify(INITIAL_COMPRESSED_PRODUCTS),
+    );
+    return INITIAL_COMPRESSED_PRODUCTS;
+  }
+  try {
+    const parsed = JSON.parse(raw) as Product[];
+    return Array.isArray(parsed) && parsed.length > 0
+      ? parsed.map((p) => ({ ...p, productSource: "compressed" }))
+      : INITIAL_COMPRESSED_PRODUCTS;
+  } catch {
+    return INITIAL_COMPRESSED_PRODUCTS;
+  }
+}
+
+function saveLocalCompressedProducts(products: Product[]): void {
+  localStorage.setItem(LOCAL_COMPRESSED_KEY, JSON.stringify(products));
 }
 
 function getLocalOrders(): Order[] {
@@ -171,7 +354,7 @@ function saveLocalEmailLogs(logs: EmailLog[]): void {
   localStorage.setItem(LOCAL_EMAILS_KEY, JSON.stringify(logs));
 }
 
-export async function fetchPublicProducts(): Promise<Product[]> {
+export async function fetchPublicFirewoodProducts(): Promise<Product[]> {
   if (isSupabaseConfigured && supabase) {
     const { data, error } = await supabase
       .from("products")
@@ -180,7 +363,7 @@ export async function fetchPublicProducts(): Promise<Product[]> {
       .order("price_cents", { ascending: true });
 
     if (error) {
-      throw new Error("Impossible de charger le catalogue des produits.");
+      throw new Error("Impossible de charger le catalogue bois de chauffage.");
     }
     return (data as DbProductRow[]).map(mapDbProduct);
   }
@@ -190,42 +373,158 @@ export async function fetchPublicProducts(): Promise<Product[]> {
     .sort((a, b) => a.priceCents - b.priceCents);
 }
 
-export async function fetchProductBySlug(slug: string): Promise<Product | null> {
+export async function fetchPublicCompressedProducts(): Promise<Product[]> {
   if (isSupabaseConfigured && supabase) {
     const { data, error } = await supabase
+      .from("compressed_wood_products")
+      .select("*")
+      .eq("is_active", true)
+      .order("price_cents", { ascending: true });
+
+    if (error) {
+      if (isMissingRelationError(error)) {
+        compressedTableMissing = true;
+        return getLocalCompressedProducts()
+          .filter((p) => p.isActive)
+          .sort((a, b) => a.priceCents - b.priceCents);
+      }
+      throw new Error("Impossible de charger le catalogue bois compressé.");
+    }
+    compressedTableMissing = false;
+    return (data as DbCompressedProductRow[]).map(mapDbCompressedProduct);
+  }
+
+  return getLocalCompressedProducts()
+    .filter((p) => p.isActive)
+    .sort((a, b) => a.priceCents - b.priceCents);
+}
+
+export async function fetchPublicProducts(): Promise<Product[]> {
+  const [firewood, compressed] = await Promise.all([
+    fetchPublicFirewoodProducts(),
+    fetchPublicCompressedProducts(),
+  ]);
+  return [...firewood, ...compressed];
+}
+
+export async function fetchProductBySlug(slug: string): Promise<Product | null> {
+  if (isSupabaseConfigured && supabase) {
+    const { data: firewoodData, error: firewoodError } = await supabase
       .from("products")
       .select("*")
       .eq("slug", slug)
       .eq("is_active", true)
       .maybeSingle();
 
-    if (error) {
+    if (firewoodError) {
       throw new Error("Impossible de charger la fiche produit.");
     }
-    return data ? mapDbProduct(data as DbProductRow) : null;
+    if (firewoodData) {
+      return mapDbProduct(firewoodData as DbProductRow);
+    }
+
+    const { data: compressedData, error: compressedError } = await supabase
+      .from("compressed_wood_products")
+      .select("*")
+      .eq("slug", slug)
+      .eq("is_active", true)
+      .maybeSingle();
+
+    if (compressedError) {
+      if (isMissingRelationError(compressedError)) {
+        compressedTableMissing = true;
+        return (
+          getLocalCompressedProducts().find((p) => p.slug === slug && p.isActive) ?? null
+        );
+      }
+      throw new Error("Impossible de charger la fiche produit.");
+    }
+    compressedTableMissing = false;
+    return compressedData
+      ? mapDbCompressedProduct(compressedData as DbCompressedProductRow)
+      : null;
   }
 
-  return getLocalProducts().find((p) => p.slug === slug && p.isActive) ?? null;
+  return (
+    getLocalProducts().find((p) => p.slug === slug && p.isActive) ??
+    getLocalCompressedProducts().find((p) => p.slug === slug && p.isActive) ??
+    null
+  );
 }
 
 export async function fetchAllProductsAdmin(): Promise<Product[]> {
   if (isSupabaseConfigured && supabase) {
-    const { data, error } = await supabase
-      .from("products")
-      .select("*")
-      .order("created_at", { ascending: false });
+    const [firewoodRes, compressedRes] = await Promise.all([
+      supabase.from("products").select("*").order("created_at", { ascending: false }),
+      supabase
+        .from("compressed_wood_products")
+        .select("*")
+        .order("created_at", { ascending: false }),
+    ]);
 
-    if (error) {
+    if (firewoodRes.error) {
       throw new Error("Impossible de charger les produits administrateur.");
     }
-    return (data as DbProductRow[]).map(mapDbProduct);
+
+    const firewoodList = (firewoodRes.data as DbProductRow[]).map(mapDbProduct);
+
+    if (compressedRes.error) {
+      if (isMissingRelationError(compressedRes.error)) {
+        compressedTableMissing = true;
+        return [...firewoodList, ...getLocalCompressedProducts()];
+      }
+      throw new Error("Impossible de charger les produits bois compressé.");
+    }
+
+    compressedTableMissing = false;
+    const compressedList = (compressedRes.data as DbCompressedProductRow[]).map(
+      mapDbCompressedProduct,
+    );
+    return [...firewoodList, ...compressedList];
   }
 
-  return getLocalProducts();
+  return [...getLocalProducts(), ...getLocalCompressedProducts()];
+}
+
+function isCompressedInput(input: ProductInput): boolean {
+  return (
+    input.productSource === "compressed" ||
+    input.category.toLowerCase().includes("compress")
+  );
 }
 
 export async function saveProductAdmin(input: ProductInput, id?: string): Promise<Product> {
+  const compressed = isCompressedInput(input);
+
   if (isSupabaseConfigured && supabase) {
+    if (compressed) {
+      const payload = toDbCompressedProductPayload(input);
+      const query = id
+        ? supabase
+            .from("compressed_wood_products")
+            .update(payload)
+            .eq("id", id)
+            .select("*")
+            .single()
+        : supabase
+            .from("compressed_wood_products")
+            .insert(payload)
+            .select("*")
+            .single();
+
+      const { data, error } = await query;
+      if (error) {
+        if (isMissingRelationError(error)) {
+          compressedTableMissing = true;
+          throw new Error(
+            "La table Supabase 'compressed_wood_products' n'est pas encore créée. Exécutez supabase/migrations/003_compressed_wood_products.sql dans Supabase SQL Editor.",
+          );
+        }
+        throw new Error(error.message || "Erreur lors de l'enregistrement.");
+      }
+      return mapDbCompressedProduct(data as DbCompressedProductRow);
+    }
+
     const payload = toDbProductPayload(input);
     const query = id
       ? supabase.from("products").update(payload).eq("id", id).select("*").single()
@@ -239,10 +538,40 @@ export async function saveProductAdmin(input: ProductInput, id?: string): Promis
   }
 
   const now = new Date().toISOString();
+  if (compressed) {
+    const products = getLocalCompressedProducts();
+    if (id) {
+      const updated = products.map((p) =>
+        p.id === id
+          ? {
+              ...input,
+              id,
+              productSource: "compressed" as const,
+              createdAt: p.createdAt,
+              updatedAt: now,
+            }
+          : p,
+      );
+      saveLocalCompressedProducts(updated);
+      return updated.find((p) => p.id === id)!;
+    }
+    const created: Product = {
+      ...input,
+      id: crypto.randomUUID(),
+      productSource: "compressed",
+      createdAt: now,
+      updatedAt: now,
+    };
+    saveLocalCompressedProducts([created, ...products]);
+    return created;
+  }
+
   const products = getLocalProducts();
   if (id) {
     const updated = products.map((p) =>
-      p.id === id ? { ...input, id, createdAt: p.createdAt, updatedAt: now } : p,
+      p.id === id
+        ? { ...input, id, productSource: "firewood" as const, createdAt: p.createdAt, updatedAt: now }
+        : p,
     );
     saveLocalProducts(updated);
     return updated.find((p) => p.id === id)!;
@@ -251,6 +580,7 @@ export async function saveProductAdmin(input: ProductInput, id?: string): Promis
   const created: Product = {
     ...input,
     id: crypto.randomUUID(),
+    productSource: "firewood",
     createdAt: now,
     updatedAt: now,
   };
@@ -261,62 +591,121 @@ export async function saveProductAdmin(input: ProductInput, id?: string): Promis
 export async function bulkUpsertProductsAdmin(inputs: ProductInput[]): Promise<number> {
   if (inputs.length === 0) return 0;
 
-  if (isSupabaseConfigured && supabase) {
-    const payloads = inputs.map(toDbProductPayload);
-    const { error } = await supabase
-      .from("products")
-      .upsert(payloads, { onConflict: "slug" });
+  const firewoodInputs = inputs.filter((i) => !isCompressedInput(i));
+  const compressedInputs = inputs.filter((i) => isCompressedInput(i));
 
-    if (error) {
-      throw new Error(error.message || "Erreur lors de l'import en masse.");
+  if (isSupabaseConfigured && supabase) {
+    if (firewoodInputs.length > 0) {
+      const { error } = await supabase
+        .from("products")
+        .upsert(firewoodInputs.map(toDbProductPayload), { onConflict: "slug" });
+      if (error) {
+        throw new Error(error.message || "Erreur lors de l'import bois de chauffage.");
+      }
+    }
+    if (compressedInputs.length > 0) {
+      const { error } = await supabase
+        .from("compressed_wood_products")
+        .upsert(compressedInputs.map(toDbCompressedProductPayload), {
+          onConflict: "slug",
+        });
+      if (error) {
+        throw new Error(error.message || "Erreur lors de l'import bois compressé.");
+      }
     }
     return inputs.length;
   }
 
   const now = new Date().toISOString();
-  const existing = [...getLocalProducts()];
-
-  for (const input of inputs) {
-    const idx = existing.findIndex((p) => p.slug === input.slug);
-    if (idx >= 0) {
-      existing[idx] = {
-        ...input,
-        id: existing[idx].id,
-        createdAt: existing[idx].createdAt,
-        updatedAt: now,
-      };
-    } else {
-      existing.unshift({
-        ...input,
-        id: crypto.randomUUID(),
-        createdAt: now,
-        updatedAt: now,
-      });
+  if (firewoodInputs.length > 0) {
+    const existing = [...getLocalProducts()];
+    for (const input of firewoodInputs) {
+      const idx = existing.findIndex((p) => p.slug === input.slug);
+      if (idx >= 0) {
+        existing[idx] = {
+          ...input,
+          id: existing[idx].id,
+          productSource: "firewood",
+          createdAt: existing[idx].createdAt,
+          updatedAt: now,
+        };
+      } else {
+        existing.unshift({
+          ...input,
+          id: crypto.randomUUID(),
+          productSource: "firewood",
+          createdAt: now,
+          updatedAt: now,
+        });
+      }
     }
+    saveLocalProducts(existing);
   }
 
-  saveLocalProducts(existing);
+  if (compressedInputs.length > 0) {
+    const existing = [...getLocalCompressedProducts()];
+    for (const input of compressedInputs) {
+      const idx = existing.findIndex((p) => p.slug === input.slug);
+      if (idx >= 0) {
+        existing[idx] = {
+          ...input,
+          id: existing[idx].id,
+          productSource: "compressed",
+          createdAt: existing[idx].createdAt,
+          updatedAt: now,
+        };
+      } else {
+        existing.unshift({
+          ...input,
+          id: crypto.randomUUID(),
+          productSource: "compressed",
+          createdAt: now,
+          updatedAt: now,
+        });
+      }
+    }
+    saveLocalCompressedProducts(existing);
+  }
+
   return inputs.length;
 }
 
 export async function seedInitialCatalogAdmin(): Promise<number> {
-  const inputs: ProductInput[] = INITIAL_CATALOG_PRODUCTS.map(
-    ({ id: _id, createdAt: _c, updatedAt: _u, ...rest }) => rest,
+  const firewoodInputs: ProductInput[] = INITIAL_CATALOG_PRODUCTS.map(
+    ({ id: _id, createdAt: _c, updatedAt: _u, ...rest }) => ({
+      ...rest,
+      productSource: "firewood",
+    }),
   );
-  return bulkUpsertProductsAdmin(inputs);
+  const compressedInputs: ProductInput[] = INITIAL_COMPRESSED_PRODUCTS.map(
+    ({ id: _id, createdAt: _c, updatedAt: _u, ...rest }) => ({
+      ...rest,
+      productSource: "compressed",
+    }),
+  );
+  return bulkUpsertProductsAdmin([...firewoodInputs, ...compressedInputs]);
 }
 
-export async function deleteProductAdmin(id: string): Promise<void> {
+export async function deleteProductAdmin(
+  id: string,
+  source: ProductSource = "firewood",
+): Promise<void> {
   if (isSupabaseConfigured && supabase) {
-    const { error } = await supabase.from("products").delete().eq("id", id);
+    const table =
+      source === "compressed" ? "compressed_wood_products" : "products";
+    const { error } = await supabase.from(table).delete().eq("id", id);
     if (error) {
       throw new Error("Impossible de supprimer ce produit.");
     }
     return;
   }
 
-  const remaining = getLocalProducts().filter((p) => p.id !== id);
-  saveLocalProducts(remaining);
+  if (source === "compressed") {
+    saveLocalCompressedProducts(getLocalCompressedProducts().filter((p) => p.id !== id));
+    return;
+  }
+
+  saveLocalProducts(getLocalProducts().filter((p) => p.id !== id));
 }
 
 export interface CreateOrderResult {
@@ -375,8 +764,9 @@ export async function createCustomerOrder(
     };
   }
 
-  // Fallback local sécurisé en calculant depuis les produits locaux
-  const products = getLocalProducts();
+  // Fallback local sécurisé en calculant depuis les tables locales
+  const firewoodProducts = getLocalProducts();
+  const compressedProducts = getLocalCompressedProducts();
   const now = new Date().toISOString();
   const orderId = crypto.randomUUID();
   const orderNumber = `BP-${now.slice(0, 10).replace(/-/g, "")}-${orderId
@@ -387,7 +777,9 @@ export async function createCustomerOrder(
   const orderItems: OrderItem[] = [];
 
   for (const item of cartItems) {
-    const dbProd = products.find((p) => p.id === item.product.id && p.isActive);
+    const dbProd =
+      firewoodProducts.find((p) => p.id === item.product.id && p.isActive) ??
+      compressedProducts.find((p) => p.id === item.product.id && p.isActive);
     if (!dbProd) {
       throw new Error(`Le produit "${item.product.name}" n'est plus disponible.`);
     }
@@ -407,9 +799,15 @@ export async function createCustomerOrder(
     });
   }
 
-  // Décrémentation du stock local
+  // Décrémentation du stock local sur la bonne catégorie
   saveLocalProducts(
-    products.map((p) => {
+    firewoodProducts.map((p) => {
+      const ordered = cartItems.find((c) => c.product.id === p.id);
+      return ordered ? { ...p, stock: Math.max(0, p.stock - ordered.quantity), updatedAt: now } : p;
+    }),
+  );
+  saveLocalCompressedProducts(
+    compressedProducts.map((p) => {
       const ordered = cartItems.find((c) => c.product.id === p.id);
       return ordered ? { ...p, stock: Math.max(0, p.stock - ordered.quantity), updatedAt: now } : p;
     }),

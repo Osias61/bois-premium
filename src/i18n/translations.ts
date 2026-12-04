@@ -46,7 +46,11 @@ export interface TranslationDictionary {
     keywords: string;
   };
   nav: {
+    catalog: string;
     firewood: string;
+    firewoodSubtitle: string;
+    compressedWood: string;
+    compressedSubtitle: string;
     trackOrder: string;
     faq: string;
     gallery: string;
@@ -73,6 +77,18 @@ export interface TranslationDictionary {
   catalog: {
     title: string;
     subtitle: string;
+    allCategories: string;
+    firewoodCategory: string;
+    compressedCategory: string;
+    compressedTitle: string;
+    compressedSubtitle: string;
+    firewoodTitle: string;
+    firewoodSubtitle: string;
+    rangeAll: string;
+    rangeDayPremium: string;
+    rangeDayComfort: string;
+    rangeOakBriquette: string;
+    rangeNight: string;
     allFormats: string;
     hardwoodMix: string;
     pureBeech: string;
@@ -111,12 +127,23 @@ export interface TranslationDictionary {
     descriptionTitle: string;
     specEssence: string;
     specLength: string;
+    specSection: string;
     specVolume: string;
     specWeight: string;
     specHumidity: string;
     specDrying: string;
     specPci: string;
     specAsh: string;
+    specBurnDuration: string;
+    specComposition: string;
+    specAdditives: string;
+    specStorage: string;
+    specPalletDimensions: string;
+    specPalletCapacity: string;
+    specPackageWeight: string;
+    specPackageDimensions: string;
+    specPackageCapacity: string;
+    specPackageWrapping: string;
     specQuality: string;
     specOrigin: string;
     specConditioning: string;
@@ -270,7 +297,11 @@ const fr: TranslationDictionary = {
       "bois de chauffage, bois sec, bûches chêne hêtre charme, palette bois de chauffe, livraison gratuite France Belgique Allemagne Norvège",
   },
   nav: {
+    catalog: "Catalogue",
     firewood: "Bois de chauffage",
+    firewoodSubtitle: "Bûches fendues 25 cm à 1 m • Chêne, hêtre, charme",
+    compressedWood: "Bois compressé",
+    compressedSubtitle: "Bûches de jour, confort, chêne & nuit longue durée",
     trackOrder: "Suivi de commande",
     faq: "FAQ",
     gallery: "Galerie",
@@ -300,11 +331,25 @@ const fr: TranslationDictionary = {
   catalog: {
     title: "Formats et essences pour chaque foyer",
     subtitle:
-      "Sélectionnez votre format selon votre appareil : bûches de 25 cm à 1 m en mélange de feuillus durs ou 100 % hêtre séché au four.",
+      "Sélectionnez votre catégorie : bûches de bois de chauffage traditionnelles (25 cm à 1 m) ou bûches & briquettes de bois compressé haute performance.",
+    allCategories: "Toutes les catégories",
+    firewoodCategory: "Bois de chauffage",
+    compressedCategory: "Bois compressé",
+    compressedTitle: "Bois compressé & densifié haute performance",
+    compressedSubtitle:
+      "Taux d'humidité < 8–10 %, zéro additif et haut pouvoir calorifique : bûches de jour premium, confort, briquettes 100 % chêne et bûches de nuit longue durée.",
+    firewoodTitle: "Bois de chauffage sec prêt à brûler",
+    firewoodSubtitle:
+      "Palettes de feuillus durs (chêne, charme, hêtre, frêne) ou 100 % hêtre séché au four, livrées gratuitement dans 4 pays.",
+    rangeAll: "Toutes les gammes",
+    rangeDayPremium: "Bûches de jour premium",
+    rangeDayComfort: "Bûches Confort",
+    rangeOakBriquette: "Briquette 100 % Chêne",
+    rangeNight: "Bûches de nuit",
     allFormats: "Tous les formats",
     hardwoodMix: "Mélange feuillus durs",
     pureBeech: "100 % Hêtre séché",
-    searchPlaceholder: "Rechercher une longueur, une essence (33cm, hêtre, stères...)",
+    searchPlaceholder: "Rechercher une longueur, une essence (33cm, hêtre, compressé...)",
     allLengths: "Toutes les longueurs de bûches",
     logsPrefix: "Bûches",
     reset: "Réinitialiser",
@@ -340,14 +385,25 @@ const fr: TranslationDictionary = {
     specsTitle: "Caractéristiques techniques",
     descriptionTitle: "Description complète",
     specEssence: "Essence",
-    specLength: "Longueur des bûches",
-    specVolume: "Volume / Stères",
+    specLength: "Longueur",
+    specSection: "Section / Diamètre",
+    specVolume: "Volume / Contenance",
     specWeight: "Poids approximatif",
     specHumidity: "Taux d'humidité",
-    specDrying: "Séchage",
+    specDrying: "Séchage / Procédé",
     specPci: "Pouvoir calorifique (PCI)",
-    specAsh: "Taux de cendre",
-    specQuality: "Qualité",
+    specAsh: "Taux de cendres",
+    specBurnDuration: "Temps de combustion",
+    specComposition: "Composition",
+    specAdditives: "Additifs",
+    specStorage: "Stockage conseillé",
+    specPalletDimensions: "Dimensions de la palette",
+    specPalletCapacity: "Contenance de la palette",
+    specPackageWeight: "Poids par colis",
+    specPackageDimensions: "Dimensions du colis",
+    specPackageCapacity: "Contenance du colis",
+    specPackageWrapping: "Emballage du colis",
+    specQuality: "Qualité / Gamme",
     specOrigin: "Origine",
     specConditioning: "Conditionnement",
     specUsage: "Utilisation",
@@ -594,7 +650,11 @@ const de: TranslationDictionary = {
       "Brennholz, Kaminholz, trockenes Hartholz, Buche, Eiche, kostenlose Lieferung Deutschland Frankreich Belgien Norwegen",
   },
   nav: {
+    catalog: "Katalog",
     firewood: "Brennholz",
+    firewoodSubtitle: "Scheitholz 25 cm bis 1 m • Eiche, Buche, Hainbuche",
+    compressedWood: "Holzbriketts",
+    compressedSubtitle: "Tagbriketts, Komfort, 100 % Eiche & Nachtbriketts",
     trackOrder: "Sendungsverfolgung",
     faq: "FAQ",
     gallery: "Galerie",
@@ -624,11 +684,25 @@ const de: TranslationDictionary = {
   catalog: {
     title: "Formate und Holzarten für jeden Ofen",
     subtitle:
-      "Wählen Sie die passende Scheitlänge von 25 cm bis 1 m – Hartholz-Mischung oder 100 % kammergetrocknete Buche.",
+      "Wählen Sie Ihre Kategorie: klassisches kammergetrocknetes Scheitholz (25 cm bis 1 m) oder hochverdichtete Holzbriketts.",
+    allCategories: "Alle Kategorien",
+    firewoodCategory: "Brennholz",
+    compressedCategory: "Holzbriketts",
+    compressedTitle: "Hochverdichtete Holzbriketts & Pressholz",
+    compressedSubtitle:
+      "Restfeuchte < 8–10 %, 100 % ohne Zusatzstoffe und hoher Heizwert: Premium-Tagbriketts, Komfort, 100 % Eichen-Briketts und Nachtbriketts.",
+    firewoodTitle: "Ofenfertiges trockenes Brennholz",
+    firewoodSubtitle:
+      "Paletten aus Hartholz-Mischung (Eiche, Buche, Hainbuche, Esche) oder 100 % Buche, kostenlos geliefert in 4 Länder.",
+    rangeAll: "Alle Sorten",
+    rangeDayPremium: "Premium-Tagbriketts",
+    rangeDayComfort: "Komfort-Briketts",
+    rangeOakBriquette: "100 % Eichen-Briketts",
+    rangeNight: "Nachtbriketts",
     allFormats: "Alle Formate",
     hardwoodMix: "Hartholz-Mischung",
     pureBeech: "100 % Buche getrocknet",
-    searchPlaceholder: "Scheitlänge oder Holzart suchen (33cm, Buche, Ster...)",
+    searchPlaceholder: "Länge oder Sorte suchen (33cm, Buche, Briketts...)",
     allLengths: "Alle Scheitlängen",
     logsPrefix: "Scheite",
     reset: "Zurücksetzen",
@@ -664,13 +738,24 @@ const de: TranslationDictionary = {
     specsTitle: "Technische Daten",
     descriptionTitle: "Ausführliche Beschreibung",
     specEssence: "Holzart",
-    specLength: "Scheitlänge",
-    specVolume: "Volumen / Ster",
+    specLength: "Länge",
+    specSection: "Querschnitt / Durchmesser",
+    specVolume: "Volumen / Inhalt",
     specWeight: "Ungefähres Gewicht",
     specHumidity: "Restfeuchte",
-    specDrying: "Trocknung",
-    specPci: "Heizwert",
+    specDrying: "Trocknung / Verfahren",
+    specPci: "Heizwert (PCI)",
     specAsh: "Aschegehalt",
+    specBurnDuration: "Brenndauer",
+    specComposition: "Zusammensetzung",
+    specAdditives: "Zusatzstoffe",
+    specStorage: "Lagerungsempfehlung",
+    specPalletDimensions: "Palettenmaße",
+    specPalletCapacity: "Paletteninhalt",
+    specPackageWeight: "Paketgewicht",
+    specPackageDimensions: "Paketmaße",
+    specPackageCapacity: "Paketinhalt",
+    specPackageWrapping: "Verpackung",
     specQuality: "Qualität",
     specOrigin: "Herkunft",
     specConditioning: "Verpackung",
@@ -914,7 +999,11 @@ const nb: TranslationDictionary = {
       "ved, tørr ved, bjørkeved alternativ, eikeved, bøk ved, gratis levering Norge Frankrike Belgia Tyskland",
   },
   nav: {
+    catalog: "Katalog",
     firewood: "Ved & Brensel",
+    firewoodSubtitle: "Kløyvd ved 25 cm til 1 m • Eik, bøk, agnbøk",
+    compressedWood: "Komprimert ved",
+    compressedSubtitle: "Dagved, komfort, 100 % eik & nattkubber",
     trackOrder: "Spor bestilling",
     faq: "FAQ",
     gallery: "Galleri",
@@ -944,11 +1033,25 @@ const nb: TranslationDictionary = {
   catalog: {
     title: "Lengder og tresorter for alle ovner",
     subtitle:
-      "Velg riktig vedlengde fra 25 cm til 1 m – blanding av hardt løvtre eller 100 % ovnstørket bøk.",
+      "Velg kategori: tradisjonell ovnstørket ved (25 cm til 1 m) eller høyeffektive komprimerte vedkubber og briketter.",
+    allCategories: "Alle kategorier",
+    firewoodCategory: "Ved & Brensel",
+    compressedCategory: "Komprimert ved",
+    compressedTitle: "Høyeffektiv komprimert ved & briketter",
+    compressedSubtitle:
+      "Fuktighet < 8–10 %, 100 % uten tilsetningsstoffer og høy brennverdi: premium dagved, komfort, 100 % eikebriketter og nattkubber.",
+    firewoodTitle: "Ovnstørket ved klar til fyring",
+    firewoodSubtitle:
+      "Paller med hardt løvtre (eik, agnbøk, bøk, ask) eller 100 % ovnstørket bøk med gratis levering til 4 land.",
+    rangeAll: "Alle typer",
+    rangeDayPremium: "Premium dagved",
+    rangeDayComfort: "Komfort-ved",
+    rangeOakBriquette: "100 % Eikebriketter",
+    rangeNight: "Nattkubber",
     allFormats: "Alle formater",
     hardwoodMix: "Blandet løvtre",
     pureBeech: "100 % Tørket bøk",
-    searchPlaceholder: "Søk etter lengde eller tresort (33cm, bøk...)",
+    searchPlaceholder: "Søk etter lengde eller type (33cm, bøk, brikett...)",
     allLengths: "Alle vedlengder",
     logsPrefix: "Ved",
     reset: "Nullstill",
@@ -983,13 +1086,24 @@ const nb: TranslationDictionary = {
     specsTitle: "Tekniske spesifikasjoner",
     descriptionTitle: "Full beskrivelse",
     specEssence: "Tresort",
-    specLength: "Vedlengde",
-    specVolume: "Volum / Favn",
+    specLength: "Lengde",
+    specSection: "Snitt / Diameter",
+    specVolume: "Volum / Innhold",
     specWeight: "Omtrentlig vekt",
     specHumidity: "Fuktighetsnivå",
-    specDrying: "Tørking",
-    specPci: "Brennverdi",
+    specDrying: "Tørking / Prosess",
+    specPci: "Brennverdi (PCI)",
     specAsh: "Askeinnhold",
+    specBurnDuration: "Brennetid",
+    specComposition: "Sammensetning",
+    specAdditives: "Tilsetningsstoffer",
+    specStorage: "Anbefalt oppbevaring",
+    specPalletDimensions: "Pallestørrelse",
+    specPalletCapacity: "Palleinnhold",
+    specPackageWeight: "Vekt per pakke",
+    specPackageDimensions: "Pakkemål",
+    specPackageCapacity: "Pakkeinnhold",
+    specPackageWrapping: "Emballasje",
     specQuality: "Kvalitet",
     specOrigin: "Opprinnelse",
     specConditioning: "Emballasje",

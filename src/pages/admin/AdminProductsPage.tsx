@@ -1,5 +1,5 @@
 import { useCallback, useEffect, useMemo, useState } from "react";
-import { Edit2, Package, Plus, Search, Trash2 } from "lucide-react";
+import { AlertTriangle, Edit2, Package, Plus, Search, Trash2 } from "lucide-react";
 import { AdminLayout } from "@/pages/admin/AdminLayout";
 import { ExcelImportPanel } from "@/components/features/ExcelImportPanel";
 import { ProductFormModal } from "@/components/features/ProductFormModal";
@@ -13,6 +13,7 @@ import { formatPrice } from "@/lib/utils";
 import {
   deleteProductAdmin,
   fetchAllProductsAdmin,
+  isCompressedTableMissingOnSupabase,
   saveProductAdmin,
 } from "@/services/shopService";
 import type { Product, ProductInput } from "@/types";
@@ -23,6 +24,10 @@ export function AdminProductsPage() {
   const [isLoading, setIsLoading] = useState(true);
   const [error, setError] = useState<string | null>(null);
   const [search, setSearch] = useState("");
+  const [categoryFilter, setCategoryFilter] = useState<"all" | "firewood" | "compressed">(
+    "all",
+  );
+  const [compressedTableMissing, setCompressedTableMissing] = useState(false);
   const [editingProduct, setEditingProduct] = useState<Product | null>(null);
   const [isModalOpen, setIsModalOpen] = useState(false);
 
@@ -32,6 +37,7 @@ export function AdminProductsPage() {
     try {
       const data = await fetchAllProductsAdmin();
       setProducts(data);
+      setCompressedTableMissing(isCompressedTableMissingOnSupabase());
     } catch (err) {
       setError(
         err instanceof Error ? err.message : "Erreur lors du chargement des produits.",
@@ -47,14 +53,21 @@ export function AdminProductsPage() {
 
   const filtered = useMemo(() => {
     const q = search.trim().toLowerCase();
-    if (!q) return products;
-    return products.filter(
-      (p) =>
+    return products.filter((p) => {
+      const isCompressed =
+        p.productSource === "compressed" ||
+        p.category.toLowerCase().includes("compress");
+      if (categoryFilter === "firewood" && isCompressed) return false;
+      if (categoryFilter === "compressed" && !isCompressed) return false;
+      if (!q) return true;
+      return (
         p.name.toLowerCase().includes(q) ||
         p.logLength.toLowerCase().includes(q) ||
-        p.essence.toLowerCase().includes(q),
-    );
-  }, [products, search]);
+        p.essence.toLowerCase().includes(q) ||
+        p.category.toLowerCase().includes(q)
+      );
+    });
+  }, [products, search, categoryFilter]);
 
   const handleSave = async (input: ProductInput, id?: string) => {
     await saveProductAdmin(input, id);
@@ -69,7 +82,7 @@ export function AdminProductsPage() {
     if (!confirmed) return;
 
     try {
-      await deleteProductAdmin(product.id);
+      await deleteProductAdmin(product.id, product.productSource ?? "firewood");
       showToast("Produit supprimé.");
       await loadProducts();
     } catch (err) {
@@ -104,15 +117,59 @@ export function AdminProductsPage() {
           </Button>
         </div>
 
+        {/* Alerte migration Supabase Bois compressé si table non encore appliquée */}
+        {compressedTableMissing && (
+          <div
+            role="alert"
+            className="flex items-start gap-3 rounded-2xl border border-amber-300 bg-amber-50 p-4 text-sm text-amber-950"
+          >
+            <AlertTriangle className="mt-0.5 h-5 w-5 shrink-0 text-amber-700" aria-hidden="true" />
+            <div>
+              <p className="font-bold">
+                Table Supabase <code>compressed_wood_products</code> non encore créée
+              </p>
+              <p className="mt-1 text-xs leading-relaxed">
+                Les 4 gammes de bois compressé s&apos;affichent en mode secours local.
+                Exécutez le fichier{" "}
+                <code>supabase/migrations/003_compressed_wood_products.sql</code> dans
+                votre Supabase Dashboard (SQL Editor) pour activer leur stockage en base et
+                les commandes en direct.
+              </p>
+            </div>
+          </div>
+        )}
+
         {/* Bloc import Excel */}
         <ExcelImportPanel onImported={loadProducts} />
 
         {/* Liste des produits */}
         <Card className="p-6">
           <div className="flex flex-col justify-between gap-4 sm:flex-row sm:items-center">
-            <h2 className="text-lg font-semibold text-foreground">
-              Produits en base ({filtered.length})
-            </h2>
+            <div className="flex flex-wrap items-center gap-2">
+              <h2 className="mr-2 text-lg font-semibold text-foreground">
+                Produits en base ({filtered.length})
+              </h2>
+              {(
+                [
+                  { key: "all", label: "Toutes" },
+                  { key: "firewood", label: "Bois de chauffage" },
+                  { key: "compressed", label: "Bois compressé" },
+                ] as const
+              ).map((tab) => (
+                <button
+                  key={tab.key}
+                  type="button"
+                  onClick={() => setCategoryFilter(tab.key)}
+                  className={`rounded-full px-3 py-1 text-xs font-bold transition-colors ${
+                    categoryFilter === tab.key
+                      ? "bg-wood text-wood-foreground"
+                      : "bg-secondary text-foreground hover:bg-muted"
+                  }`}
+                >
+                  {tab.label}
+                </button>
+              ))}
+            </div>
             <div className="relative w-full sm:w-72">
               <Search
                 className="pointer-events-none absolute top-3.5 left-3 h-4 w-4 text-muted-foreground"
@@ -168,12 +225,17 @@ export function AdminProductsPage() {
                               className="h-11 w-11 shrink-0 rounded-lg object-cover bg-muted"
                             />
                             <div className="min-w-0">
-                              <p className="font-semibold text-foreground line-clamp-1">
+                              <p className="line-clamp-1 font-semibold text-foreground">
                                 {product.name}
                               </p>
-                              <p className="text-xs text-muted-foreground line-clamp-1">
-                                {product.essence}
-                              </p>
+                              <div className="mt-0.5 flex items-center gap-2">
+                                <Badge variant="secondary" className="text-[10px]">
+                                  {product.category}
+                                </Badge>
+                                <p className="line-clamp-1 text-xs text-muted-foreground">
+                                  {product.essence}
+                                </p>
+                              </div>
                             </div>
                           </div>
                         </td>

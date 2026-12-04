@@ -25,7 +25,8 @@ import { EmptyState, ErrorState } from "@/components/ui/StateFeedback";
 import { useLanguage } from "@/context/LanguageContext";
 import { cn } from "@/lib/utils";
 import { fetchPublicProducts } from "@/services/shopService";
-import type { Product } from "@/types";
+import type { CompressedWoodRange, Product } from "@/types";
+import { Link } from "react-router-dom";
 
 export function HomePage() {
   const { t } = useLanguage();
@@ -33,8 +34,12 @@ export function HomePage() {
   const [isLoading, setIsLoading] = useState(true);
   const [error, setError] = useState<string | null>(null);
   const [search, setSearch] = useState("");
+  const [selectedCategory, setSelectedCategory] = useState<"all" | "firewood" | "compressed">(
+    "all",
+  );
   const [selectedLength, setSelectedLength] = useState<string>("all");
   const [selectedEssence, setSelectedEssence] = useState<string>("all");
+  const [selectedRange, setSelectedRange] = useState<CompressedWoodRange | "all">("all");
   const [selectedProductId, setSelectedProductId] = useState<string | null>(null);
 
   const loadProducts = useCallback(async () => {
@@ -70,41 +75,76 @@ export function HomePage() {
     return products.slice(0, 3);
   }, [products]);
 
+  const firewoodProducts = useMemo(
+    () =>
+      products.filter(
+        (p) =>
+          p.productSource !== "compressed" &&
+          !p.category.toLowerCase().includes("compress"),
+      ),
+    [products],
+  );
+
   const lengthOptions = useMemo(() => {
     const set = new Set<string>();
-    for (const p of products) {
+    for (const p of firewoodProducts) {
       const shortLen = p.logLength.split("(")[0].trim();
       if (shortLen) set.add(shortLen);
     }
     return Array.from(set);
-  }, [products]);
+  }, [firewoodProducts]);
 
   const filteredProducts = useMemo(() => {
     const q = search.trim().toLowerCase();
     return products.filter((p) => {
+      const isCompressed =
+        p.productSource === "compressed" ||
+        p.category.toLowerCase().includes("compress");
+
+      if (selectedCategory === "firewood" && isCompressed) return false;
+      if (selectedCategory === "compressed" && !isCompressed) return false;
+
       const matchesQuery =
         !q ||
         p.name.toLowerCase().includes(q) ||
         p.essence.toLowerCase().includes(q) ||
+        p.category.toLowerCase().includes(q) ||
         p.shortSummary.toLowerCase().includes(q);
 
-      const shortLen = p.logLength.split("(")[0].trim();
-      const matchesLength = selectedLength === "all" || shortLen === selectedLength;
+      if (!matchesQuery) return false;
 
-      const matchesEssence =
-        selectedEssence === "all" ||
-        (selectedEssence === "hetre" && p.essence.toLowerCase().includes("hêtre")) ||
-        (selectedEssence === "melange" &&
-          !p.essence.toLowerCase().includes("100 % hêtre"));
+      if (selectedCategory === "compressed") {
+        return selectedRange === "all" || p.rangeType === selectedRange;
+      }
 
-      return matchesQuery && matchesLength && matchesEssence;
+      if (selectedCategory === "firewood") {
+        const shortLen = p.logLength.split("(")[0].trim();
+        const matchesLength = selectedLength === "all" || shortLen === selectedLength;
+        const matchesEssence =
+          selectedEssence === "all" ||
+          (selectedEssence === "hetre" && p.essence.toLowerCase().includes("hêtre")) ||
+          (selectedEssence === "melange" &&
+            !p.essence.toLowerCase().includes("100 % hêtre"));
+        return matchesLength && matchesEssence;
+      }
+
+      return true;
     });
-  }, [products, search, selectedLength, selectedEssence]);
+  }, [
+    products,
+    search,
+    selectedCategory,
+    selectedLength,
+    selectedEssence,
+    selectedRange,
+  ]);
 
   const resetFilters = () => {
     setSearch("");
+    setSelectedCategory("all");
     setSelectedLength("all");
     setSelectedEssence("all");
+    setSelectedRange("all");
   };
 
   const storeJsonLd = useMemo(
@@ -284,39 +324,139 @@ export function HomePage() {
               </p>
             </div>
 
+            <div className="flex flex-wrap items-center gap-2">
+              <Link
+                to="/catalogue/bois-chauffage"
+                className="inline-flex min-h-[40px] items-center gap-1.5 rounded-full border border-border bg-card px-4 py-2 text-xs font-bold text-wood transition-colors hover:border-primary/40 hover:bg-secondary sm:text-sm"
+              >
+                {t.nav.firewood}
+                <ArrowRight className="h-3.5 w-3.5 text-primary" aria-hidden="true" />
+              </Link>
+              <Link
+                to="/catalogue/bois-compresse"
+                className="inline-flex min-h-[40px] items-center gap-1.5 rounded-full border border-primary/40 bg-secondary px-4 py-2 text-xs font-bold text-wood transition-colors hover:bg-primary hover:text-primary-foreground sm:text-sm"
+              >
+                {t.nav.compressedWood}
+                <ArrowRight className="h-3.5 w-3.5" aria-hidden="true" />
+              </Link>
+            </div>
+          </div>
+
+          {/* Onglets principaux par catégorie (Bois de chauffage vs Bois compressé) */}
+          <div className="mb-5 flex flex-wrap items-center justify-between gap-3">
             <div
               className="flex flex-wrap items-center gap-2"
               role="group"
-              aria-label={t.catalog.allFormats}
+              aria-label={t.catalog.allCategories}
             >
-              {[
-                { key: "all", label: t.catalog.allFormats },
-                { key: "melange", label: t.catalog.hardwoodMix },
-                { key: "hetre", label: t.catalog.pureBeech },
-              ].map((chip) => {
-                const active = selectedEssence === chip.key;
+              {(
+                [
+                  { key: "all", label: t.catalog.allCategories },
+                  { key: "firewood", label: t.catalog.firewoodCategory },
+                  { key: "compressed", label: t.catalog.compressedCategory },
+                ] as const
+              ).map((cat) => {
+                const active = selectedCategory === cat.key;
                 return (
                   <button
-                    key={chip.key}
+                    key={cat.key}
                     type="button"
                     aria-pressed={active}
-                    onClick={() => setSelectedEssence(chip.key)}
+                    onClick={() => {
+                      setSelectedCategory(cat.key);
+                      setSelectedLength("all");
+                      setSelectedEssence("all");
+                      setSelectedRange("all");
+                    }}
                     className={cn(
-                      "min-h-[40px] rounded-full px-4 py-2 text-xs font-bold transition-all duration-200 sm:text-sm",
+                      "min-h-[42px] rounded-full px-4 py-2 text-xs font-bold transition-all duration-200 sm:text-sm",
                       active
-                        ? "bg-primary text-primary-foreground btn-glow"
+                        ? "bg-wood text-wood-foreground shadow-sm"
                         : "border border-border bg-card text-foreground hover:border-primary/40 hover:bg-secondary",
                     )}
                   >
-                    {chip.label}
+                    {cat.label}
                   </button>
                 );
               })}
             </div>
+
+            {selectedCategory === "firewood" && (
+              <div
+                className="flex flex-wrap items-center gap-2"
+                role="group"
+                aria-label={t.catalog.allFormats}
+              >
+                {[
+                  { key: "all", label: t.catalog.allFormats },
+                  { key: "melange", label: t.catalog.hardwoodMix },
+                  { key: "hetre", label: t.catalog.pureBeech },
+                ].map((chip) => {
+                  const active = selectedEssence === chip.key;
+                  return (
+                    <button
+                      key={chip.key}
+                      type="button"
+                      aria-pressed={active}
+                      onClick={() => setSelectedEssence(chip.key)}
+                      className={cn(
+                        "min-h-[38px] rounded-full px-3.5 py-1.5 text-xs font-bold transition-all duration-200",
+                        active
+                          ? "btn-glow bg-primary text-primary-foreground"
+                          : "border border-border bg-card text-foreground hover:border-primary/40 hover:bg-secondary",
+                      )}
+                    >
+                      {chip.label}
+                    </button>
+                  );
+                })}
+              </div>
+            )}
+
+            {selectedCategory === "compressed" && (
+              <div
+                className="flex flex-wrap items-center gap-2"
+                role="group"
+                aria-label={t.catalog.rangeAll}
+              >
+                {(
+                  [
+                    { key: "all", label: t.catalog.rangeAll },
+                    { key: "day_premium", label: t.catalog.rangeDayPremium },
+                    { key: "day_comfort", label: t.catalog.rangeDayComfort },
+                    { key: "oak_briquette", label: t.catalog.rangeOakBriquette },
+                    { key: "night_long_burn", label: t.catalog.rangeNight },
+                  ] as { key: CompressedWoodRange | "all"; label: string }[]
+                ).map((chip) => {
+                  const active = selectedRange === chip.key;
+                  return (
+                    <button
+                      key={chip.key}
+                      type="button"
+                      aria-pressed={active}
+                      onClick={() => setSelectedRange(chip.key)}
+                      className={cn(
+                        "min-h-[38px] rounded-full px-3.5 py-1.5 text-xs font-bold transition-all duration-200",
+                        active
+                          ? "btn-glow bg-primary text-primary-foreground"
+                          : "border border-border bg-card text-foreground hover:border-primary/40 hover:bg-secondary",
+                      )}
+                    >
+                      {chip.label}
+                    </button>
+                  );
+                })}
+              </div>
+            )}
           </div>
 
           <div className="mb-7 grid gap-3 rounded-2xl border border-border bg-card p-3.5 shadow-xs sm:mb-8 sm:grid-cols-12 sm:p-4">
-            <div className="relative sm:col-span-6">
+            <div
+              className={cn(
+                "relative",
+                selectedCategory === "compressed" ? "sm:col-span-10" : "sm:col-span-6",
+              )}
+            >
               <Search
                 className="pointer-events-none absolute top-3.5 left-3.5 h-4 w-4 text-muted-foreground"
                 aria-hidden="true"
@@ -331,21 +471,26 @@ export function HomePage() {
               />
             </div>
 
-            <div className="sm:col-span-4">
-              <select
-                value={selectedLength}
-                onChange={(e) => setSelectedLength(e.target.value)}
-                aria-label={t.catalog.allLengths}
-                className="h-11 w-full rounded-lg border border-input bg-card px-3 text-sm font-medium text-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
-              >
-                <option value="all">{t.catalog.allLengths}</option>
-                {lengthOptions.map((len) => (
-                  <option key={len} value={len}>
-                    {t.catalog.logsPrefix} {len}
-                  </option>
-                ))}
-              </select>
-            </div>
+            {selectedCategory !== "compressed" && (
+              <div className="sm:col-span-4">
+                <select
+                  value={selectedLength}
+                  onChange={(e) => {
+                    setSelectedCategory("firewood");
+                    setSelectedLength(e.target.value);
+                  }}
+                  aria-label={t.catalog.allLengths}
+                  className="h-11 w-full rounded-lg border border-input bg-card px-3 text-sm font-medium text-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
+                >
+                  <option value="all">{t.catalog.allLengths}</option>
+                  {lengthOptions.map((len) => (
+                    <option key={len} value={len}>
+                      {t.catalog.logsPrefix} {len}
+                    </option>
+                  ))}
+                </select>
+              </div>
+            )}
 
             <div className="sm:col-span-2">
               <Button

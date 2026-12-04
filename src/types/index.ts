@@ -5,11 +5,21 @@ export type OrderStatus =
   | "delivered"
   | "cancelled";
 
+export type ProductSource = "firewood" | "compressed";
+
+export type CompressedWoodRange =
+  | "day_premium"
+  | "day_comfort"
+  | "oak_briquette"
+  | "night_long_burn";
+
 export interface Product {
   id: string;
   name: string;
   slug: string;
   category: string;
+  productSource?: ProductSource;
+  rangeType?: CompressedWoodRange | null;
   priceCents: number;
   compareAtPriceCents: number | null;
   discountPercent: number | null;
@@ -31,6 +41,18 @@ export interface Product {
   usageTiming: string | null;
   ignitionBehavior: string | null;
   combustionPerformance: string | null;
+  sectionDimension?: string | null;
+  storageAdvice?: string | null;
+  composition?: string | null;
+  additives?: string | null;
+  burnDuration?: string | null;
+  palletDimensions?: string | null;
+  palletCapacity?: string | null;
+  packageWeight?: string | null;
+  packageDimensions?: string | null;
+  packageCapacity?: string | null;
+  packageWrapping?: string | null;
+  galleryImages?: string[];
   shortSummary: string;
   description: string;
   imageUrl: string;

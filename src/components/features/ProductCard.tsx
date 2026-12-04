@@ -95,7 +95,9 @@ export function ProductCard({
           <div className="flex items-center justify-between gap-2 text-xs text-muted-foreground">
             <span className="inline-flex items-center gap-1 font-semibold text-wood">
               <Ruler className="h-3.5 w-3.5 text-primary" aria-hidden="true" />
-              {product.logLength}
+              {product.burnDuration
+                ? `${product.logLength.split("(")[0].trim()} • ${product.burnDuration}`
+                : product.logLength}
             </span>
             {product.volume && (
               <span className="font-mono font-semibold text-foreground/80">
@@ -131,6 +133,11 @@ export function ProductCard({
               <Check className="h-3.5 w-3.5" aria-hidden="true" />
               {outOfStock ? t.product.outOfStock : t.product.freeDelivery}
             </span>
+            {product.productSource === "compressed" && product.pci && (
+              <span className="rounded-full bg-secondary px-2 py-0.5 font-mono text-[11px] font-bold text-wood">
+                {product.pci}
+              </span>
+            )}
           </div>
 
           {!outOfStock && (

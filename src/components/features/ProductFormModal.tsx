@@ -3,7 +3,7 @@ import { X } from "lucide-react";
 import { Button } from "@/components/ui/Button";
 import { FormField, Input, Textarea } from "@/components/ui/Input";
 import { resolveProductImageUrl, slugify } from "@/lib/utils";
-import type { Product, ProductInput } from "@/types";
+import type { CompressedWoodRange, Product, ProductInput } from "@/types";
 
 interface ProductFormModalProps {
   product: Product | null;
@@ -16,6 +16,18 @@ export function ProductFormModal({
   onClose,
   onSave,
 }: ProductFormModalProps) {
+  const [category, setCategory] = useState(product?.category ?? "Bois de chauffage");
+  const isCompressed = category.toLowerCase().includes("compress");
+  const [rangeType, setRangeType] = useState<CompressedWoodRange>(
+    product?.rangeType ?? "day_premium",
+  );
+  const [sectionDimension, setSectionDimension] = useState(
+    product?.sectionDimension ?? "Diamètre 8,5 cm",
+  );
+  const [burnDuration, setBurnDuration] = useState(
+    product?.burnDuration ?? "1h30 à 2h30",
+  );
+  const [pci, setPci] = useState(product?.pci ?? "PCI > 4,9 kWh/kg");
   const [name, setName] = useState(product?.name ?? "");
   const [priceEuros, setPriceEuros] = useState(
     product ? String(product.priceCents / 100) : "",
@@ -77,7 +89,9 @@ export function ProductFormModal({
     const payload: ProductInput = {
       name: name.trim(),
       slug,
-      category: product?.category ?? "Bois de chauffage",
+      category,
+      productSource: isCompressed ? "compressed" : "firewood",
+      rangeType: isCompressed ? rangeType : null,
       priceCents,
       compareAtPriceCents,
       discountPercent,
@@ -93,7 +107,7 @@ export function ProductFormModal({
       weightApprox: product?.weightApprox ?? null,
       drying: product?.drying ?? "Séchage contrôlé",
       moistureLevel: moistureLevel.trim() || null,
-      pci: product?.pci ?? "≥ 3,9 kWh.kg-1",
+      pci: pci.trim() || "≥ 3,9 kWh.kg-1",
       ashRate: product?.ashRate ?? "≤ 1,5%",
       quality: product?.quality ?? "Groupe H1 G1",
       logType: product?.logType ?? "Bûche fendue",
@@ -102,6 +116,18 @@ export function ProductFormModal({
       usageTiming: product?.usageTiming ?? "Immédiate",
       ignitionBehavior: product?.ignitionBehavior ?? "Allumage rapide et chaleur immédiate",
       combustionPerformance: product?.combustionPerformance ?? null,
+      sectionDimension: isCompressed ? sectionDimension.trim() || "Diamètre 8,5 cm" : null,
+      burnDuration: isCompressed ? burnDuration.trim() || "1h30 à 2h30" : null,
+      storageAdvice: product?.storageAdvice ?? null,
+      composition: product?.composition ?? null,
+      additives: product?.additives ?? null,
+      palletDimensions: product?.palletDimensions ?? null,
+      palletCapacity: isCompressed ? volume.trim() || product?.palletCapacity || "80 colis" : null,
+      packageWeight: product?.packageWeight ?? null,
+      packageDimensions: product?.packageDimensions ?? null,
+      packageCapacity: product?.packageCapacity ?? null,
+      packageWrapping: product?.packageWrapping ?? null,
+      galleryImages: product?.galleryImages,
       shortSummary: shortSummary.trim() || `${name.trim()} — prêt à brûler.`,
       description: description.trim() || shortSummary.trim() || name.trim(),
       imageUrl: resolveProductImageUrl(imageUrl, slug),
@@ -154,6 +180,37 @@ export function ProductFormModal({
             </div>
           )}
 
+          <div className="grid gap-4 sm:grid-cols-2">
+            <FormField id="prod-category" label="Catégorie" required>
+              <select
+                id="prod-category"
+                value={category}
+                disabled={Boolean(product)}
+                onChange={(e) => setCategory(e.target.value)}
+                className="flex h-11 w-full rounded-lg border border-input bg-card px-3 text-sm text-foreground disabled:opacity-65 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
+              >
+                <option value="Bois de chauffage">Bois de chauffage</option>
+                <option value="Bois compressé">Bois compressé</option>
+              </select>
+            </FormField>
+
+            {isCompressed ? (
+              <FormField id="prod-range" label="Gamme bois compressé">
+                <select
+                  id="prod-range"
+                  value={rangeType}
+                  onChange={(e) => setRangeType(e.target.value as CompressedWoodRange)}
+                  className="flex h-11 w-full rounded-lg border border-input bg-card px-3 text-sm text-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
+                >
+                  <option value="day_premium">Bûches de jour premium</option>
+                  <option value="day_comfort">Bûches Confort pas cher</option>
+                  <option value="oak_briquette">Briquette 100 % Chêne</option>
+                  <option value="night_long_burn">Bûches de nuit longue durée</option>
+                </select>
+              </FormField>
+            ) : null}
+          </div>
+
           <FormField id="prod-name" label="Nom du produit" required>
             <Input
               id="prod-name"
@@ -162,6 +219,32 @@ export function ProductFormModal({
               placeholder="Ex. Bois de chauffage 33cm – Palette 2 stères – 100% Hêtre"
             />
           </FormField>
+
+          {isCompressed && (
+            <div className="grid gap-4 sm:grid-cols-3">
+              <FormField id="prod-section" label="Section / Diamètre">
+                <Input
+                  id="prod-section"
+                  value={sectionDimension}
+                  onChange={(e) => setSectionDimension(e.target.value)}
+                />
+              </FormField>
+              <FormField id="prod-burn" label="Temps de combustion">
+                <Input
+                  id="prod-burn"
+                  value={burnDuration}
+                  onChange={(e) => setBurnDuration(e.target.value)}
+                />
+              </FormField>
+              <FormField id="prod-pci" label="Pouvoir calorifique (PCI)">
+                <Input
+                  id="prod-pci"
+                  value={pci}
+                  onChange={(e) => setPci(e.target.value)}
+                />
+              </FormField>
+            </div>
+          )}
 
           <div className="grid gap-4 sm:grid-cols-3">
             <FormField id="prod-price" label="Prix de vente (€)" required>
