@@ -1,12 +1,25 @@
 import { useCallback, useEffect, useMemo, useState } from "react";
-import { Flame, Mail, PackageCheck, Search, ShieldCheck, Truck } from "lucide-react";
+import {
+  ArrowRight,
+  Flame,
+  Headphones,
+  MailCheck,
+  PackageCheck,
+  Search,
+  ShoppingBag,
+  Sparkles,
+  Thermometer,
+  Truck,
+  Zap,
+} from "lucide-react";
 import { SiteLayout } from "@/components/layout/SiteLayout";
 import { ProductCard } from "@/components/features/ProductCard";
-import { Badge } from "@/components/ui/Badge";
+import { TiltCard3D } from "@/components/features/TiltCard3D";
 import { Button } from "@/components/ui/Button";
 import { Card, Skeleton } from "@/components/ui/Card";
 import { Input } from "@/components/ui/Input";
 import { EmptyState, ErrorState } from "@/components/ui/StateFeedback";
+import { cn } from "@/lib/utils";
 import { fetchPublicProducts } from "@/services/shopService";
 import type { Product } from "@/types";
 
@@ -17,6 +30,7 @@ export function HomePage() {
   const [search, setSearch] = useState("");
   const [selectedLength, setSelectedLength] = useState<string>("all");
   const [selectedEssence, setSelectedEssence] = useState<string>("all");
+  const [selectedProductId, setSelectedProductId] = useState<string | null>(null);
 
   const loadProducts = useCallback(async () => {
     setIsLoading(true);
@@ -38,6 +52,19 @@ export function HomePage() {
   useEffect(() => {
     loadProducts();
   }, [loadProducts]);
+
+  // Sélection des 3 palettes phares pour la mise en avant dans la Hero section
+  const featuredProducts = useMemo(() => {
+    if (products.length <= 3) return products;
+    const p45 = products.find((p) => p.logLength.includes("45"));
+    const p33 = products.find((p) => p.logLength.includes("33"));
+    const pHetre = products.find((p) =>
+      p.essence.toLowerCase().includes("100 % hêtre"),
+    );
+    const chosen = [p45, p33, pHetre].filter((p): p is Product => Boolean(p));
+    if (chosen.length === 3) return chosen;
+    return products.slice(0, 3);
+  }, [products]);
 
   const lengthOptions = useMemo(() => {
     const set = new Set<string>();
@@ -63,7 +90,8 @@ export function HomePage() {
       const matchesEssence =
         selectedEssence === "all" ||
         (selectedEssence === "hetre" && p.essence.toLowerCase().includes("hêtre")) ||
-        (selectedEssence === "melange" && !p.essence.toLowerCase().includes("100 % hêtre"));
+        (selectedEssence === "melange" &&
+          !p.essence.toLowerCase().includes("100 % hêtre"));
 
       return matchesQuery && matchesLength && matchesEssence;
     });
@@ -77,167 +105,208 @@ export function HomePage() {
 
   return (
     <SiteLayout>
-      {/* Hero section */}
-      <section className="border-b border-border bg-gradient-to-b from-secondary/80 to-background">
-        <div className="mx-auto grid max-w-6xl items-center gap-8 px-4 py-12 sm:px-6 lg:grid-cols-12 lg:py-16">
-          <div className="lg:col-span-7">
-            <Badge variant="success" className="mb-4">
-              100 % Bois français • Prêt à brûler
-            </Badge>
-            <h1 className="text-3xl font-bold tracking-tight text-wood sm:text-5xl">
-              Du bois de chauffage sec, livré gratuitement chez vous.
+      {/* 1. HERO SECTION IMMERSIVE AVEC IMAGE DE BOIS + HOVER INTERACTIF */}
+      <section className="group/hero relative overflow-hidden bg-wood-dark pt-28 pb-16 lg:pt-36 lg:pb-24">
+        {/* Image de fond haute définition + scrim de contraste */}
+        <div className="absolute inset-0 z-0 overflow-hidden">
+          <img
+            src="/hero-bois.jpg"
+            alt="Bûches de chêne et de hêtre fendues empilées près d'un poêle à bois allumé"
+            className="h-full w-full object-cover object-center transition-transform duration-700 ease-out group-hover/hero:scale-[1.03]"
+          />
+          <div className="absolute inset-0 bg-gradient-to-b from-[#231916]/85 via-[#231916]/65 to-[#231916]/95" />
+          <div className="absolute inset-0 bg-gradient-to-r from-[#231916]/80 via-transparent to-[#231916]/30" />
+        </div>
+
+        <div className="relative z-10 mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
+          <div className="flex max-w-3xl flex-col items-start gap-5">
+            {/* Barre d'accroche Hero avec hover lumineux */}
+            <a
+              href="#catalogue"
+              className="animate-hero-1 inline-flex items-center gap-2.5 rounded-full border border-white/25 bg-white/12 px-4 py-2 text-xs font-bold tracking-wide text-[#fff3e8] backdrop-blur-md transition-all duration-200 hover:-translate-y-0.5 hover:border-amber-300/70 hover:bg-primary/45 hover:shadow-[0_0_24px_rgba(217,119,6,0.45)] sm:text-sm"
+            >
+              <span
+                className="h-2.5 w-2.5 rounded-full bg-amber-400 shadow-[0_0_10px_#f59e0b]"
+                aria-hidden="true"
+              />
+              <span>
+                Bois sec prêt à l&apos;emploi (≤ 20 %) • Livraison offerte partout en France
+              </span>
+            </a>
+
+            <h1 className="animate-hero-2 font-serif text-3xl font-bold leading-tight tracking-tight text-[#fff8f3] sm:text-5xl lg:text-[56px] lg:leading-[1.12]">
+              La chaleur d&apos;un vrai feu de chêne, livrée prête à brûler.
             </h1>
-            <p className="mt-4 max-w-2xl text-base leading-relaxed text-muted-foreground sm:text-lg">
-              Palettes de feuillus durs (chêne, charme, hêtre, frêne) et 100 % hêtre séché au four.
-              Commandez en quelques clics sans paiement immédiat : recevez votre récapitulatif puis
-              réglez via notre lien sécurisé Stripe.
+
+            <p className="animate-hero-3 max-w-2xl text-base leading-relaxed text-[#f2ded8]/90 sm:text-lg">
+              Des bûches de chêne, charme, frêne et hêtre séchées à cœur (≤ 18–20 %
+              d&apos;humidité) pour un allumage immédiat, une braise durable et zéro corvée
+              de stockage. Commandez sans paiement immédiat : recevez votre lien Stripe par
+              e-mail après validation.
             </p>
 
-            <div className="mt-6 flex flex-wrap gap-3">
+            <div className="animate-hero-4 flex flex-wrap items-center gap-4 pt-1">
               <a
                 href="#catalogue"
-                className="inline-flex h-12 items-center justify-center rounded-lg bg-primary px-6 text-base font-semibold text-primary-foreground shadow-sm transition-colors hover:bg-primary/90"
+                className="inline-flex items-center justify-center gap-2 rounded-full bg-primary px-7 py-3.5 text-sm font-bold text-primary-foreground btn-glow sm:text-base"
               >
-                Voir nos palettes
+                <span>Commander mon bois</span>
+                <ArrowRight className="h-4 w-4" aria-hidden="true" />
               </a>
+
               <a
-                href="#comment-ca-marche"
-                className="inline-flex h-12 items-center justify-center rounded-lg border border-border bg-card px-6 text-base font-semibold text-foreground transition-colors hover:bg-muted"
+                href="#selection-phares"
+                className="inline-flex items-center justify-center gap-2 rounded-full border border-white/30 bg-white/12 px-7 py-3.5 text-sm font-bold text-[#fff8f3] backdrop-blur-md transition-all duration-200 hover:-translate-y-0.5 hover:border-amber-200/70 hover:bg-white/22 sm:text-base"
               >
-                Comment commander ?
+                Découvrir nos palettes phares
               </a>
             </div>
           </div>
 
-          <div className="lg:col-span-5">
-            <Card className="overflow-hidden border-border bg-card shadow-md">
-              <div className="bg-wood px-6 py-3.5 text-wood-foreground">
-                <h2 className="text-base font-semibold">
-                  Les garanties Bois Premium
+          {/* 2. SÉLECTION PHARE DANS LE HERO (3 cartes 3D réelles de la boutique) */}
+          <div id="selection-phares" className="animate-hero-5 mt-14 lg:mt-16">
+            <div className="mb-6 flex flex-col justify-between gap-2 sm:flex-row sm:items-end">
+              <div>
+                <h2 className="font-serif text-xl font-bold text-[#fff8f3] sm:text-2xl">
+                  Nos palettes de bois prêtes à brûler
                 </h2>
+                <p className="mt-1 text-sm text-[#f2ded8]/80">
+                  Palettes filmées, propres et livrées gratuitement au plus près de votre foyer.
+                </p>
               </div>
-              <ul className="space-y-4 p-6 text-sm">
-                <li className="flex items-start gap-3">
-                  <span className="flex h-9 w-9 shrink-0 items-center justify-center rounded-lg bg-primary/12 text-primary">
-                    <Flame className="h-5 w-5" aria-hidden="true" />
-                  </span>
-                  <div>
-                    <p className="font-semibold text-foreground">Allumage immédiat (≤ 20 %)</p>
-                    <p className="text-muted-foreground">
-                      Séchage contrôlé pour un rendement maximal et sans encrassement.
-                    </p>
-                  </div>
-                </li>
-                <li className="flex items-start gap-3">
-                  <span className="flex h-9 w-9 shrink-0 items-center justify-center rounded-lg bg-accent/12 text-accent">
-                    <Truck className="h-5 w-5" aria-hidden="true" />
-                  </span>
-                  <div>
-                    <p className="font-semibold text-foreground">Livraison offerte sur palette</p>
-                    <p className="text-muted-foreground">
-                      Palette filmée et expédiée sous 48 h ouvrées partout en France métropolitaine.
-                    </p>
-                  </div>
-                </li>
-                <li className="flex items-start gap-3">
-                  <span className="flex h-9 w-9 shrink-0 items-center justify-center rounded-lg bg-wood/12 text-wood">
-                    <ShieldCheck className="h-5 w-5" aria-hidden="true" />
-                  </span>
-                  <div>
-                    <p className="font-semibold text-foreground">Paiement Stripe vérifié par email</p>
-                    <p className="text-muted-foreground">
-                      Validez d&apos;abord votre livraison ; nous vous envoyons votre lien Stripe par mail.
-                    </p>
-                  </div>
-                </li>
-              </ul>
-            </Card>
+              <span className="inline-flex items-center gap-1.5 font-mono text-xs font-semibold text-amber-300">
+                <Sparkles className="h-4 w-4" aria-hidden="true" />
+                Humidité contrôlée &lt; 18–20 %
+              </span>
+            </div>
+
+            {isLoading ? (
+              <div className="grid gap-6 md:grid-cols-3">
+                {[0, 1, 2].map((i) => (
+                  <Card key={i} className="p-5">
+                    <Skeleton className="aspect-[4/3] w-full" />
+                    <Skeleton className="mt-4 h-5 w-3/4" />
+                    <Skeleton className="mt-4 h-11 w-full" />
+                  </Card>
+                ))}
+              </div>
+            ) : featuredProducts.length > 0 ? (
+              <div className="grid grid-cols-1 gap-6 md:grid-cols-3">
+                {featuredProducts.map((product, index) => (
+                  <ProductCard
+                    key={product.id}
+                    product={product}
+                    badgeOverride={
+                      index === 1 ? "La plus demandée" : undefined
+                    }
+                    featuredBorder={index === 1}
+                    isSelected={selectedProductId === product.id}
+                    onSelect={() => setSelectedProductId(product.id)}
+                  />
+                ))}
+              </div>
+            ) : null}
           </div>
         </div>
       </section>
 
-      {/* Catalogue */}
-      <section id="catalogue" className="mx-auto max-w-6xl px-4 py-12 sm:px-6">
-        <div className="flex flex-col justify-between gap-4 md:flex-row md:items-end">
-          <div>
-            <h2 className="text-2xl font-bold text-foreground sm:text-3xl">
-              Notre catalogue de bois de chauffe
-            </h2>
-            <p className="mt-1 text-sm text-muted-foreground">
-              Choisissez la longueur adaptée à votre poêle, insert ou cheminée.
-            </p>
-          </div>
-          <p className="text-sm font-medium text-muted-foreground">
-            {filteredProducts.length} produit{filteredProducts.length > 1 ? "s" : ""} disponible
-            {filteredProducts.length > 1 ? "s" : ""}
-          </p>
-        </div>
+      {/* 3. FORMATS ET ESSENCES POUR CHAQUE FOYER (Catalogue complet filtrable) */}
+      <section id="catalogue" className="bg-background py-16 lg:py-24">
+        <div className="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
+          <div className="mb-8 flex flex-col justify-between gap-6 lg:flex-row lg:items-end">
+            <div className="max-w-2xl">
+              <h2 className="font-serif text-3xl font-bold tracking-tight text-wood sm:text-4xl">
+                Formats et essences pour chaque foyer
+              </h2>
+              <p className="mt-2 text-base text-muted-foreground">
+                Sélectionnez votre format selon votre appareil et votre fréquence
+                d&apos;utilisation : bûches de 25 cm à 1 m en mélange de feuillus durs ou
+                100 % hêtre séché au four.
+              </p>
+            </div>
 
-        {/* Barre de filtres */}
-        <div className="mt-6 grid gap-3 rounded-xl border border-border bg-card p-4 sm:grid-cols-12">
-          <div className="relative sm:col-span-5">
-            <Search
-              className="pointer-events-none absolute top-3.5 left-3.5 h-4 w-4 text-muted-foreground"
-              aria-hidden="true"
-            />
-            <Input
-              type="search"
-              value={search}
-              onChange={(e) => setSearch(e.target.value)}
-              placeholder="Rechercher (33cm, hêtre, palette...)"
-              aria-label="Rechercher un produit"
-              className="pl-10"
-            />
-          </div>
-
-          <div className="sm:col-span-3">
-            <select
-              value={selectedEssence}
-              onChange={(e) => setSelectedEssence(e.target.value)}
+            {/* Filter chips d'essence */}
+            <div
+              className="flex flex-wrap items-center gap-2"
+              role="group"
               aria-label="Filtrer par essence"
-              className="h-11 w-full rounded-lg border border-input bg-card px-3 text-sm text-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
             >
-              <option value="all">Toutes les essences</option>
-              <option value="melange">Mélange feuillus durs</option>
-              <option value="hetre">100 % Hêtre séché au four</option>
-            </select>
+              {[
+                { key: "all", label: "Tous les formats" },
+                { key: "melange", label: "Mélange feuillus durs" },
+                { key: "hetre", label: "100 % Hêtre séché" },
+              ].map((chip) => {
+                const active = selectedEssence === chip.key;
+                return (
+                  <button
+                    key={chip.key}
+                    type="button"
+                    aria-pressed={active}
+                    onClick={() => setSelectedEssence(chip.key)}
+                    className={cn(
+                      "rounded-full px-4 py-2 text-xs font-bold transition-all duration-200 sm:text-sm",
+                      active
+                        ? "bg-primary text-primary-foreground btn-glow"
+                        : "border border-border bg-card text-foreground hover:border-primary/40 hover:bg-secondary",
+                    )}
+                  >
+                    {chip.label}
+                  </button>
+                );
+              })}
+            </div>
           </div>
 
-          <div className="sm:col-span-3">
-            <select
-              value={selectedLength}
-              onChange={(e) => setSelectedLength(e.target.value)}
-              aria-label="Filtrer par longueur de bûches"
-              className="h-11 w-full rounded-lg border border-input bg-card px-3 text-sm text-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
-            >
-              <option value="all">Toutes les longueurs</option>
-              {lengthOptions.map((len) => (
-                <option key={len} value={len}>
-                  Bûches {len}
-                </option>
-              ))}
-            </select>
+          {/* Barre de recherche & filtre longueur */}
+          <div className="mb-8 grid gap-3 rounded-2xl border border-border bg-card p-4 shadow-xs sm:grid-cols-12">
+            <div className="relative sm:col-span-6">
+              <Search
+                className="pointer-events-none absolute top-3.5 left-3.5 h-4 w-4 text-muted-foreground"
+                aria-hidden="true"
+              />
+              <Input
+                type="search"
+                value={search}
+                onChange={(e) => setSearch(e.target.value)}
+                placeholder="Rechercher une longueur, une essence (33cm, hêtre, stères...)"
+                aria-label="Rechercher un produit"
+                className="pl-10"
+              />
+            </div>
+
+            <div className="sm:col-span-4">
+              <select
+                value={selectedLength}
+                onChange={(e) => setSelectedLength(e.target.value)}
+                aria-label="Filtrer par longueur de bûches"
+                className="h-11 w-full rounded-lg border border-input bg-card px-3 text-sm font-medium text-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
+              >
+                <option value="all">Toutes les longueurs de bûches</option>
+                {lengthOptions.map((len) => (
+                  <option key={len} value={len}>
+                    Bûches {len}
+                  </option>
+                ))}
+              </select>
+            </div>
+
+            <div className="flex items-center justify-between gap-2 sm:col-span-2">
+              <Button
+                type="button"
+                variant="outline"
+                onClick={resetFilters}
+                className="w-full"
+              >
+                Réinitialiser
+              </Button>
+            </div>
           </div>
 
-          <div className="sm:col-span-1">
-            <Button
-              type="button"
-              variant="outline"
-              onClick={resetFilters}
-              className="w-full px-2"
-              title="Réinitialiser les filtres"
-            >
-              Reset
-            </Button>
-          </div>
-        </div>
-
-        {/* États */}
-        <div className="mt-8">
+          {/* Grille produits 3D */}
           {isLoading ? (
             <div className="grid gap-6 sm:grid-cols-2 lg:grid-cols-3">
               {Array.from({ length: 6 }).map((_, idx) => (
-                <Card key={idx} className="overflow-hidden p-4">
+                <Card key={idx} className="overflow-hidden p-5">
                   <Skeleton className="aspect-[4/3] w-full" />
                   <Skeleton className="mt-4 h-5 w-3/4" />
                   <Skeleton className="mt-2 h-4 w-full" />
@@ -251,7 +320,7 @@ export function HomePage() {
             <EmptyState
               icon={<PackageCheck className="h-6 w-6" aria-hidden="true" />}
               title="Aucun produit ne correspond à votre recherche"
-              description="Essayez de modifier vos filtres ou réinitialisez la recherche pour voir toutes nos palettes disponibles."
+              description="Modifiez vos filtres ou réinitialisez la recherche pour afficher toutes nos palettes disponibles."
               action={
                 <Button type="button" variant="outline" onClick={resetFilters}>
                   Afficher tout le catalogue
@@ -259,60 +328,173 @@ export function HomePage() {
               }
             />
           ) : (
-            <div className="grid gap-6 sm:grid-cols-2 lg:grid-cols-3">
+            <div className="grid grid-cols-1 gap-6 md:grid-cols-2 lg:grid-cols-3">
               {filteredProducts.map((product) => (
-                <ProductCard key={product.id} product={product} />
+                <ProductCard
+                  key={product.id}
+                  product={product}
+                  isSelected={selectedProductId === product.id}
+                  onSelect={() => setSelectedProductId(product.id)}
+                />
               ))}
             </div>
           )}
         </div>
       </section>
 
-      {/* Comment ça marche */}
+      {/* 4. COMMENT ÇA MARCHE : COMMANDE & LIVRAISON (4 étapes) */}
       <section
         id="comment-ca-marche"
-        className="border-t border-border bg-secondary/40 py-14"
+        className="border-y border-border bg-secondary/45 py-16 lg:py-24"
       >
-        <div className="mx-auto max-w-6xl px-4 sm:px-6">
-          <div className="max-w-2xl">
-            <h2 className="text-2xl font-bold text-foreground sm:text-3xl">
-              Comment se déroule votre commande ?
+        <div className="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
+          <div className="mb-10 max-w-2xl">
+            <h2 className="font-serif text-3xl font-bold text-wood sm:text-4xl">
+              Comment ça marche : commande &amp; livraison
             </h2>
-            <p className="mt-2 text-sm text-muted-foreground">
-              Un processus simple, humain et sans mauvaise surprise avant expédition.
+            <p className="mt-2 text-base text-muted-foreground">
+              Un parcours simple et humain : vous préparez votre panier en ligne, et nous
+              validons chaque livraison avant l&apos;envoi de votre lien de paiement sécurisé.
             </p>
           </div>
 
-          <div className="mt-8 grid gap-6 md:grid-cols-3">
-            <Card className="p-6">
-              <span className="inline-flex h-10 w-10 items-center justify-center rounded-full bg-wood text-sm font-bold text-wood-foreground">
-                1
-              </span>
-              <h3 className="mt-4 text-lg font-semibold">Ajoutez votre palette au panier</h3>
-              <p className="mt-2 text-sm text-muted-foreground">
-                En cliquant sur « Ajouter au panier », vous êtes dirigé directement vers votre panier pour finaliser.
-              </p>
-            </Card>
+          <div className="grid grid-cols-1 gap-6 sm:grid-cols-2 lg:grid-cols-4">
+            {[
+              {
+                icon: PackageCheck,
+                title: "1. Choix du bois",
+                subtitle: "Palettes de 1,7 à 3,3 stères",
+                desc: "Sélectionnez vos bûches (25 cm à 1 m) ou votre palette 100 % hêtre adaptée à votre appareil.",
+                tone: "bg-wood/12 text-wood",
+              },
+              {
+                icon: ShoppingBag,
+                title: "2. Ajout au panier",
+                subtitle: "Redirection directe, sans compte",
+                desc: "Ajoutez votre bois en un clic : vous êtes dirigé immédiatement vers votre panier.",
+                tone: "bg-primary/12 text-primary",
+              },
+              {
+                icon: Truck,
+                title: "3. Coordonnées",
+                subtitle: "Livraison offerte en France",
+                desc: "Renseignez votre adresse et vos instructions d'accès en toute simplicité.",
+                tone: "bg-accent/12 text-accent",
+              },
+              {
+                icon: MailCheck,
+                title: "4. Paiement Stripe",
+                subtitle: "Lien envoyé par e-mail",
+                desc: "Vous recevez votre récapitulatif, puis notre équipe vous envoie votre lien Stripe par e-mail après validation.",
+                tone: "bg-primary/12 text-primary",
+              },
+            ].map((step) => {
+              const Icon = step.icon;
+              return (
+                <TiltCard3D key={step.title}>
+                  <article className="flex h-full flex-col gap-4 rounded-2xl border border-border/80 bg-card p-6 shadow-sm">
+                    <div
+                      className={cn(
+                        "inline-flex h-12 w-12 items-center justify-center rounded-full",
+                        step.tone,
+                      )}
+                    >
+                      <Icon className="h-5 w-5" aria-hidden="true" />
+                    </div>
+                    <div>
+                      <h3 className="font-serif text-lg font-bold text-foreground">
+                        {step.title}
+                      </h3>
+                      <p className="text-xs font-semibold text-primary">
+                        {step.subtitle}
+                      </p>
+                    </div>
+                    <p className="text-sm leading-relaxed text-muted-foreground">
+                      {step.desc}
+                    </p>
+                  </article>
+                </TiltCard3D>
+              );
+            })}
+          </div>
+        </div>
+      </section>
 
-            <Card className="p-6">
-              <span className="inline-flex h-10 w-10 items-center justify-center rounded-full bg-primary text-sm font-bold text-primary-foreground">
-                2
-              </span>
-              <h3 className="mt-4 text-lg font-semibold">Renseignez votre adresse de livraison</h3>
-              <p className="mt-2 text-sm text-muted-foreground">
-                Validez vos coordonnées : vous recevez immédiatement le récapitulatif complet par email.
-              </p>
-            </Card>
+      {/* 5. SECTION RÉASSURANCE SOMBRE : L'exigence d'un bois noble */}
+      <section className="bg-wood-dark py-16 text-[#fff8f3] lg:py-24">
+        <div className="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
+          <div className="grid grid-cols-1 items-center gap-10 lg:grid-cols-12">
+            <div className="space-y-6 lg:col-span-5">
+              <div className="inline-flex items-center gap-2 rounded-full border border-white/15 bg-white/8 px-3.5 py-1 text-xs font-semibold text-amber-300">
+                <Flame className="h-3.5 w-3.5" aria-hidden="true" />
+                100 % Forêts françaises gérées durablement
+              </div>
 
-            <Card className="p-6">
-              <span className="inline-flex h-10 w-10 items-center justify-center rounded-full bg-accent text-sm font-bold text-accent-foreground">
-                <Mail className="h-5 w-5" aria-hidden="true" />
-              </span>
-              <h3 className="mt-4 text-lg font-semibold">Recevez votre lien de paiement Stripe</h3>
-              <p className="mt-2 text-sm text-muted-foreground">
-                Notre équipe vérifie les modalités de livraison et vous envoie par email votre lien sécurisé Stripe.
+              <h2 className="font-serif text-3xl font-bold leading-tight text-[#fff8f3] sm:text-4xl">
+                L&apos;exigence d&apos;un bois noble, du séchoir jusqu&apos;à votre âtre.
+              </h2>
+
+              <p className="text-base leading-relaxed text-[#f2ded8]/80">
+                Chaque bûche est issue de forêts françaises gérées durablement, fendue avec
+                précision et contrôlée avant mise sur palette filmée.
               </p>
-            </Card>
+
+              {/* Photo de la galerie intégrée avec animation 3D */}
+              <div className="perspective-1000 pt-2">
+                <div className="animate-float-3d overflow-hidden rounded-2xl border border-white/15 shadow-2xl">
+                  <img
+                    src="/galerie/46-bois-brule-cheminee-800.jpg"
+                    alt="Flambée de bois sec Bois Premium dans une cheminée"
+                    loading="lazy"
+                    className="h-52 w-full object-cover"
+                  />
+                </div>
+              </div>
+            </div>
+
+            <div className="grid grid-cols-1 gap-5 sm:grid-cols-2 lg:col-span-7">
+              {[
+                {
+                  icon: Thermometer,
+                  title: "Séchage maîtrisé (≤ 18–20 %)",
+                  desc: "Séchage contrôlé et étuvage garantissant une flamme vive, zéro goudronnage et des vitres de poêle propres.",
+                },
+                {
+                  icon: Zap,
+                  title: "Haut rendement calorifique",
+                  desc: "Essences dures (chêne, hêtre, charme, frêne) offrant ≥ 3,9 kWh.kg-1 et une braise généreuse toute la soirée.",
+                },
+                {
+                  icon: PackageCheck,
+                  title: "Préparation soignée",
+                  desc: "Bois calibré, fendu et conditionné en palettes filmées propres, livrées au plus près de chez vous.",
+                },
+                {
+                  icon: Headphones,
+                  title: "Support réactif 6j/7",
+                  desc: "Un interlocuteur dédié pour adapter le créneau de livraison et vous conseiller sur la longueur adaptée.",
+                },
+              ].map((pillar) => {
+                const Icon = pillar.icon;
+                return (
+                  <div
+                    key={pillar.title}
+                    className="group rounded-2xl border border-white/12 bg-white/5 p-6 transition-all duration-300 hover:-translate-y-1.5 hover:border-amber-400/40 hover:bg-white/10 hover:shadow-[0_18px_36px_-12px_rgba(217,119,6,0.25)]"
+                  >
+                    <Icon
+                      className="h-7 w-7 text-amber-300 transition-transform duration-300 group-hover:scale-110"
+                      aria-hidden="true"
+                    />
+                    <h3 className="mt-4 font-serif text-lg font-bold text-[#fff8f3]">
+                      {pillar.title}
+                    </h3>
+                    <p className="mt-2 text-sm leading-relaxed text-[#f2ded8]/80">
+                      {pillar.desc}
+                    </p>
+                  </div>
+                );
+              })}
+            </div>
           </div>
         </div>
       </section>

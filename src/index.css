@@ -1,8 +1,9 @@
 @import "tailwindcss";
 
 @theme inline {
-  --font-sans: "Plus Jakarta Sans", ui-sans-serif, system-ui, sans-serif;
-  --font-serif: "Fraunces", ui-serif, Georgia, serif;
+  --font-sans: "Lato", ui-sans-serif, system-ui, sans-serif;
+  --font-serif: "Gelasio", ui-serif, Georgia, serif;
+  --font-mono: "Source Code Pro", ui-monospace, monospace;
 
   --color-background: var(--background);
   --color-foreground: var(--foreground);
@@ -14,6 +15,8 @@
   --color-primary-foreground: var(--primary-foreground);
   --color-wood: var(--wood);
   --color-wood-foreground: var(--wood-foreground);
+  --color-wood-dark: var(--wood-dark);
+  --color-amber-glow: var(--amber-glow);
   --color-secondary: var(--secondary);
   --color-secondary-foreground: var(--secondary-foreground);
   --color-muted: var(--muted);
@@ -33,30 +36,32 @@
 }
 
 :root {
-  --radius: 0.75rem;
+  --radius: 0.875rem;
   --background: #fbf7f0;
-  --foreground: #2c1d13;
+  --foreground: #231916;
   --card: #ffffff;
-  --card-foreground: #2c1d13;
+  --card-foreground: #231916;
   --popover: #ffffff;
-  --popover-foreground: #2c1d13;
-  /* Dominant : Ambre doré / miel (conforme WCAG AA avec texte blanc) */
+  --popover-foreground: #231916;
+  /* Ambre doré / terre cuite bois dominant (boutons principaux & accents forts) */
   --primary: #9e5f1c;
   --primary-foreground: #ffffff;
-  /* Dominant structurant : Brun boisé profond (en-têtes, repères forts) */
+  --amber-glow: #d97706;
+  /* Brun boisé profond dominant (en-têtes, navigation active, section sombre) */
   --wood: #5a3b28;
-  --wood-foreground: #fbf7f0;
-  --secondary: #efe5d6;
-  --secondary-foreground: #3b271a;
-  --muted: #f3ece0;
-  --muted-foreground: #6e5949;
-  /* Accent secondaire : Vert forêt pour les touches nature & disponibilité */
-  --accent: #2d5439;
+  --wood-foreground: #fff8f3;
+  --wood-dark: #231916;
+  --secondary: #f2e6d8;
+  --secondary-foreground: #4d2f1e;
+  --muted: #f5ede2;
+  --muted-foreground: #6b5344;
+  /* Vert forêt en touche complémentaire (badges nature, ajout réussi, livraison offerte) */
+  --accent: #2e6b47;
   --accent-foreground: #ffffff;
-  --destructive: #b91c1c;
+  --destructive: #ba1a1a;
   --destructive-foreground: #ffffff;
-  --border: #e5d8c5;
-  --input: #d4bfa4;
+  --border: #e3d3c1;
+  --input: #d1bca5;
   --ring: #9e5f1c;
 }
 
@@ -89,5 +94,86 @@
   select:not(:disabled),
   input[type="checkbox"]:not(:disabled) {
     cursor: pointer;
+  }
+}
+
+/* Animations Hero & 3D */
+@keyframes heroFadeUp {
+  from {
+    opacity: 0;
+    transform: translateY(18px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+@keyframes floatSlow {
+  0%,
+  100% {
+    transform: translateY(0px) rotateX(0deg);
+  }
+  50% {
+    transform: translateY(-6px) rotateX(2deg);
+  }
+}
+
+.animate-hero-1 {
+  animation: heroFadeUp 500ms cubic-bezier(0.16, 1, 0.3, 1) 40ms both;
+}
+.animate-hero-2 {
+  animation: heroFadeUp 550ms cubic-bezier(0.16, 1, 0.3, 1) 120ms both;
+}
+.animate-hero-3 {
+  animation: heroFadeUp 550ms cubic-bezier(0.16, 1, 0.3, 1) 200ms both;
+}
+.animate-hero-4 {
+  animation: heroFadeUp 600ms cubic-bezier(0.16, 1, 0.3, 1) 280ms both;
+}
+.animate-hero-5 {
+  animation: heroFadeUp 650ms cubic-bezier(0.16, 1, 0.3, 1) 360ms both;
+}
+
+.animate-float-3d {
+  animation: floatSlow 5.5s ease-in-out infinite;
+}
+
+/* Effet glow sur les boutons CTA */
+.btn-glow {
+  box-shadow: 0 4px 16px -2px rgba(158, 95, 28, 0.35);
+  transition:
+    transform 180ms ease-out,
+    box-shadow 220ms ease-out,
+    background-color 220ms ease-out;
+}
+
+.btn-glow:hover:not(:disabled) {
+  box-shadow:
+    0 0 26px rgba(217, 119, 6, 0.55),
+    0 10px 22px -6px rgba(90, 59, 40, 0.45);
+}
+
+.btn-glow-success {
+  box-shadow:
+    0 0 28px rgba(46, 107, 71, 0.6),
+    0 8px 20px -4px rgba(46, 107, 71, 0.45);
+}
+
+/* Perspective 3D pour les cartes produits */
+.perspective-1000 {
+  perspective: 1000px;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .animate-hero-1,
+  .animate-hero-2,
+  .animate-hero-3,
+  .animate-hero-4,
+  .animate-hero-5,
+  .animate-float-3d {
+    animation: none;
+    opacity: 1;
+    transform: none;
   }
 }

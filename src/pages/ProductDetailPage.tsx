@@ -2,6 +2,7 @@ import { useCallback, useEffect, useState } from "react";
 import { Link, useNavigate, useParams } from "react-router-dom";
 import {
   ArrowLeft,
+  Check,
   CheckCircle2,
   Flame,
   Minus,
@@ -32,6 +33,7 @@ export function ProductDetailPage() {
   const [isLoading, setIsLoading] = useState(true);
   const [error, setError] = useState<string | null>(null);
   const [quantity, setQuantity] = useState(1);
+  const [justAdded, setJustAdded] = useState(false);
 
   const loadProduct = useCallback(async () => {
     if (!slug) return;
@@ -54,10 +56,13 @@ export function ProductDetailPage() {
   }, [loadProduct]);
 
   const handleAddToCart = () => {
-    if (!product) return;
+    if (!product || justAdded) return;
     addToCart(product, quantity);
-    showToast(`${quantity} × "${product.name}" ajouté au panier.`);
-    navigate("/panier");
+    setJustAdded(true);
+    showToast(`${quantity} × "${product.name}" ajouté au panier — redirection...`);
+    window.setTimeout(() => {
+      navigate("/panier");
+    }, 520);
   };
 
   return (
@@ -192,12 +197,22 @@ export function ProductDetailPage() {
                 <Button
                   type="button"
                   size="lg"
+                  variant={justAdded ? "accent" : "primary"}
                   disabled={product.stock <= 0}
                   onClick={handleAddToCart}
                   className="flex-1"
                 >
-                  <ShoppingBag className="h-5 w-5" aria-hidden="true" />
-                  {product.stock <= 0 ? "Rupture de stock" : "Ajouter au panier"}
+                  {justAdded ? (
+                    <>
+                      <Check className="h-5 w-5" aria-hidden="true" />
+                      Ajouté ! Redirection...
+                    </>
+                  ) : (
+                    <>
+                      <ShoppingBag className="h-5 w-5" aria-hidden="true" />
+                      {product.stock <= 0 ? "Rupture de stock" : "Ajouter au panier"}
+                    </>
+                  )}
                 </Button>
               </div>
 

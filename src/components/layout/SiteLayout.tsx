@@ -1,4 +1,4 @@
-import { useState, type ReactNode } from "react";
+import { useEffect, useState, type ReactNode } from "react";
 import { Link, useLocation } from "react-router-dom";
 import {
   Camera,
@@ -8,7 +8,6 @@ import {
   Package,
   ShieldCheck,
   ShoppingBag,
-  Truck,
   X,
 } from "lucide-react";
 import { useCart } from "@/context/CartContext";
@@ -17,7 +16,18 @@ import { cn } from "@/lib/utils";
 export function SiteLayout({ children }: { children: ReactNode }) {
   const { totalCount } = useCart();
   const [mobileMenuOpen, setMobileMenuOpen] = useState(false);
+  const [isScrolled, setIsScrolled] = useState(false);
   const location = useLocation();
+  const isHome = location.pathname === "/";
+
+  useEffect(() => {
+    const onScroll = () => {
+      setIsScrolled(window.scrollY > 32);
+    };
+    onScroll();
+    window.addEventListener("scroll", onScroll, { passive: true });
+    return () => window.removeEventListener("scroll", onScroll);
+  }, []);
 
   const navLinks = [
     { to: "/", label: "Bois de chauffage", icon: Flame },
@@ -28,197 +38,226 @@ export function SiteLayout({ children }: { children: ReactNode }) {
 
   return (
     <div className="flex min-h-screen flex-col bg-background text-foreground">
-      {/* Bandeau de réassurance brun boisé dominant */}
-      <div className="bg-wood text-wood-foreground">
-        <div className="mx-auto flex max-w-6xl flex-wrap items-center justify-center gap-x-6 gap-y-1 px-4 py-2 text-xs font-medium">
-          <span className="inline-flex items-center gap-1.5">
-            <Truck className="h-3.5 w-3.5 text-amber-300" aria-hidden="true" />
-            Livraison offerte partout en France métropolitaine
-          </span>
-          <span className="hidden opacity-40 sm:inline">|</span>
-          <span className="inline-flex items-center gap-1.5">
-            <Flame className="h-3.5 w-3.5 text-emerald-300" aria-hidden="true" />
-            Bois sec prêt à brûler (≤ 20 % d&apos;humidité)
-          </span>
-        </div>
-      </div>
-
-      {/* Header principal */}
-      <header className="sticky top-0 z-40 border-b border-border bg-background/95 backdrop-blur">
-        <div className="mx-auto flex h-16 max-w-6xl items-center justify-between gap-4 px-4 sm:px-6">
-          <Link
-            to="/"
-            className="flex items-center gap-2.5 text-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring rounded-lg"
-          >
-            <span className="flex h-10 w-10 items-center justify-center rounded-xl bg-wood text-amber-200 shadow-sm">
-              <Flame className="h-5 w-5" aria-hidden="true" />
-            </span>
-            <div>
-              <span className="block font-serif text-lg font-bold leading-tight text-wood">
-                Bois Premium
-              </span>
-              <span className="block text-[11px] font-medium text-muted-foreground">
-                Chauffage bois sec &amp; palettes
-              </span>
-            </div>
-          </Link>
-
-          {/* Navigation desktop */}
-          <nav aria-label="Navigation principale" className="hidden items-center gap-1 lg:gap-2 md:flex">
-            {navLinks.map((link) => {
-              const Icon = link.icon;
-              const isActive = location.pathname === link.to;
-              return (
-                <Link
-                  key={link.to}
-                  to={link.to}
-                  className={cn(
-                    "inline-flex items-center gap-1.5 whitespace-nowrap rounded-lg px-3 py-2 text-sm font-semibold transition-colors",
-                    isActive
-                      ? "bg-wood text-wood-foreground shadow-xs"
-                      : "text-foreground/85 hover:bg-secondary hover:text-wood",
-                  )}
-                >
-                  <Icon
-                    className={cn(
-                      "h-4 w-4",
-                      isActive ? "text-amber-200" : "text-primary",
-                    )}
-                    aria-hidden="true"
-                  />
-                  {link.label}
-                </Link>
-              );
-            })}
-          </nav>
-
-          {/* Actions droite */}
-          <div className="flex items-center gap-2">
+      {/* Barre de navigation flottante glassmorphism aux bords arrondis */}
+      <header className="pointer-events-none fixed inset-x-0 top-3 z-50 px-3 sm:px-6">
+        <nav
+          aria-label="Navigation principale"
+          className={cn(
+            "pointer-events-auto mx-auto max-w-6xl rounded-2xl border transition-all duration-300 ease-out md:rounded-full",
+            isScrolled
+              ? "border-border/90 bg-background/95 py-2 shadow-[0_14px_34px_-10px_rgba(35,25,22,0.28)] backdrop-blur-xl"
+              : "border-white/60 bg-background/85 py-3 shadow-[0_10px_28px_-8px_rgba(35,25,22,0.2)] backdrop-blur-xl",
+            "px-4 sm:px-6",
+          )}
+        >
+          <div className="flex items-center justify-between gap-3">
+            {/* Logo Bois Premium */}
             <Link
-              to="/panier"
-              aria-label={`Voir le panier (${totalCount} article${totalCount > 1 ? "s" : ""})`}
-              className="relative inline-flex h-10 items-center gap-2 rounded-lg border border-primary/30 bg-card px-3.5 text-sm font-semibold text-foreground shadow-xs transition-colors hover:bg-secondary focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
+              to="/"
+              className="group inline-flex items-center gap-2.5 rounded-full focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
             >
-              <ShoppingBag className="h-4 w-4 text-primary" aria-hidden="true" />
-              <span className="hidden sm:inline">Panier</span>
-              <span className="inline-flex min-w-5 items-center justify-center rounded-full bg-accent px-1.5 py-0.5 text-xs font-bold text-accent-foreground">
-                {totalCount}
+              <span className="flex h-9 w-9 items-center justify-center rounded-full bg-wood text-amber-200 shadow-sm transition-transform duration-200 group-hover:scale-105 group-hover:bg-primary group-hover:text-white">
+                <Flame className="h-5 w-5" aria-hidden="true" />
               </span>
+              <div className="leading-tight">
+                <span className="block font-serif text-base font-bold tracking-tight text-wood sm:text-lg">
+                  Bois Premium
+                </span>
+                <span className="hidden text-[10px] font-semibold uppercase tracking-wider text-muted-foreground sm:block">
+                  Bois sec • Livraison offerte
+                </span>
+              </div>
             </Link>
 
-            <button
-              type="button"
-              onClick={() => setMobileMenuOpen((prev) => !prev)}
-              aria-expanded={mobileMenuOpen}
-              aria-label="Ouvrir le menu"
-              className="inline-flex h-10 w-10 items-center justify-center rounded-lg border border-border bg-card text-foreground md:hidden"
-            >
-              {mobileMenuOpen ? (
-                <X className="h-5 w-5" aria-hidden="true" />
-              ) : (
-                <Menu className="h-5 w-5" aria-hidden="true" />
-              )}
-            </button>
-          </div>
-        </div>
-
-        {/* Menu mobile */}
-        {mobileMenuOpen && (
-          <nav
-            aria-label="Navigation mobile"
-            className="border-t border-border bg-card px-4 py-3 md:hidden"
-          >
-            <div className="flex flex-col gap-1.5">
+            {/* Navigation desktop — 4 liens exacts */}
+            <div className="hidden items-center gap-1 lg:gap-1.5 md:flex">
               {navLinks.map((link) => {
                 const Icon = link.icon;
+                const isActive = location.pathname === link.to;
+                return (
+                  <Link
+                    key={link.to}
+                    to={link.to}
+                    className={cn(
+                      "inline-flex items-center gap-1.5 whitespace-nowrap rounded-full px-3.5 py-2 text-sm font-bold transition-all duration-200",
+                      isActive
+                        ? "bg-wood text-wood-foreground shadow-sm"
+                        : "text-foreground/85 hover:-translate-y-0.5 hover:bg-secondary hover:text-wood",
+                    )}
+                  >
+                    <Icon
+                      className={cn(
+                        "h-4 w-4 transition-colors",
+                        isActive ? "text-amber-300" : "text-primary",
+                      )}
+                      aria-hidden="true"
+                    />
+                    {link.label}
+                  </Link>
+                );
+              })}
+            </div>
+
+            {/* Panier + CTA Commander + Menu mobile */}
+            <div className="flex items-center gap-2">
+              <Link
+                to="/panier"
+                aria-label={`Accéder au panier (${totalCount} article${totalCount > 1 ? "s" : ""})`}
+                className="relative inline-flex h-10 w-10 items-center justify-center rounded-full border border-border bg-card text-foreground shadow-xs transition-all duration-200 hover:-translate-y-0.5 hover:border-primary/50 hover:bg-secondary active:scale-95 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
+              >
+                <ShoppingBag className="h-4 w-4 text-wood" aria-hidden="true" />
+                <span className="absolute -top-1 -right-1 inline-flex h-5 min-w-5 items-center justify-center rounded-full bg-accent px-1 font-mono text-[11px] font-bold text-accent-foreground tabular-nums shadow-xs">
+                  {totalCount}
+                </span>
+              </Link>
+
+              <a
+                href={isHome ? "#catalogue" : "/#catalogue"}
+                className="hidden sm:inline-flex items-center justify-center rounded-full bg-primary px-5 py-2.5 text-sm font-bold text-primary-foreground btn-glow active:scale-95"
+              >
+                Commander
+              </a>
+
+              <button
+                type="button"
+                onClick={() => setMobileMenuOpen((prev) => !prev)}
+                aria-expanded={mobileMenuOpen}
+                aria-label="Ouvrir le menu"
+                className="inline-flex h-10 w-10 items-center justify-center rounded-full border border-border bg-card text-foreground transition-colors hover:bg-secondary md:hidden"
+              >
+                {mobileMenuOpen ? (
+                  <X className="h-5 w-5" aria-hidden="true" />
+                ) : (
+                  <Menu className="h-5 w-5" aria-hidden="true" />
+                )}
+              </button>
+            </div>
+          </div>
+
+          {/* Menu mobile déroulant */}
+          {mobileMenuOpen && (
+            <div className="mt-3 flex flex-col gap-1.5 border-t border-border/70 pt-3 md:hidden">
+              {navLinks.map((link) => {
+                const Icon = link.icon;
+                const isActive = location.pathname === link.to;
                 return (
                   <Link
                     key={link.to}
                     to={link.to}
                     onClick={() => setMobileMenuOpen(false)}
-                    className="inline-flex items-center gap-2.5 rounded-lg px-3 py-2.5 text-sm font-semibold text-foreground hover:bg-muted"
+                    className={cn(
+                      "inline-flex items-center gap-2.5 rounded-xl px-3.5 py-2.5 text-sm font-bold transition-colors",
+                      isActive
+                        ? "bg-wood text-wood-foreground"
+                        : "text-foreground hover:bg-secondary",
+                    )}
                   >
-                    <Icon className="h-4 w-4 text-primary" aria-hidden="true" />
+                    <Icon
+                      className={cn("h-4 w-4", isActive ? "text-amber-300" : "text-primary")}
+                      aria-hidden="true"
+                    />
                     {link.label}
                   </Link>
                 );
               })}
               <Link
+                to="/panier"
+                onClick={() => setMobileMenuOpen(false)}
+                className="inline-flex items-center gap-2.5 rounded-xl px-3.5 py-2 text-sm font-semibold text-primary hover:bg-secondary"
+              >
+                <ShoppingBag className="h-4 w-4" aria-hidden="true" />
+                Mon panier ({totalCount})
+              </Link>
+              <Link
                 to="/admin"
                 onClick={() => setMobileMenuOpen(false)}
-                className="rounded-lg px-3 py-2 text-sm font-medium text-muted-foreground hover:bg-muted"
+                className="rounded-xl px-3.5 py-2 text-xs font-medium text-muted-foreground hover:bg-muted"
               >
                 Espace vendeur (Admin)
               </Link>
             </div>
-          </nav>
-        )}
+          )}
+        </nav>
       </header>
 
-      <main className="flex-1">{children}</main>
+      {/* Espacement haut sur les pages autres que l'accueil pour la barre flottante */}
+      <main className={cn("flex-1", !isHome && "pt-22 sm:pt-24")}>{children}</main>
 
-      {/* Footer */}
-      <footer className="mt-16 border-t border-border bg-secondary/50">
-        <div className="mx-auto grid max-w-6xl gap-8 px-4 py-10 sm:grid-cols-3 sm:px-6">
-          <div>
-            <div className="flex items-center gap-2 font-serif text-lg font-bold">
-              <Flame className="h-5 w-5 text-primary" aria-hidden="true" />
-              Bois Premium
+      {/* Footer complet */}
+      <footer
+        id="contact"
+        className="border-t border-border bg-secondary/70 py-12 text-foreground"
+      >
+        <div className="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
+          <div className="grid gap-10 border-b border-border pb-10 md:grid-cols-3">
+            <div className="space-y-3">
+              <div className="inline-flex items-center gap-2.5">
+                <span className="flex h-9 w-9 items-center justify-center rounded-full bg-wood text-amber-200">
+                  <Flame className="h-4 w-4" aria-hidden="true" />
+                </span>
+                <span className="font-serif text-lg font-bold text-wood">
+                  Bois Premium
+                </span>
+              </div>
+              <p className="max-w-xs text-sm leading-relaxed text-muted-foreground">
+                Bois de chauffe français séché à cœur, conditionné en palettes filmées et
+                livré gratuitement partout en France métropolitaine.
+              </p>
             </div>
-            <p className="mt-2 text-sm text-muted-foreground">
-              Bois de chauffage sec prêt à brûler, issu de forêts françaises gérées durablement et livré gratuitement sur palette.
-            </p>
+
+            <div className="space-y-2.5">
+              <h3 className="font-sans text-sm font-bold text-foreground">Navigation</h3>
+              <ul className="space-y-1.5 text-sm text-muted-foreground">
+                <li>
+                  <Link to="/" className="transition-colors hover:text-primary">
+                    Bois de chauffage &amp; palettes
+                  </Link>
+                </li>
+                <li>
+                  <Link
+                    to="/suivi-commande"
+                    className="transition-colors hover:text-primary"
+                  >
+                    Suivi de commande
+                  </Link>
+                </li>
+                <li>
+                  <Link to="/faq" className="transition-colors hover:text-primary">
+                    Questions fréquentes (FAQ)
+                  </Link>
+                </li>
+                <li>
+                  <Link to="/galerie" className="transition-colors hover:text-primary">
+                    Galerie photos
+                  </Link>
+                </li>
+                <li>
+                  <Link to="/admin" className="transition-colors hover:text-primary">
+                    Espace administration
+                  </Link>
+                </li>
+              </ul>
+            </div>
+
+            <div className="space-y-2.5">
+              <h3 className="font-sans text-sm font-bold text-foreground">
+                Contact &amp; Commandes
+              </h3>
+              <p className="text-sm text-muted-foreground">commandes@bois-premium.fr</p>
+              <p className="font-mono text-sm text-muted-foreground tabular-nums">
+                Support réactif 6j/7 • Expédition sous 48 h ouvrées
+              </p>
+              <div className="inline-flex items-center gap-2 rounded-full bg-accent/12 px-3 py-1 text-xs font-semibold text-accent">
+                <ShieldCheck className="h-4 w-4" aria-hidden="true" />
+                Paiement Stripe envoyé après validation
+              </div>
+            </div>
           </div>
 
-          <div>
-            <h3 className="font-sans text-sm font-semibold text-foreground">
-              Commande &amp; Paiement
-            </h3>
-            <ul className="mt-2 space-y-1.5 text-sm text-muted-foreground">
-              <li className="flex items-center gap-2">
-                <ShieldCheck className="h-4 w-4 text-primary" aria-hidden="true" />
-                Lien de paiement Stripe envoyé après validation
-              </li>
-              <li>Livraison offerte en palette filmée</li>
-              <li>Expédition rapide sous 48 h ouvrées</li>
-            </ul>
+          <div className="flex flex-col items-center justify-between gap-3 pt-6 text-xs text-muted-foreground sm:flex-row">
+            <p>© {new Date().getFullYear()} Bois Premium — Tous droits réservés.</p>
+            <p>Paiement sécurisé via lien Stripe envoyé après validation.</p>
           </div>
-
-          <div>
-            <h3 className="font-sans text-sm font-semibold text-foreground">
-              Accès rapides
-            </h3>
-            <ul className="mt-2 space-y-1.5 text-sm">
-              <li>
-                <Link to="/" className="text-muted-foreground hover:text-foreground">
-                  Catalogue bois de chauffage
-                </Link>
-              </li>
-              <li>
-                <Link to="/galerie" className="text-muted-foreground hover:text-foreground">
-                  Galerie photos
-                </Link>
-              </li>
-              <li>
-                <Link to="/suivi-commande" className="text-muted-foreground hover:text-foreground">
-                  Suivi de commande
-                </Link>
-              </li>
-              <li>
-                <Link to="/faq" className="text-muted-foreground hover:text-foreground">
-                  Questions fréquentes (FAQ)
-                </Link>
-              </li>
-              <li>
-                <Link to="/admin" className="text-muted-foreground hover:text-foreground">
-                  Espace administration
-                </Link>
-              </li>
-            </ul>
-          </div>
-        </div>
-        <div className="border-t border-border py-4 text-center text-xs text-muted-foreground">
-          © {new Date().getFullYear()} Bois Premium — Tous droits réservés.
         </div>
       </footer>
     </div>
