@@ -1,6 +1,7 @@
 import { Link } from "react-router-dom";
 import { AlertCircle, Cookie, FileText, Settings2 } from "lucide-react";
 import { SiteLayout } from "@/components/layout/SiteLayout";
+import { SeoHead } from "@/components/seo/SeoHead";
 import { Button } from "@/components/ui/Button";
 import { Card } from "@/components/ui/Card";
 import { useCookieConsent } from "@/context/CookieConsentContext";
@@ -17,6 +18,11 @@ export function LegalPage({ slug }: { slug: LegalDocSlug }) {
 
   return (
     <SiteLayout>
+      <SeoHead
+        title={`${doc.title} | Bois Premium`}
+        description={doc.subtitle}
+        canonicalPath={`/${slug}`}
+      />
       <section className="border-b border-border bg-wood py-10 text-wood-foreground sm:py-12">
         <div className="mx-auto max-w-6xl px-4 sm:px-6">
           <div className="inline-flex items-center gap-2 rounded-full bg-white/12 px-3 py-1 text-xs font-semibold text-amber-200">

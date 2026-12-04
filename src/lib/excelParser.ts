@@ -1,4 +1,3 @@
-import * as XLSX from "xlsx";
 import { resolveProductImageUrl, slugify } from "@/lib/utils";
 import type { ExcelImportRowResult, ProductInput } from "@/types";
 
@@ -31,6 +30,7 @@ function parseFrenchNumber(value: string): number | null {
 export async function parseProductsSpreadsheet(
   file: File,
 ): Promise<ExcelImportRowResult[]> {
+  const XLSX = await import("xlsx");
   const buffer = await file.arrayBuffer();
   const workbook = XLSX.read(buffer, { type: "array" });
   const firstSheetName = workbook.SheetNames[0];
@@ -147,7 +147,8 @@ export async function parseProductsSpreadsheet(
   });
 }
 
-export function downloadExcelTemplate(): void {
+export async function downloadExcelTemplate(): Promise<void> {
+  const XLSX = await import("xlsx");
   const sampleRows = [
     {
       "Catégorie": "Bois de chauffage",

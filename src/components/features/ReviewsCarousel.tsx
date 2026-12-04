@@ -1,10 +1,12 @@
 import { useEffect, useState } from "react";
 import { ChevronLeft, ChevronRight, Quote, Star } from "lucide-react";
 import { TiltCard3D } from "@/components/features/TiltCard3D";
+import { useLanguage } from "@/context/LanguageContext";
 import { CUSTOMER_REVIEWS } from "@/data/reviews";
 import { cn } from "@/lib/utils";
 
 export function ReviewsCarousel() {
+  const { t } = useLanguage();
   const [startIndex, setStartIndex] = useState(0);
   const [isPaused, setIsPaused] = useState(false);
 
@@ -47,14 +49,13 @@ export function ReviewsCarousel() {
               className="h-3.5 w-3.5 fill-amber-500 text-amber-500"
               aria-hidden="true"
             />
-            Retours de nos clients
+            {t.reviewsSection.eyebrow}
           </span>
           <h2 className="mt-4 font-serif text-3xl font-bold tracking-tight text-wood sm:text-4xl">
-            Ils chauffent leur foyer avec Bois Premium
+            {t.reviewsSection.title}
           </h2>
           <p className="mt-2 text-sm text-muted-foreground sm:text-base">
-            Découvrez les retours sur le séchage de nos essences, la tenue des braises et
-            la livraison offerte en palette.
+            {t.reviewsSection.subtitle}
           </p>
         </div>
 
@@ -64,7 +65,7 @@ export function ReviewsCarousel() {
           <button
             type="button"
             onClick={prevSlide}
-            aria-label="Avis précédent"
+            aria-label={t.reviewsSection.prevLabel}
             className="absolute top-1/2 -left-2 z-30 flex h-11 w-11 -translate-y-1/2 items-center justify-center rounded-full border border-border bg-card text-wood shadow-lg transition-all duration-200 hover:scale-105 hover:border-primary hover:bg-primary hover:text-primary-foreground hover:shadow-[0_0_20px_rgba(217,119,6,0.4)] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring sm:-left-5"
           >
             <ChevronLeft className="h-5 w-5" aria-hidden="true" />
@@ -150,7 +151,7 @@ export function ReviewsCarousel() {
           <button
             type="button"
             onClick={nextSlide}
-            aria-label="Avis suivant"
+            aria-label={t.reviewsSection.nextLabel}
             className="absolute top-1/2 -right-2 z-30 flex h-11 w-11 -translate-y-1/2 items-center justify-center rounded-full border border-border bg-card text-wood shadow-lg transition-all duration-200 hover:scale-105 hover:border-primary hover:bg-primary hover:text-primary-foreground hover:shadow-[0_0_20px_rgba(217,119,6,0.4)] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring sm:-right-5"
           >
             <ChevronRight className="h-5 w-5" aria-hidden="true" />

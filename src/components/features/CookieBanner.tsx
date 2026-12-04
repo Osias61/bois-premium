@@ -3,8 +3,10 @@ import { Link } from "react-router-dom";
 import { Cookie, Settings2, ShieldCheck, X } from "lucide-react";
 import { Button } from "@/components/ui/Button";
 import { useCookieConsent } from "@/context/CookieConsentContext";
+import { useLanguage } from "@/context/LanguageContext";
 
 export function CookieBanner() {
+  const { t } = useLanguage();
   const {
     consent,
     hasDecided,
@@ -41,17 +43,15 @@ export function CookieBanner() {
               </span>
               <div className="space-y-1">
                 <h2 className="font-serif text-base font-bold text-foreground">
-                  Respect de votre vie privée &amp; Cookies
+                  {t.cookies.title}
                 </h2>
                 <p className="text-xs leading-relaxed text-muted-foreground sm:text-sm">
-                  Bois Premium utilise des cookies essentiels pour le panier, votre
-                  compte client facultatif et le suivi de commande. Vous pouvez accepter,
-                  refuser les cookies optionnels ou personnaliser votre choix.{" "}
+                  {t.cookies.desc}{" "}
                   <Link
                     to="/politique-cookies"
                     className="font-semibold text-primary underline underline-offset-2 hover:text-wood"
                   >
-                    En savoir plus
+                    {t.cookies.learnMore}
                   </Link>
                 </p>
               </div>
@@ -65,7 +65,7 @@ export function CookieBanner() {
                 onClick={openSettings}
               >
                 <Settings2 className="h-3.5 w-3.5" aria-hidden="true" />
-                Personnaliser
+                {t.cookies.customize}
               </Button>
               <Button
                 type="button"
@@ -73,10 +73,10 @@ export function CookieBanner() {
                 size="sm"
                 onClick={rejectOptional}
               >
-                Essentiels uniquement
+                {t.cookies.essentialOnly}
               </Button>
               <Button type="button" variant="primary" size="sm" onClick={acceptAll}>
-                Tout accepter
+                {t.cookies.acceptAll}
               </Button>
             </div>
           </div>
@@ -96,13 +96,13 @@ export function CookieBanner() {
               <div className="flex items-center gap-2">
                 <ShieldCheck className="h-5 w-5 text-amber-200" aria-hidden="true" />
                 <h2 id="cookie-modal-title" className="font-serif text-lg font-bold">
-                  Préférences des cookies
+                  {t.cookies.modalTitle}
                 </h2>
               </div>
               <button
                 type="button"
                 onClick={closeSettings}
-                aria-label="Fermer les préférences cookies"
+                aria-label="Fermer"
                 className="flex h-8 w-8 items-center justify-center rounded-full bg-white/15 text-white hover:bg-white/25"
               >
                 <X className="h-4 w-4" aria-hidden="true" />
@@ -113,25 +113,24 @@ export function CookieBanner() {
               <div className="rounded-xl border border-border bg-secondary/35 p-4">
                 <div className="flex items-center justify-between gap-2">
                   <span className="font-bold text-foreground">
-                    Cookies strictement nécessaires
+                    {t.cookies.necessaryTitle}
                   </span>
                   <span className="rounded-full bg-accent/15 px-2.5 py-0.5 text-xs font-bold text-accent">
-                    Toujours actifs
+                    {t.cookies.alwaysActive}
                   </span>
                 </div>
                 <p className="mt-1 text-xs text-muted-foreground">
-                  Indispensables au fonctionnement du panier, à la mémorisation de votre
-                  consentement et au compte client cookie facultatif.
+                  {t.cookies.necessaryDesc}
                 </p>
               </div>
 
               <label className="flex cursor-pointer items-start justify-between gap-4 rounded-xl border border-border p-4 hover:bg-muted/40">
                 <div>
                   <span className="block font-bold text-foreground">
-                    Cookies de confort &amp; préférences
+                    {t.cookies.prefsTitle}
                   </span>
                   <span className="mt-0.5 block text-xs text-muted-foreground">
-                    Mémorisent vos filtres et pré-remplissages sur la boutique.
+                    {t.cookies.prefsDesc}
                   </span>
                 </div>
                 <input
@@ -145,10 +144,10 @@ export function CookieBanner() {
               <label className="flex cursor-pointer items-start justify-between gap-4 rounded-xl border border-border p-4 hover:bg-muted/40">
                 <div>
                   <span className="block font-bold text-foreground">
-                    Mesure d&apos;audience anonyme
+                    {t.cookies.analyticsTitle}
                   </span>
                   <span className="mt-0.5 block text-xs text-muted-foreground">
-                    Nous aide à améliorer la navigation et les fiches produits.
+                    {t.cookies.analyticsDesc}
                   </span>
                 </div>
                 <input
@@ -161,7 +160,7 @@ export function CookieBanner() {
 
               <div className="flex flex-wrap justify-end gap-2 border-t border-border pt-4">
                 <Button type="button" variant="outline" size="sm" onClick={rejectOptional}>
-                  Refuser les optionnels
+                  {t.cookies.refuseOptional}
                 </Button>
                 <Button
                   type="button"
@@ -169,7 +168,7 @@ export function CookieBanner() {
                   size="sm"
                   onClick={() => savePreferences(prefsEnabled, analyticsEnabled)}
                 >
-                  Enregistrer mes choix
+                  {t.cookies.saveChoices}
                 </Button>
               </div>
             </div>

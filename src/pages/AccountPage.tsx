@@ -19,6 +19,7 @@ import {
   X,
 } from "lucide-react";
 import { SiteLayout } from "@/components/layout/SiteLayout";
+import { SeoHead } from "@/components/seo/SeoHead";
 import { Badge } from "@/components/ui/Badge";
 import { Button } from "@/components/ui/Button";
 import { Card } from "@/components/ui/Card";
@@ -170,6 +171,12 @@ export function AccountPage() {
 
   return (
     <SiteLayout>
+      <SeoHead
+        title="Mon compte client | Bois Premium"
+        description="Consultez vos commandes enregistrées par cookie ou connexion client."
+        canonicalPath="/compte"
+        noIndex
+      />
       <div className="mx-auto max-w-4xl px-4 py-10 sm:px-6 sm:py-14">
         <Card className="overflow-hidden rounded-2xl border-border shadow-xl">
           {/* En-tête boisé */}

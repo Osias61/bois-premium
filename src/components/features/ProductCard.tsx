@@ -5,7 +5,9 @@ import { Badge } from "@/components/ui/Badge";
 import { Button } from "@/components/ui/Button";
 import { TiltCard3D } from "@/components/features/TiltCard3D";
 import { useCart } from "@/context/CartContext";
+import { useLanguage } from "@/context/LanguageContext";
 import { useToast } from "@/context/ToastContext";
+import { localizeProductDisplay } from "@/i18n/productLocalization";
 import { cn, formatPrice } from "@/lib/utils";
 import type { Product } from "@/types";
 
@@ -25,11 +27,13 @@ export function ProductCard({
   onSelect,
 }: ProductCardProps) {
   const { addToCart } = useCart();
+  const { language, t } = useLanguage();
   const { showToast } = useToast();
   const navigate = useNavigate();
   const [justAdded, setJustAdded] = useState(false);
 
   const outOfStock = product.stock <= 0;
+  const localized = localizeProductDisplay(product, language);
 
   const handleAddAndRedirect = (e: React.MouseEvent) => {
     e.stopPropagation();
@@ -37,11 +41,11 @@ export function ProductCard({
 
     addToCart(product, 1);
     setJustAdded(true);
-    showToast(`"${product.name}" ajouté au panier — redirection...`);
+    showToast(`${localized.name} — ${t.product.addedRedirecting}`);
 
     window.setTimeout(() => {
       navigate("/panier");
-    }, 520);
+    }, 450);
   };
 
   return (
@@ -61,8 +65,9 @@ export function ProductCard({
         >
           <img
             src={product.imageUrl}
-            alt={product.name}
+            alt={localized.name}
             loading="lazy"
+            decoding="async"
             className="h-full w-full object-cover transition-transform duration-500 ease-out group-hover:scale-105"
           />
           <div className="absolute top-3 left-3 flex flex-wrap gap-1.5">
@@ -77,7 +82,7 @@ export function ProductCard({
             ) : null}
             {product.moistureLevel && (
               <Badge variant="success" className="bg-card/95 backdrop-blur-sm">
-                Humidité {product.moistureLevel}
+                {t.product.humidity} {product.moistureLevel}
               </Badge>
             )}
           </div>
@@ -86,7 +91,7 @@ export function ProductCard({
           </span>
         </Link>
 
-        <div className="relative z-20 flex flex-1 flex-col p-5">
+        <div className="relative z-20 flex flex-1 flex-col p-4 sm:p-5">
           <div className="flex items-center justify-between gap-2 text-xs text-muted-foreground">
             <span className="inline-flex items-center gap-1 font-semibold text-wood">
               <Ruler className="h-3.5 w-3.5 text-primary" aria-hidden="true" />
@@ -102,13 +107,13 @@ export function ProductCard({
           <Link
             to={`/produit/${product.slug}`}
             onClick={(e) => e.stopPropagation()}
-            className="mt-2 block font-serif text-lg font-bold leading-snug text-foreground transition-colors hover:text-primary"
+            className="mt-2 block font-serif text-base font-bold leading-snug text-foreground transition-colors hover:text-primary sm:text-lg"
           >
-            {product.name}
+            {localized.name}
           </Link>
 
-          <p className="mt-2 line-clamp-2 text-sm text-muted-foreground">
-            {product.shortSummary}
+          <p className="mt-1.5 line-clamp-2 text-sm text-muted-foreground">
+            {localized.shortSummary}
           </p>
 
           <div className="mt-3 flex flex-wrap items-center gap-3 text-xs text-muted-foreground">
@@ -124,7 +129,7 @@ export function ProductCard({
             ) : null}
             <span className="inline-flex items-center gap-1 font-semibold text-accent">
               <Check className="h-3.5 w-3.5" aria-hidden="true" />
-              {outOfStock ? "Rupture temporaire" : "Livraison offerte"}
+              {outOfStock ? t.product.outOfStock : t.product.freeDelivery}
             </span>
           </div>
 
@@ -133,8 +138,8 @@ export function ProductCard({
               <div className="flex items-center justify-between gap-2 font-bold text-wood">
                 <span>
                   {product.stock <= 25
-                    ? `Stock d'hiver limité : ${product.stock} palettes`
-                    : `Disponible immédiatement (${product.stock} palettes)`}
+                    ? `${t.product.stockLimited} : ${product.stock} ${t.product.palettesUnit}`
+                    : `${t.product.stockAvailable} (${product.stock})`}
                 </span>
                 {product.compareAtPriceCents &&
                 product.compareAtPriceCents > product.priceCents ? (
@@ -154,11 +159,11 @@ export function ProductCard({
             </div>
           )}
 
-          <div className="mt-auto pt-5">
-            <div className="flex items-baseline justify-between gap-2 border-t border-border/60 pt-4">
+          <div className="mt-auto pt-4 sm:pt-5">
+            <div className="flex items-baseline justify-between gap-2 border-t border-border/60 pt-3.5">
               <div>
                 <span className="block text-[11px] font-semibold uppercase tracking-wide text-muted-foreground">
-                  Prix TTC
+                  {t.product.priceTtc}
                 </span>
                 <div className="flex items-baseline gap-2">
                   <span className="font-mono text-2xl font-bold text-foreground tabular-nums">
@@ -181,19 +186,19 @@ export function ProductCard({
                 disabled={outOfStock}
                 onClick={handleAddAndRedirect}
                 className={cn(
-                  "w-full",
+                  "min-h-[44px] w-full",
                   justAdded && "scale-[1.02] transition-all duration-200",
                 )}
               >
                 {justAdded ? (
                   <>
                     <Check className="h-4 w-4" aria-hidden="true" />
-                    Ajouté !
+                    {t.product.added}
                   </>
                 ) : (
                   <>
                     <ShoppingBag className="h-4 w-4" aria-hidden="true" />
-                    {outOfStock ? "Indisponible" : "Ajouter au panier"}
+                    {outOfStock ? t.product.outOfStock : t.product.addToCart}
                   </>
                 )}
               </Button>
@@ -201,10 +206,10 @@ export function ProductCard({
               <Link
                 to={`/produit/${product.slug}`}
                 onClick={(e) => e.stopPropagation()}
-                className="inline-flex h-11 items-center justify-center rounded-full border border-border bg-card px-4 text-sm font-bold text-foreground transition-all duration-200 hover:border-primary/40 hover:bg-secondary"
+                className="inline-flex min-h-[44px] items-center justify-center rounded-full border border-border bg-card px-4 text-sm font-bold text-foreground transition-all duration-200 hover:border-primary/40 hover:bg-secondary"
               >
                 <Flame className="mr-1.5 h-4 w-4 text-primary" aria-hidden="true" />
-                Détails
+                {t.product.details}
               </Link>
             </div>
           </div>

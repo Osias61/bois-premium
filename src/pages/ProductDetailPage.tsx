@@ -1,4 +1,4 @@
-import { useCallback, useEffect, useState } from "react";
+import { useCallback, useEffect, useMemo, useState } from "react";
 import { Link, useNavigate, useParams } from "react-router-dom";
 import {
   ArrowLeft,
@@ -13,12 +13,15 @@ import {
   Truck,
 } from "lucide-react";
 import { SiteLayout } from "@/components/layout/SiteLayout";
+import { SeoHead } from "@/components/seo/SeoHead";
 import { Badge } from "@/components/ui/Badge";
 import { Button } from "@/components/ui/Button";
 import { Card, Skeleton } from "@/components/ui/Card";
 import { EmptyState, ErrorState } from "@/components/ui/StateFeedback";
 import { useCart } from "@/context/CartContext";
+import { useLanguage } from "@/context/LanguageContext";
 import { useToast } from "@/context/ToastContext";
+import { localizeProductDisplay } from "@/i18n/productLocalization";
 import { formatPrice } from "@/lib/utils";
 import { fetchProductBySlug } from "@/services/shopService";
 import type { Product } from "@/types";
@@ -27,6 +30,7 @@ export function ProductDetailPage() {
   const { slug } = useParams<{ slug: string }>();
   const navigate = useNavigate();
   const { addToCart } = useCart();
+  const { language, t } = useLanguage();
   const { showToast } = useToast();
 
   const [product, setProduct] = useState<Product | null>(null);
@@ -55,25 +59,58 @@ export function ProductDetailPage() {
     loadProduct();
   }, [loadProduct]);
 
+  const localized = product ? localizeProductDisplay(product, language) : null;
+
+  const productJsonLd = useMemo(() => {
+    if (!product || !localized) return undefined;
+    return {
+      "@context": "https://schema.org",
+      "@type": "Product",
+      name: localized.name,
+      description: localized.shortSummary,
+      image: `https://bois-premium.vercel.app${product.imageUrl}`,
+      brand: { "@type": "Brand", name: "Bois Premium" },
+      offers: {
+        "@type": "Offer",
+        url: `https://bois-premium.vercel.app/produit/${product.slug}`,
+        priceCurrency: "EUR",
+        price: (product.priceCents / 100).toFixed(2),
+        availability:
+          product.stock > 0
+            ? "https://schema.org/InStock"
+            : "https://schema.org/OutOfStock",
+      },
+    };
+  }, [product, localized]);
+
   const handleAddToCart = () => {
-    if (!product || justAdded) return;
+    if (!product || !localized || justAdded) return;
     addToCart(product, quantity);
     setJustAdded(true);
-    showToast(`${quantity} × "${product.name}" ajouté au panier — redirection...`);
+    showToast(`${quantity} × "${localized.name}" — ${t.product.addedRedirecting}`);
     window.setTimeout(() => {
       navigate("/panier");
-    }, 520);
+    }, 450);
   };
 
   return (
     <SiteLayout>
-      <div className="mx-auto max-w-6xl px-4 py-8 sm:px-6">
+      {product && localized && (
+        <SeoHead
+          title={`${localized.name} — Bois Premium`}
+          description={localized.shortSummary}
+          canonicalPath={`/produit/${product.slug}`}
+          structuredData={productJsonLd}
+        />
+      )}
+
+      <div className="mx-auto max-w-6xl px-4 py-6 sm:px-6 sm:py-8">
         <Link
           to="/"
-          className="inline-flex items-center gap-1.5 text-sm font-medium text-muted-foreground hover:text-foreground"
+          className="inline-flex min-h-[40px] items-center gap-1.5 text-sm font-semibold text-muted-foreground hover:text-foreground"
         >
           <ArrowLeft className="h-4 w-4" aria-hidden="true" />
-          Retour au catalogue
+          {t.product.backToCatalog}
         </Link>
 
         {isLoading ? (
@@ -90,42 +127,42 @@ export function ProductDetailPage() {
           <div className="mt-6">
             <ErrorState message={error} onRetry={loadProduct} />
           </div>
-        ) : !product ? (
+        ) : !product || !localized ? (
           <div className="mt-6">
             <EmptyState
               icon={<Flame className="h-6 w-6" aria-hidden="true" />}
-              title="Produit introuvable"
-              description="Ce produit n'existe pas ou n'est plus proposé à la vente."
+              title={t.product.notFoundTitle}
+              description={t.product.notFoundDesc}
               action={
                 <Link
                   to="/"
-                  className="inline-flex h-10 items-center justify-center rounded-lg bg-primary px-4 text-sm font-semibold text-primary-foreground"
+                  className="inline-flex h-10 items-center justify-center rounded-full bg-primary px-5 text-sm font-bold text-primary-foreground"
                 >
-                  Revenir au catalogue
+                  {t.product.backToCatalog}
                 </Link>
               }
             />
           </div>
         ) : (
-          <div className="mt-6 grid gap-10 lg:grid-cols-12">
-            {/* Visuel */}
+          <div className="mt-5 grid gap-8 lg:grid-cols-12 lg:gap-10">
             <div className="lg:col-span-6">
               <Card className="overflow-hidden border-2 border-primary/20 shadow-lg">
                 <div className="relative aspect-[4/3] bg-muted">
                   <img
                     src={product.imageUrl}
-                    alt={product.name}
+                    alt={localized.name}
+                    decoding="async"
                     className="h-full w-full object-cover"
                   />
                   <div className="absolute top-4 left-4 flex flex-wrap gap-2">
                     {product.discountPercent ? (
                       <Badge className="border-wood bg-wood text-sm text-wood-foreground shadow-md">
-                        Offre Hiver -{product.discountPercent} %
+                        {t.product.promoWinterBadge} -{product.discountPercent} %
                       </Badge>
                     ) : null}
                     {product.stock > 0 && product.stock <= 30 && (
                       <Badge className="border-amber-300 bg-amber-100 text-xs text-amber-950 shadow-sm">
-                        Stock limité : {product.stock} restantes
+                        {t.product.stockLimited} : {product.stock}
                       </Badge>
                     )}
                   </div>
@@ -133,15 +170,14 @@ export function ProductDetailPage() {
               </Card>
             </div>
 
-            {/* Détails et achat */}
             <div className="lg:col-span-6">
               <div className="flex flex-wrap items-center gap-2">
                 <Badge variant="secondary">{product.category}</Badge>
-                <Badge variant="success">{product.availability}</Badge>
+                <Badge variant="success">{localized.availability}</Badge>
               </div>
 
               <h1 className="mt-3 text-2xl font-bold text-foreground sm:text-3xl">
-                {product.name}
+                {localized.name}
               </h1>
 
               {product.rating ? (
@@ -150,29 +186,34 @@ export function ProductDetailPage() {
                     <Star className="h-4 w-4 fill-amber-500 text-amber-500" aria-hidden="true" />
                     {product.rating}/5
                   </span>
-                  {product.reviewsCount ? (
-                    <span>({product.reviewsCount} avis clients)</span>
-                  ) : null}
+                  {product.reviewsCount ? <span>({product.reviewsCount})</span> : null}
                 </div>
               ) : null}
 
-              {/* Encart Offre Spéciale Décembre & Économies */}
               {product.compareAtPriceCents &&
               product.compareAtPriceCents > product.priceCents ? (
                 <div className="mt-4 rounded-xl border border-primary/35 bg-gradient-to-r from-amber-50 via-secondary/60 to-amber-50 px-4 py-3">
                   <div className="flex flex-wrap items-center justify-between gap-2 text-xs font-bold">
                     <span className="inline-flex items-center gap-1.5 text-primary uppercase tracking-wide">
                       <Flame className="h-4 w-4" aria-hidden="true" />
-                      Promotion Spéciale Décembre (-{product.discountPercent ?? Math.round(((product.compareAtPriceCents - product.priceCents) / product.compareAtPriceCents) * 100)} %)
+                      {t.product.promoDecemberTitle} (-
+                      {product.discountPercent ??
+                        Math.round(
+                          ((product.compareAtPriceCents - product.priceCents) /
+                            product.compareAtPriceCents) *
+                            100,
+                        )}{" "}
+                      %)
                     </span>
                     <span className="rounded-full bg-accent px-2.5 py-0.5 text-accent-foreground">
-                      Économisez {formatPrice(product.compareAtPriceCents - product.priceCents)}
+                      {t.product.saveLabel}{" "}
+                      {formatPrice(product.compareAtPriceCents - product.priceCents)}
                     </span>
                   </div>
                 </div>
               ) : null}
 
-              <div className="mt-4 flex items-baseline gap-3">
+              <div className="mt-4 flex flex-wrap items-baseline gap-3">
                 <span className="font-mono text-3xl font-bold text-foreground tabular-nums">
                   {formatPrice(product.priceCents)}
                 </span>
@@ -182,19 +223,19 @@ export function ProductDetailPage() {
                     {formatPrice(product.compareAtPriceCents)}
                   </span>
                 ) : null}
-                <span className="text-xs font-bold text-accent">TTC • Livraison offerte</span>
+                <span className="text-xs font-bold text-accent">
+                  TTC • {t.product.freeDelivery}
+                </span>
               </div>
 
-              {/* Jauge réelle de stock limité */}
               {product.stock > 0 && (
                 <div className="mt-4 rounded-xl border border-amber-300/70 bg-amber-50/75 p-3.5 text-xs">
                   <div className="flex items-center justify-between gap-2 font-bold text-wood">
                     <span>
-                      Stock saisonnier limité : plus que {product.stock} palette
-                      {product.stock > 1 ? "s" : ""} disponible
-                      {product.stock > 1 ? "s" : ""}
+                      {t.product.limitedSeasonalStock} {product.stock}{" "}
+                      {t.product.palettesUnit}
                     </span>
-                    <span className="text-primary">Expédition 48 h</span>
+                    <span className="text-primary">{t.product.dispatch48h}</span>
                   </div>
                   <div className="mt-2 h-2 w-full overflow-hidden rounded-full bg-amber-200/80">
                     <div
@@ -208,32 +249,31 @@ export function ProductDetailPage() {
               )}
 
               <p className="mt-4 leading-relaxed text-muted-foreground">
-                {product.shortSummary}
+                {localized.shortSummary}
               </p>
 
-              {/* Sélecteur quantité + CTA */}
-              <div className="mt-6 flex flex-wrap items-center gap-4">
-                <div className="inline-flex items-center rounded-lg border border-border bg-card">
+              <div className="mt-6 flex flex-wrap items-center gap-3 sm:gap-4">
+                <div className="inline-flex items-center rounded-full border border-border bg-card">
                   <button
                     type="button"
-                    aria-label="Diminuer la quantité"
+                    aria-label="-"
                     onClick={() => setQuantity((q) => Math.max(1, q - 1))}
                     disabled={quantity <= 1}
-                    className="flex h-11 w-11 items-center justify-center text-foreground hover:bg-muted disabled:opacity-40"
+                    className="flex h-12 w-12 items-center justify-center rounded-l-full text-foreground hover:bg-muted disabled:opacity-40"
                   >
                     <Minus className="h-4 w-4" aria-hidden="true" />
                   </button>
-                  <span className="min-w-10 text-center text-sm font-semibold">
+                  <span className="min-w-10 text-center font-mono text-sm font-bold">
                     {quantity}
                   </span>
                   <button
                     type="button"
-                    aria-label="Augmenter la quantité"
+                    aria-label="+"
                     onClick={() =>
                       setQuantity((q) => Math.min(product.stock || 99, q + 1))
                     }
                     disabled={quantity >= (product.stock || 99)}
-                    className="flex h-11 w-11 items-center justify-center text-foreground hover:bg-muted disabled:opacity-40"
+                    className="flex h-12 w-12 items-center justify-center rounded-r-full text-foreground hover:bg-muted disabled:opacity-40"
                   >
                     <Plus className="h-4 w-4" aria-hidden="true" />
                   </button>
@@ -245,17 +285,17 @@ export function ProductDetailPage() {
                   variant={justAdded ? "accent" : "primary"}
                   disabled={product.stock <= 0}
                   onClick={handleAddToCart}
-                  className="flex-1"
+                  className="min-h-[48px] flex-1"
                 >
                   {justAdded ? (
                     <>
                       <Check className="h-5 w-5" aria-hidden="true" />
-                      Ajouté ! Redirection...
+                      {t.product.addedRedirecting}
                     </>
                   ) : (
                     <>
                       <ShoppingBag className="h-5 w-5" aria-hidden="true" />
-                      {product.stock <= 0 ? "Rupture de stock" : "Ajouter au panier"}
+                      {product.stock <= 0 ? t.product.outOfStock : t.product.addToCart}
                     </>
                   )}
                 </Button>
@@ -263,38 +303,37 @@ export function ProductDetailPage() {
 
               <div className="mt-5 grid gap-3 rounded-xl border border-border bg-secondary/40 p-4 text-sm">
                 <div className="flex items-center gap-2.5 text-foreground">
-                  <Truck className="h-4 w-4 text-primary" aria-hidden="true" />
-                  Livraison offerte en palette filmée sous 48 h ouvrées
+                  <Truck className="h-4 w-4 shrink-0 text-primary" aria-hidden="true" />
+                  {t.product.deliveryLine}
                 </div>
                 <div className="flex items-center gap-2.5 text-foreground">
-                  <ShieldCheck className="h-4 w-4 text-primary" aria-hidden="true" />
-                  Paiement par lien Stripe envoyé par email après validation
+                  <ShieldCheck className="h-4 w-4 shrink-0 text-primary" aria-hidden="true" />
+                  {t.product.stripeLine}
                 </div>
                 <div className="flex items-center gap-2.5 text-foreground">
-                  <CheckCircle2 className="h-4 w-4 text-primary" aria-hidden="true" />
-                  Stock disponible : {product.stock} palette{product.stock > 1 ? "s" : ""}
+                  <CheckCircle2 className="h-4 w-4 shrink-0 text-accent" aria-hidden="true" />
+                  {t.product.stockCountLine} : {product.stock} {t.product.palettesUnit}
                 </div>
               </div>
 
-              {/* Caractéristiques techniques */}
               <div className="mt-8">
                 <h2 className="text-lg font-semibold text-foreground">
-                  Caractéristiques techniques
+                  {t.product.specsTitle}
                 </h2>
                 <dl className="mt-3 divide-y divide-border rounded-xl border border-border bg-card text-sm">
                   {[
-                    ["Essence", product.essence],
-                    ["Longueur des bûches", product.logLength],
-                    ["Volume / Stères", product.volume],
-                    ["Poids approximatif", product.weightApprox],
-                    ["Taux d'humidité", product.moistureLevel],
-                    ["Séchage", product.drying],
-                    ["Pouvoir calorifique (PCI)", product.pci],
-                    ["Taux de cendre", product.ashRate],
-                    ["Qualité", product.quality],
-                    ["Origine", product.origin],
-                    ["Conditionnement", product.conditioning],
-                    ["Utilisation", product.usageTiming],
+                    [t.product.specEssence, product.essence],
+                    [t.product.specLength, product.logLength],
+                    [t.product.specVolume, product.volume],
+                    [t.product.specWeight, product.weightApprox],
+                    [t.product.specHumidity, product.moistureLevel],
+                    [t.product.specDrying, product.drying],
+                    [t.product.specPci, product.pci],
+                    [t.product.specAsh, product.ashRate],
+                    [t.product.specQuality, product.quality],
+                    [t.product.specOrigin, product.origin],
+                    [t.product.specConditioning, product.conditioning],
+                    [t.product.specUsage, product.usageTiming],
                   ]
                     .filter(([, value]) => Boolean(value))
                     .map(([label, value]) => (
@@ -309,11 +348,10 @@ export function ProductDetailPage() {
                 </dl>
               </div>
 
-              {/* Description complète */}
               {product.description && (
                 <div className="mt-8">
                   <h2 className="text-lg font-semibold text-foreground">
-                    Description complète
+                    {t.product.descriptionTitle}
                   </h2>
                   <p className="mt-2 whitespace-pre-line text-sm leading-relaxed text-muted-foreground">
                     {product.description}

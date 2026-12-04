@@ -1,0 +1,1230 @@
+export type SupportedLanguage = "fr" | "de" | "nb";
+// Futur : ajouter "en" | "es" ici et le dictionnaire associé ci-dessous.
+
+export interface LanguageOption {
+  code: SupportedLanguage;
+  shortLabel: string;
+  name: string;
+  htmlLang: string;
+  ogLocale: string;
+}
+
+export const SUPPORTED_LANGUAGES: LanguageOption[] = [
+  {
+    code: "fr",
+    shortLabel: "FR",
+    name: "Français",
+    htmlLang: "fr",
+    ogLocale: "fr_FR",
+  },
+  {
+    code: "de",
+    shortLabel: "DE",
+    name: "Deutsch",
+    htmlLang: "de",
+    ogLocale: "de_DE",
+  },
+  {
+    code: "nb",
+    shortLabel: "NO",
+    name: "Norsk",
+    htmlLang: "nb",
+    ogLocale: "nb_NO",
+  },
+];
+
+export const FREE_DELIVERY_COUNTRIES_LIST = {
+  fr: "France, Belgique, Allemagne et Norvège",
+  de: "Frankreich, Belgien, Deutschland und Norwegen",
+  nb: "Frankrike, Belgia, Tyskland og Norge",
+} as const;
+
+export interface TranslationDictionary {
+  seo: {
+    homeTitle: string;
+    homeDescription: string;
+    keywords: string;
+  };
+  nav: {
+    firewood: string;
+    trackOrder: string;
+    faq: string;
+    gallery: string;
+    account: string;
+    cart: string;
+    orderNow: string;
+    tagline: string;
+    adminLink: string;
+  };
+  hero: {
+    promoPill: string;
+    title: string;
+    subtitle: string;
+    ctaPrimary: string;
+    ctaSecondary: string;
+    trustFreeDelivery: string;
+    trustDispatch: string;
+    trustStock: string;
+    featuredTitle: string;
+    featuredSubtitle: string;
+    humidityBadge: string;
+    mostPopularBadge: string;
+  };
+  catalog: {
+    title: string;
+    subtitle: string;
+    allFormats: string;
+    hardwoodMix: string;
+    pureBeech: string;
+    searchPlaceholder: string;
+    allLengths: string;
+    logsPrefix: string;
+    reset: string;
+    emptyTitle: string;
+    emptyDesc: string;
+    showAll: string;
+  };
+  product: {
+    freeDelivery: string;
+    outOfStock: string;
+    humidity: string;
+    priceTtc: string;
+    addToCart: string;
+    added: string;
+    addedRedirecting: string;
+    details: string;
+    stockLimited: string;
+    stockAvailable: string;
+    palettesUnit: string;
+    backToCatalog: string;
+    notFoundTitle: string;
+    notFoundDesc: string;
+    promoWinterBadge: string;
+    promoDecemberTitle: string;
+    saveLabel: string;
+    limitedSeasonalStock: string;
+    dispatch48h: string;
+    deliveryLine: string;
+    stripeLine: string;
+    stockCountLine: string;
+    specsTitle: string;
+    descriptionTitle: string;
+    specEssence: string;
+    specLength: string;
+    specVolume: string;
+    specWeight: string;
+    specHumidity: string;
+    specDrying: string;
+    specPci: string;
+    specAsh: string;
+    specQuality: string;
+    specOrigin: string;
+    specConditioning: string;
+    specUsage: string;
+  };
+  qualitySection: {
+    eyebrow: string;
+    title: string;
+    subtitle: string;
+    items: {
+      name: string;
+      badge: string;
+      desc: string;
+      footer: string;
+    }[];
+  };
+  stepsSection: {
+    eyebrow: string;
+    title: string;
+    items: {
+      num: string;
+      title: string;
+      desc: string;
+    }[];
+  };
+  reviewsSection: {
+    eyebrow: string;
+    title: string;
+    subtitle: string;
+    prevLabel: string;
+    nextLabel: string;
+  };
+  assuranceSection: {
+    badge: string;
+    title: string;
+    subtitle: string;
+    pillars: {
+      title: string;
+      desc: string;
+    }[];
+  };
+  cart: {
+    continueShopping: string;
+    title: string;
+    emptyTitle: string;
+    emptyDesc: string;
+    discoverCatalog: string;
+    selectedItems: string;
+    perUnit: string;
+    subtotal: string;
+    deliveryLabel: string;
+    freeValue: string;
+    totalTtc: string;
+    shippingTitle: string;
+    shippingSubtitle: string;
+    noImmediatePaymentTitle: string;
+    noImmediatePaymentDesc: string;
+    fullName: string;
+    email: string;
+    emailHint: string;
+    phone: string;
+    phoneHint: string;
+    country: string;
+    address: string;
+    postalCode: string;
+    city: string;
+    notes: string;
+    notesHint: string;
+    submitOrder: string;
+    confirmedTitle: string;
+    orderNumberLabel: string;
+    confirmedSubtitle: string;
+    totalConfirmedLabel: string;
+    shippingAddressLabel: string;
+    nextStepsTitle: string;
+    nextStep1: string;
+    nextStep2: string;
+    nextStep3: string;
+    trackMyOrder: string;
+    saveAccount: string;
+    backHome: string;
+  };
+  track: {
+    headerTitle: string;
+    title: string;
+    subtitle: string;
+    orderNumberLabel: string;
+    emailLabel: string;
+    helperText: string;
+    attachedOrdersLabel: string;
+    submitButton: string;
+    notFoundTitle: string;
+    notFoundDesc: string;
+    attachButton: string;
+    helpText: string;
+  };
+  faq: {
+    badge: string;
+    title: string;
+    subtitle: string;
+    ctaTitle: string;
+    ctaSubtitle: string;
+    items: {
+      category: string;
+      question: string;
+      answer: string;
+    }[];
+  };
+  gallery: {
+    badge: string;
+    title: string;
+    subtitle: string;
+    orderCta: string;
+  };
+  cookies: {
+    title: string;
+    desc: string;
+    learnMore: string;
+    customize: string;
+    essentialOnly: string;
+    acceptAll: string;
+    modalTitle: string;
+    necessaryTitle: string;
+    alwaysActive: string;
+    necessaryDesc: string;
+    prefsTitle: string;
+    prefsDesc: string;
+    analyticsTitle: string;
+    analyticsDesc: string;
+    refuseOptional: string;
+    saveChoices: string;
+  };
+  footer: {
+    description: string;
+    navTitle: string;
+    legalTitle: string;
+    contactTitle: string;
+    manageCookies: string;
+    stripeBadge: string;
+    copyright: string;
+    stripeFooterNote: string;
+  };
+}
+
+const fr: TranslationDictionary = {
+  seo: {
+    homeTitle: "Bois Premium — Bois de chauffage sec • Livraison gratuite FR, BE, DE, NO",
+    homeDescription:
+      "Bois Premium : vente de bois de chauffage sec prêt à brûler (chêne, hêtre, charme, frêne). Livraison gratuite en France, Belgique, Allemagne et Norvège.",
+    keywords:
+      "bois de chauffage, bois sec, bûches chêne hêtre charme, palette bois de chauffe, livraison gratuite France Belgique Allemagne Norvège",
+  },
+  nav: {
+    firewood: "Bois de chauffage",
+    trackOrder: "Suivi de commande",
+    faq: "FAQ",
+    gallery: "Galerie",
+    account: "Compte",
+    cart: "Panier",
+    orderNow: "Commander",
+    tagline: "Bois sec • Livraison offerte",
+    adminLink: "Espace vendeur (Admin)",
+  },
+  hero: {
+    promoPill:
+      "Offre Spéciale Décembre • Jusqu'à -40 % & Livraison offerte (FR, BE, DE, NO) • Stocks limités",
+    title: "La chaleur d'un vrai feu de chêne, livrée prête à brûler.",
+    subtitle:
+      "Préparez l'hiver dès maintenant : des bûches de chêne, charme, frêne et hêtre séchées à cœur (≤ 18–20 % d'humidité) pour un allumage immédiat et une braise durable. Livraison gratuite en France, Belgique, Allemagne et Norvège sous 48 h ouvrées.",
+    ctaPrimary: "Profiter des offres d'hiver",
+    ctaSecondary: "Découvrir nos palettes phares",
+    trustFreeDelivery: "Livraison gratuite : France, Belgique, Allemagne, Norvège",
+    trustDispatch: "Expédition sous 48 h ouvrées",
+    trustStock: "Stocks de décembre disponibles",
+    featuredTitle: "Nos palettes de bois prêtes à brûler",
+    featuredSubtitle:
+      "Palettes filmées, propres et livrées gratuitement en France, Belgique, Allemagne et Norvège.",
+    humidityBadge: "Humidité contrôlée < 18–20 %",
+    mostPopularBadge: "La plus demandée",
+  },
+  catalog: {
+    title: "Formats et essences pour chaque foyer",
+    subtitle:
+      "Sélectionnez votre format selon votre appareil : bûches de 25 cm à 1 m en mélange de feuillus durs ou 100 % hêtre séché au four.",
+    allFormats: "Tous les formats",
+    hardwoodMix: "Mélange feuillus durs",
+    pureBeech: "100 % Hêtre séché",
+    searchPlaceholder: "Rechercher une longueur, une essence (33cm, hêtre, stères...)",
+    allLengths: "Toutes les longueurs de bûches",
+    logsPrefix: "Bûches",
+    reset: "Réinitialiser",
+    emptyTitle: "Aucun produit ne correspond à votre recherche",
+    emptyDesc:
+      "Modifiez vos filtres ou réinitialisez la recherche pour afficher toutes nos palettes disponibles.",
+    showAll: "Afficher tout le catalogue",
+  },
+  product: {
+    freeDelivery: "Livraison offerte",
+    outOfStock: "Rupture temporaire",
+    humidity: "Humidité",
+    priceTtc: "Prix TTC",
+    addToCart: "Ajouter au panier",
+    added: "Ajouté !",
+    addedRedirecting: "Ajouté ! Redirection...",
+    details: "Détails",
+    stockLimited: "Stock d'hiver limité",
+    stockAvailable: "Disponible immédiatement",
+    palettesUnit: "palettes",
+    backToCatalog: "Retour au catalogue",
+    notFoundTitle: "Produit introuvable",
+    notFoundDesc: "Ce produit n'existe pas ou n'est plus proposé à la vente.",
+    promoWinterBadge: "Offre Hiver",
+    promoDecemberTitle: "Promotion Spéciale Décembre",
+    saveLabel: "Économisez",
+    limitedSeasonalStock: "Stock saisonnier limité : plus que",
+    dispatch48h: "Expédition 48 h",
+    deliveryLine:
+      "Livraison offerte en palette filmée (France, Belgique, Allemagne, Norvège) sous 48 h ouvrées",
+    stripeLine: "Paiement par lien Stripe envoyé par email après validation",
+    stockCountLine: "Stock disponible",
+    specsTitle: "Caractéristiques techniques",
+    descriptionTitle: "Description complète",
+    specEssence: "Essence",
+    specLength: "Longueur des bûches",
+    specVolume: "Volume / Stères",
+    specWeight: "Poids approximatif",
+    specHumidity: "Taux d'humidité",
+    specDrying: "Séchage",
+    specPci: "Pouvoir calorifique (PCI)",
+    specAsh: "Taux de cendre",
+    specQuality: "Qualité",
+    specOrigin: "Origine",
+    specConditioning: "Conditionnement",
+    specUsage: "Utilisation",
+  },
+  qualitySection: {
+    eyebrow: "La qualité avant tout",
+    title: "Des feuillus durs, rien d'autre",
+    subtitle:
+      "Chêne, hêtre, charme : les seules essences qui garantissent un feu long, une belle braise et une chaleur constante tout au long de l'hiver.",
+    items: [
+      {
+        name: "Chêne",
+        badge: "Essence noble",
+        desc: "Le bois de référence. Combustion longue et régulière, belle braise, chaleur constante.",
+        footer: "Flambée longue · Forte densité",
+      },
+      {
+        name: "Hêtre",
+        badge: "Chaleur immédiate",
+        desc: "Allumage facile et flamme vive. Parfait pour monter vite en température.",
+        footer: "Allumage rapide · Flamme claire",
+      },
+      {
+        name: "Charme",
+        badge: "Densité maximale",
+        desc: "Le plus dense de nos feuillus. Il tient les braises des heures durant.",
+        footer: "Braise durable · Haut pouvoir calorifique",
+      },
+    ],
+  },
+  stepsSection: {
+    eyebrow: "Simple & sans effort",
+    title: "Commandez. On s'occupe du reste.",
+    items: [
+      {
+        num: "01",
+        title: "Vous commandez",
+        desc: "En quelques clics, paiement 100 % sécurisé.",
+      },
+      {
+        num: "02",
+        title: "On prépare",
+        desc: "Votre bois sec est emballé avec soin sous 48 h.",
+      },
+      {
+        num: "03",
+        title: "On expédie",
+        desc: "Livraison gratuite en France, Belgique, Allemagne et Norvège, suivi en temps réel.",
+      },
+      {
+        num: "04",
+        title: "Vous profitez",
+        desc: "Un bois prêt à brûler, une belle flambée immédiate.",
+      },
+    ],
+  },
+  reviewsSection: {
+    eyebrow: "Retours de nos clients",
+    title: "Ils chauffent leur foyer avec Bois Premium",
+    subtitle:
+      "Découvrez les retours sur le séchage de nos essences, la tenue des braises et la livraison offerte en palette.",
+    prevLabel: "Avis précédent",
+    nextLabel: "Avis suivant",
+  },
+  assuranceSection: {
+    badge: "100 % Forêts françaises gérées durablement",
+    title: "L'exigence d'un bois noble, du séchoir jusqu'à votre âtre.",
+    subtitle:
+      "Chaque bûche est issue de forêts gérées durablement, fendue avec précision et contrôlée avant mise sur palette filmée.",
+    pillars: [
+      {
+        title: "Séchage maîtrisé (≤ 18–20 %)",
+        desc: "Séchage contrôlé et étuvage garantissant une flamme vive, zéro goudronnage et des vitres de poêle propres.",
+      },
+      {
+        title: "Haut rendement calorifique",
+        desc: "Essences dures (chêne, hêtre, charme, frêne) offrant ≥ 3,9 kWh.kg-1 et une braise généreuse toute la soirée.",
+      },
+      {
+        title: "Préparation soignée",
+        desc: "Bois calibré, fendu et conditionné en palettes filmées propres, livrées gratuitement dans 4 pays.",
+      },
+      {
+        title: "Support réactif 6j/7",
+        desc: "Un interlocuteur dédié pour adapter le créneau de livraison et vous conseiller sur la longueur adaptée.",
+      },
+    ],
+  },
+  cart: {
+    continueShopping: "Continuer mes achats",
+    title: "Votre panier & coordonnées de livraison",
+    emptyTitle: "Votre panier est vide",
+    emptyDesc:
+      "Ajoutez une palette de bois de chauffage depuis notre catalogue pour passer commande.",
+    discoverCatalog: "Découvrir le catalogue",
+    selectedItems: "Articles sélectionnés",
+    perUnit: "/ unité",
+    subtotal: "Sous-total produits",
+    deliveryLabel: "Livraison offerte (FR, BE, DE, NO)",
+    freeValue: "Offerte (0,00 €)",
+    totalTtc: "Total TTC",
+    shippingTitle: "Coordonnées de livraison",
+    shippingSubtitle:
+      "Renseignez vos informations pour finaliser la demande de commande.",
+    noImmediatePaymentTitle: "Pas de paiement immédiat en ligne :",
+    noImmediatePaymentDesc:
+      "après validation, vous recevez le récapitulatif par email, puis notre équipe vous envoie votre lien de paiement sécurisé Stripe.",
+    fullName: "Nom et prénom",
+    email: "Adresse email",
+    emailHint: "Pour le récapitulatif et le lien Stripe",
+    phone: "Téléphone",
+    phoneHint: "Pour convenir du créneau de livraison",
+    country: "Pays de livraison (livraison offerte)",
+    address: "Adresse de livraison",
+    postalCode: "Code postal",
+    city: "Ville",
+    notes: "Instructions d'accès pour le livreur (facultatif)",
+    notesHint: "Ex. largeur du portail, chemin en gravier, code d'entrée...",
+    submitOrder: "Valider ma commande",
+    confirmedTitle: "Merci pour votre commande",
+    orderNumberLabel: "Numéro de commande :",
+    confirmedSubtitle: "Votre demande de livraison a bien été transmise à notre équipe Bois Premium.",
+    totalConfirmedLabel: "Montant total TTC (livraison offerte)",
+    shippingAddressLabel: "Adresse de livraison",
+    nextStepsTitle: "Et maintenant ?",
+    nextStep1:
+      "Notre équipe vérifie votre commande et vous envoie manuellement votre lien de paiement sécurisé Stripe par email.",
+    nextStep2: "Dès réception du règlement, votre palette est préparée et filmée.",
+    nextStep3:
+      "Livraison offerte (France, Belgique, Allemagne, Norvège) sous 48 h ouvrées avec prise de rendez-vous téléphonique.",
+    trackMyOrder: "Suivre ma commande",
+    saveAccount: "Mon compte / Sauvegarder",
+    backHome: "Retourner à la boutique",
+  },
+  track: {
+    headerTitle: "Suivre ma commande",
+    title: "Suivez votre commande",
+    subtitle:
+      "Saisissez votre numéro de commande et l'adresse e-mail utilisée lors de l'achat.",
+    orderNumberLabel: "Numéro de commande",
+    emailLabel: "Adresse e-mail",
+    helperText:
+      "Il figure dans l'e-mail de confirmation reçu juste après votre achat (il commence par « BP »). Vous pouvez coller « Commande BP... » ou « #BP... », nous reconnaissons le format.",
+    attachedOrdersLabel: "Commandes rattachées à votre compte :",
+    submitButton: "Suivre ma commande",
+    notFoundTitle: "Aucune commande trouvée avec ces informations.",
+    notFoundDesc:
+      "Vérifiez que le numéro de commande et l'adresse e-mail correspondent exactement à ceux saisis lors de votre validation de panier.",
+    attachButton: "Rattacher au compte",
+    helpText:
+      "Une question sur votre livraison ? Répondez directement à votre e-mail de confirmation.",
+  },
+  faq: {
+    badge: "Questions fréquentes",
+    title: "Foire aux questions — Bois Premium",
+    subtitle:
+      "Toutes les réponses sur notre bois sec, la livraison gratuite (France, Belgique, Allemagne, Norvège) et le paiement par lien Stripe.",
+    ctaTitle: "Prêt à commander ou à vérifier votre colis ?",
+    ctaSubtitle: "Accédez directement au catalogue ou au suivi de votre commande.",
+    items: [
+      {
+        category: "Commande & Paiement",
+        question: "Pourquoi ne paie-t-on pas directement au moment de valider le panier ?",
+        answer:
+          "Chez Bois Premium, vous validez d'abord vos articles et vos coordonnées de livraison sans avance de frais. Vous recevez aussitôt votre récapitulatif par e-mail, puis notre équipe vérifie les accès avant de vous envoyer manuellement votre lien de paiement sécurisé Stripe.",
+      },
+      {
+        category: "Commande & Paiement",
+        question: "Comment suivre l'avancement de ma commande ?",
+        answer:
+          "Cliquez sur « Suivi de commande » dans le menu, puis renseignez votre numéro de commande (commençant par BP) et l'adresse e-mail utilisée lors de l'achat.",
+      },
+      {
+        category: "Livraison",
+        question: "Dans quels pays la livraison est-elle gratuite ?",
+        answer:
+          "La livraison sur palette filmée est 100 % offerte (0,00 €) en France, Belgique, Allemagne et Norvège. Nos expéditions partent sous 48 h ouvrées avec prise de rendez-vous.",
+      },
+      {
+        category: "Livraison",
+        question: "Comment la palette est-elle déposée chez moi ?",
+        answer:
+          "La palette est livrée avec hayon et transpalette pour être déposée au plus près de votre domicile ou garage sur sol plat et dur.",
+      },
+      {
+        category: "Qualité du bois",
+        question: "Le bois est-il sec et prêt à brûler immédiatement ?",
+        answer:
+          "Oui. Nos feuillus durs ont un taux d'humidité contrôlé ≤ 20 %, et nos palettes 100 % hêtre séchées au four descendent ≤ 18 %. Allumage rapide sans fumée excessive.",
+      },
+      {
+        category: "Qualité du bois",
+        question: "Quelle longueur de bûches choisir pour mon appareil ?",
+        answer:
+          "25–30 cm pour poêles compacts, 33–40 cm pour la majorité des poêles et inserts, 45–50 cm pour grands foyers, et 1 m pour chaudières ou recoupe.",
+      },
+    ],
+  },
+  gallery: {
+    badge: "55 photos authentiques",
+    title: "Galerie Bois Premium",
+    subtitle:
+      "Découvrez nos coupes en forêt, nos palettes préparées avec soin et nos livraisons gratuites en France, Belgique, Allemagne et Norvège.",
+    orderCta: "Commander une palette",
+  },
+  cookies: {
+    title: "Respect de votre vie privée & Cookies",
+    desc: "Bois Premium utilise des cookies essentiels pour le panier, votre compte client facultatif et le suivi de commande. Vous pouvez accepter, refuser les cookies optionnels ou personnaliser votre choix.",
+    learnMore: "En savoir plus",
+    customize: "Personnaliser",
+    essentialOnly: "Essentiels uniquement",
+    acceptAll: "Tout accepter",
+    modalTitle: "Préférences des cookies",
+    necessaryTitle: "Cookies strictement nécessaires",
+    alwaysActive: "Toujours actifs",
+    necessaryDesc:
+      "Indispensables au fonctionnement du panier, à la mémorisation de votre consentement et au compte client cookie facultatif.",
+    prefsTitle: "Cookies de confort & préférences",
+    prefsDesc: "Mémorisent votre langue (FR/DE/NO), filtres et pré-remplissages.",
+    analyticsTitle: "Mesure d'audience anonyme",
+    analyticsDesc: "Nous aide à améliorer la navigation et la rapidité sur mobile.",
+    refuseOptional: "Refuser les optionnels",
+    saveChoices: "Enregistrer mes choix",
+  },
+  footer: {
+    description:
+      "Bois de chauffe séché à cœur, conditionné en palettes filmées et livré gratuitement en France, Belgique, Allemagne et Norvège.",
+    navTitle: "Navigation",
+    legalTitle: "Informations légales",
+    contactTitle: "Contact & Commandes",
+    manageCookies: "Gérer mes cookies",
+    stripeBadge: "Paiement Stripe envoyé après validation",
+    copyright: "Bois Premium — Tous droits réservés.",
+    stripeFooterNote: "Livraison offerte FR, BE, DE, NO • Paiement sécurisé Stripe par e-mail.",
+  },
+};
+
+const de: TranslationDictionary = {
+  seo: {
+    homeTitle: "Bois Premium — Trockenes Brennholz • Kostenlose Lieferung DE, FR, BE, NO",
+    homeDescription:
+      "Bois Premium: ofenfertiges, trockenes Hartholz-Brennholz (Eiche, Buche, Hainbuche). Kostenlose Lieferung nach Deutschland, Frankreich, Belgien und Norwegen.",
+    keywords:
+      "Brennholz, Kaminholz, trockenes Hartholz, Buche, Eiche, kostenlose Lieferung Deutschland Frankreich Belgien Norwegen",
+  },
+  nav: {
+    firewood: "Brennholz",
+    trackOrder: "Sendungsverfolgung",
+    faq: "FAQ",
+    gallery: "Galerie",
+    account: "Konto",
+    cart: "Warenkorb",
+    orderNow: "Bestellen",
+    tagline: "Trockenes Holz • Gratis Versand",
+    adminLink: "Händlerbereich (Admin)",
+  },
+  hero: {
+    promoPill:
+      "Dezember-Angebot • Bis zu -40 % & Gratis-Lieferung (DE, FR, BE, NO) • Begrenzter Bestand",
+    title: "Die Wärme eines echten Eichenfeuers – ofenfertig geliefert.",
+    subtitle:
+      "Bereiten Sie den Winter rechtzeitig vor: kammergetrocknete Eiche, Buche, Hainbuche und Esche (≤ 18–20 % Restfeuchte) für sofortiges Anzünden und langanhaltende Glut. Kostenlose Lieferung nach Frankreich, Belgien, Deutschland und Norwegen innerhalb von 48 Stunden.",
+    ctaPrimary: "Winterangebote sichern",
+    ctaSecondary: "Top-Paletten entdecken",
+    trustFreeDelivery: "Gratis-Lieferung: Deutschland, Frankreich, Belgien, Norwegen",
+    trustDispatch: "Versand in 48 Werkstunden",
+    trustStock: "Dezember-Lagerbestand verfügbar",
+    featuredTitle: "Unsere ofenfertigen Holzpaletten",
+    featuredSubtitle:
+      "Sauber eingewickelte Paletten mit kostenloser Lieferung nach Frankreich, Belgien, Deutschland und Norwegen.",
+    humidityBadge: "Kontrollierte Feuchte < 18–20 %",
+    mostPopularBadge: "Am beliebtesten",
+  },
+  catalog: {
+    title: "Formate und Holzarten für jeden Ofen",
+    subtitle:
+      "Wählen Sie die passende Scheitlänge von 25 cm bis 1 m – Hartholz-Mischung oder 100 % kammergetrocknete Buche.",
+    allFormats: "Alle Formate",
+    hardwoodMix: "Hartholz-Mischung",
+    pureBeech: "100 % Buche getrocknet",
+    searchPlaceholder: "Scheitlänge oder Holzart suchen (33cm, Buche, Ster...)",
+    allLengths: "Alle Scheitlängen",
+    logsPrefix: "Scheite",
+    reset: "Zurücksetzen",
+    emptyTitle: "Keine passenden Produkte gefunden",
+    emptyDesc:
+      "Passen Sie Ihre Filter an oder setzen Sie die Suche zurück, um alle verfügbaren Paletten anzuzeigen.",
+    showAll: "Gesamten Katalog anzeigen",
+  },
+  product: {
+    freeDelivery: "Kostenlose Lieferung",
+    outOfStock: "Derzeit vergriffen",
+    humidity: "Restfeuchte",
+    priceTtc: "Preis inkl. MwSt.",
+    addToCart: "In den Warenkorb",
+    added: "Hinzugefügt!",
+    addedRedirecting: "Hinzugefügt! Weiterleitung...",
+    details: "Details",
+    stockLimited: "Begrenzter Winterbestand",
+    stockAvailable: "Sofort versandfertig",
+    palettesUnit: "Paletten",
+    backToCatalog: "Zurück zum Katalog",
+    notFoundTitle: "Produkt nicht gefunden",
+    notFoundDesc: "Dieses Produkt existiert nicht oder ist nicht mehr verfügbar.",
+    promoWinterBadge: "Winter-Angebot",
+    promoDecemberTitle: "Dezember-Sonderaktion",
+    saveLabel: "Sie sparen",
+    limitedSeasonalStock: "Begrenzter Saisonbestand: nur noch",
+    dispatch48h: "Versand in 48 Std.",
+    deliveryLine:
+      "Kostenlose Palettenlieferung (Frankreich, Belgien, Deutschland, Norwegen) in 48 Werkstunden",
+    stripeLine: "Zahlung per Stripe-Link per E-Mail nach Bestellprüfung",
+    stockCountLine: "Verfügbarer Bestand",
+    specsTitle: "Technische Daten",
+    descriptionTitle: "Ausführliche Beschreibung",
+    specEssence: "Holzart",
+    specLength: "Scheitlänge",
+    specVolume: "Volumen / Ster",
+    specWeight: "Ungefähres Gewicht",
+    specHumidity: "Restfeuchte",
+    specDrying: "Trocknung",
+    specPci: "Heizwert",
+    specAsh: "Aschegehalt",
+    specQuality: "Qualität",
+    specOrigin: "Herkunft",
+    specConditioning: "Verpackung",
+    specUsage: "Verwendung",
+  },
+  qualitySection: {
+    eyebrow: "Qualität an erster Stelle",
+    title: "Nur reines Hartholz, sonst nichts",
+    subtitle:
+      "Eiche, Buche, Hainbuche: die einzigen Holzarten, die langes Feuer, starke Glut und gleichmäßige Wärme garantieren.",
+    items: [
+      {
+        name: "Eiche",
+        badge: "Edles Referenzholz",
+        desc: "Das Referenz-Brennholz. Langes, gleichmäßiges Brennen, schöne Glut und konstante Wärme.",
+        footer: "Langes Feuer · Hohe Dichte",
+      },
+      {
+        name: "Buche",
+        badge: "Schnelle Wärme",
+        desc: "Leicht zu entzünden mit lebendiger Flamme. Ideal zum schnellen Aufheizen.",
+        footer: "Schnelles Anzünden · Klare Flamme",
+      },
+      {
+        name: "Hainbuche",
+        badge: "Maximale Dichte",
+        desc: "Das dichteste unserer Harthölzer. Hält die Glut über viele Stunden.",
+        footer: "Langanhaltende Glut · Hoher Heizwert",
+      },
+    ],
+  },
+  stepsSection: {
+    eyebrow: "Einfach & mühelos",
+    title: "Sie bestellen. Wir kümmern uns um den Rest.",
+    items: [
+      {
+        num: "01",
+        title: "Sie bestellen",
+        desc: "In wenigen Klicks, 100 % sichere Zahlung per Stripe-Link.",
+      },
+      {
+        num: "02",
+        title: "Wir verpacken",
+        desc: "Ihr trockenes Holz wird innerhalb von 48 Stunden sorgfältig verpackt.",
+      },
+      {
+        num: "03",
+        title: "Wir versenden",
+        desc: "Kostenlose Lieferung in Frankreich, Belgien, Deutschland und Norwegen mit Live-Tracking.",
+      },
+      {
+        num: "04",
+        title: "Sie genießen",
+        desc: "Ofenfertiges Holz für ein sofortiges, wohliges Kaminfeuer.",
+      },
+    ],
+  },
+  reviewsSection: {
+    eyebrow: "Kundenstimmen",
+    title: "Sie heizen ihr Zuhause mit Bois Premium",
+    subtitle:
+      "Erfahrungen zu Trockengrad, Glutdauer und unserer kostenlosen Palettenlieferung.",
+    prevLabel: "Vorherige Bewertung",
+    nextLabel: "Nächste Bewertung",
+  },
+  assuranceSection: {
+    badge: "100 % nachhaltig bewirtschaftete Wälder",
+    title: "Edles Brennholz – vom Trockenofen bis in Ihren Kamin.",
+    subtitle:
+      "Jedes Holzscheit stammt aus nachhaltiger Forstwirtschaft, wird präzise gespalten und vor dem Palettenversand geprüft.",
+    pillars: [
+      {
+        title: "Kontrollierte Trocknung (≤ 18–20 %)",
+        desc: "Gezielte Kammertrocknung für lebhafte Flammen, saubere Ofenscheiben und minimale Rückstände.",
+      },
+      {
+        title: "Hoher Heizwert",
+        desc: "Dichte Harthölzer (Eiche, Buche, Hainbuche, Esche) mit ≥ 3,9 kWh/kg für langanhaltende Abendwärme.",
+      },
+      {
+        title: "Sorgfältige Aufbereitung",
+        desc: "Sauber gespalten und auf folierten Paletten kostenlos in 4 Länder geliefert.",
+      },
+      {
+        title: "Persönlicher Support 6 Tage/Woche",
+        desc: "Direkte Abstimmung des Liefertermins und Beratung zur optimalen Scheitlänge.",
+      },
+    ],
+  },
+  cart: {
+    continueShopping: "Weiter einkaufen",
+    title: "Ihr Warenkorb & Lieferadresse",
+    emptyTitle: "Ihr Warenkorb ist leer",
+    emptyDesc: "Fügen Sie eine Brennholz-Palette aus dem Katalog hinzu, um zu bestellen.",
+    discoverCatalog: "Katalog entdecken",
+    selectedItems: "Ausgewählte Artikel",
+    perUnit: "/ Palette",
+    subtotal: "Zwischensumme",
+    deliveryLabel: "Kostenlose Lieferung (FR, BE, DE, NO)",
+    freeValue: "Kostenlos (0,00 €)",
+    totalTtc: "Gesamtbetrag inkl. MwSt.",
+    shippingTitle: "Lieferadresse",
+    shippingSubtitle: "Geben Sie Ihre Daten ein, um die Bestellung abzuschließen.",
+    noImmediatePaymentTitle: "Keine sofortige Online-Abbuchung:",
+    noImmediatePaymentDesc:
+      "Nach Bestätigung erhalten Sie eine Bestellübersicht per E-Mail und anschließend Ihren persönlichen Stripe-Zahlungslink.",
+    fullName: "Vor- und Nachname",
+    email: "E-Mail-Adresse",
+    emailHint: "Für die Bestätigung und den Stripe-Link",
+    phone: "Telefonnummer",
+    phoneHint: "Zur Abstimmung des Liefertermins",
+    country: "Lieferland (kostenloser Versand)",
+    address: "Straße und Hausnummer",
+    postalCode: "Postleitzahl",
+    city: "Stadt",
+    notes: "Lieferhinweise für den Fahrer (optional)",
+    notesHint: "Z. B. Zufahrtsbreite, Tor, Wunschzeit...",
+    submitOrder: "Bestellung absenden",
+    confirmedTitle: "Vielen Dank für Ihre Bestellung",
+    orderNumberLabel: "Bestellnummer:",
+    confirmedSubtitle: "Ihre Lieferanfrage wurde an unser Bois Premium Team übermittelt.",
+    totalConfirmedLabel: "Gesamtbetrag inkl. MwSt. (Gratis-Lieferung)",
+    shippingAddressLabel: "Lieferadresse",
+    nextStepsTitle: "Wie geht es weiter?",
+    nextStep1:
+      "Unser Team prüft Ihre Bestellung und sendet Ihnen manuell Ihren sicheren Stripe-Zahlungslink per E-Mail.",
+    nextStep2: "Nach Zahlungseingang wird Ihre Palette versandfertig gemacht.",
+    nextStep3:
+      "Kostenlose Lieferung nach Frankreich, Belgien, Deutschland und Norwegen innerhalb von 48 Werkstunden nach telefonischer Terminabsprache.",
+    trackMyOrder: "Bestellung verfolgen",
+    saveAccount: "Konto / Speichern",
+    backHome: "Zurück zum Shop",
+  },
+  track: {
+    headerTitle: "Sendungsverfolgung",
+    title: "Bestellung verfolgen",
+    subtitle:
+      "Geben Sie Ihre Bestellnummer und die beim Kauf verwendete E-Mail-Adresse ein.",
+    orderNumberLabel: "Bestellnummer",
+    emailLabel: "E-Mail-Adresse",
+    helperText:
+      "Sie finden die Nummer in Ihrer Bestätigungs-E-Mail (beginnt mit « BP »). Formate wie « #BP... » werden automatisch erkannt.",
+    attachedOrdersLabel: "Mit Ihrem Konto verknüpfte Bestellungen:",
+    submitButton: "Bestellung verfolgen",
+    notFoundTitle: "Keine Bestellung mit diesen Angaben gefunden.",
+    notFoundDesc:
+      "Bitte prüfen Sie, ob Bestellnummer und E-Mail-Adresse exakt übereinstimmen.",
+    attachButton: "Mit Konto verknüpfen",
+    helpText: "Fragen zur Lieferung? Antworten Sie einfach auf Ihre Bestätigungs-E-Mail.",
+  },
+  faq: {
+    badge: "Häufige Fragen",
+    title: "FAQ — Bois Premium",
+    subtitle:
+      "Antworten zu Holzqualität, kostenloser Lieferung (Frankreich, Belgien, Deutschland, Norwegen) und Zahlung per Stripe-Link.",
+    ctaTitle: "Bereit zum Bestellen oder Sendung prüfen?",
+    ctaSubtitle: "Direkt zum Brennholz-Katalog oder zur Sendungsverfolgung.",
+    items: [
+      {
+        category: "Bestellung & Zahlung",
+        question: "Warum erfolgt die Zahlung nicht sofort im Warenkorb?",
+        answer:
+          "Sie übermitteln zuerst Ihre Lieferdaten ohne Vorauszahlung. Unser Team prüft die Zufahrt und Verfügbarkeit und sendet Ihnen anschließend Ihren sicheren Stripe-Zahlungslink per E-Mail.",
+      },
+      {
+        category: "Bestellung & Zahlung",
+        question: "Wie kann ich meine Bestellung verfolgen?",
+        answer:
+          "Klicken Sie oben im Menü auf « Sendungsverfolgung » und geben Sie Ihre BP-Bestellnummer sowie Ihre E-Mail-Adresse ein.",
+      },
+      {
+        category: "Lieferung",
+        question: "In welche Länder liefern Sie kostenlos?",
+        answer:
+          "Die Lieferung per Palette ist zu 100 % kostenlos (0,00 €) in Frankreich, Belgien, Deutschland und Norwegen.",
+      },
+      {
+        category: "Lieferung",
+        question: "Wie wird die Palette abgeladen?",
+        answer:
+          "Die Lieferung erfolgt mit Ladebordwand und Hubwagen bis möglichst nah an Ihre Garage oder Einfahrt auf festem, ebenem Untergrund.",
+      },
+      {
+        category: "Holzqualität",
+        question: "Ist das Holz sofort brennfertig?",
+        answer:
+          "Ja, alle Hartholz-Paletten haben ≤ 20 % Feuchtigkeit (kammergetrocknete Buche ≤ 18 %).",
+      },
+      {
+        category: "Holzqualität",
+        question: "Welche Scheitlänge passt zu meinem Ofen?",
+        answer:
+          "25–30 cm für kompakte Öfen, 33–40 cm für Standardöfen und Kamineinsätze, 45–50 cm für große Kamine und 1 m für Holzvergaser.",
+      },
+    ],
+  },
+  gallery: {
+    badge: "55 echte Fotos",
+    title: "Bois Premium Galerie",
+    subtitle:
+      "Einblicke in unsere Forstarbeit, Palettenvorbereitung und kostenlose Lieferungen in Frankreich, Belgien, Deutschland und Norwegen.",
+    orderCta: "Palette bestellen",
+  },
+  cookies: {
+    title: "Datenschutz & Cookies",
+    desc: "Bois Premium nutzt notwendige Cookies für den Warenkorb, Ihr optionales Kundenkonto und die Sendungsverfolgung.",
+    learnMore: "Mehr erfahren",
+    customize: "Anpassen",
+    essentialOnly: "Nur notwendige",
+    acceptAll: "Alle akzeptieren",
+    modalTitle: "Cookie-Einstellungen",
+    necessaryTitle: "Technisch notwendige Cookies",
+    alwaysActive: "Immer aktiv",
+    necessaryDesc: "Erforderlich für Warenkorb, Einwilligung und optionales Kundenkonto.",
+    prefsTitle: "Komfort- & Sprachcookies",
+    prefsDesc: "Speichern Ihre gewählte Sprache (FR/DE/NO) und Suchfilter.",
+    analyticsTitle: "Anonyme Reichweitenmessung",
+    analyticsDesc: "Hilft uns, die mobile Geschwindigkeit weiter zu verbessern.",
+    refuseOptional: "Optionale ablehnen",
+    saveChoices: "Auswahl speichern",
+  },
+  footer: {
+    description:
+      "Kammergetrocknetes Brennholz auf folierten Paletten – kostenlose Lieferung nach Frankreich, Belgien, Deutschland und Norwegen.",
+    navTitle: "Navigation",
+    legalTitle: "Rechtliches",
+    contactTitle: "Kontakt & Bestellungen",
+    manageCookies: "Cookies verwalten",
+    stripeBadge: "Stripe-Zahlung nach Bestellprüfung",
+    copyright: "Bois Premium — Alle Rechte vorbehalten.",
+    stripeFooterNote: "Gratis Versand FR, BE, DE, NO • Sichere Stripe-Zahlung per E-Mail.",
+  },
+};
+
+const nb: TranslationDictionary = {
+  seo: {
+    homeTitle: "Bois Premium — Tørr ved klar til fyring • Gratis levering NO, FR, BE, DE",
+    homeDescription:
+      "Bois Premium: ovnstørket løvved av høy kvalitet (eik, bøk, agnbøk). Gratis levering i Norge, Frankrike, Belgia og Tyskland.",
+    keywords:
+      "ved, tørr ved, bjørkeved alternativ, eikeved, bøk ved, gratis levering Norge Frankrike Belgia Tyskland",
+  },
+  nav: {
+    firewood: "Ved & Brensel",
+    trackOrder: "Spor bestilling",
+    faq: "FAQ",
+    gallery: "Galleri",
+    account: "Konto",
+    cart: "Handlekurv",
+    orderNow: "Bestill",
+    tagline: "Tørr ved • Gratis levering",
+    adminLink: "Adminpanel",
+  },
+  hero: {
+    promoPill:
+      "Desembertilbud • Opptil -40 % & Gratis levering (NO, FR, BE, DE) • Begrenset lager",
+    title: "Varmen fra ekte eikeved – levert klar til å brennes.",
+    subtitle:
+      "Gjør deg klar for vinteren: ovnstørket ved av eik, bøk, agnbøk og ask (≤ 18–20 % fuktighet) for umiddelbar tenning og langvarig glør. Gratis levering i Frankrike, Belgia, Tyskland og Norge innen 48 virketimer.",
+    ctaPrimary: "Se vintertilbudene",
+    ctaSecondary: "Utforsk våre favorittpaller",
+    trustFreeDelivery: "Gratis levering: Norge, Frankrike, Belgia, Tyskland",
+    trustDispatch: "Sendes innen 48 virketimer",
+    trustStock: "Desemberlager tilgjengelig nå",
+    featuredTitle: "Våre paller klare til fyring",
+    featuredSubtitle:
+      "Rene, plastpakkede paller med gratis levering i Frankrike, Belgia, Tyskland og Norge.",
+    humidityBadge: "Kontrollert fuktighet < 18–20 %",
+    mostPopularBadge: "Mest populær",
+  },
+  catalog: {
+    title: "Lengder og tresorter for alle ovner",
+    subtitle:
+      "Velg riktig vedlengde fra 25 cm til 1 m – blanding av hardt løvtre eller 100 % ovnstørket bøk.",
+    allFormats: "Alle formater",
+    hardwoodMix: "Blandet løvtre",
+    pureBeech: "100 % Tørket bøk",
+    searchPlaceholder: "Søk etter lengde eller tresort (33cm, bøk...)",
+    allLengths: "Alle vedlengder",
+    logsPrefix: "Ved",
+    reset: "Nullstill",
+    emptyTitle: "Ingen produkter samsvarer med søket",
+    emptyDesc: "Endre filtrene eller nullstill søket for å vise alle tilgjengelige paller.",
+    showAll: "Vis hele katalogen",
+  },
+  product: {
+    freeDelivery: "Gratis levering",
+    outOfStock: "Midlertidig utsolgt",
+    humidity: "Fuktighet",
+    priceTtc: "Pris inkl. mva",
+    addToCart: "Legg i handlekurv",
+    added: "Lagt til!",
+    addedRedirecting: "Lagt til! Går til kurv...",
+    details: "Detaljer",
+    stockLimited: "Begrenset vinterlager",
+    stockAvailable: "På lager for rask levering",
+    palettesUnit: "paller",
+    backToCatalog: "Tilbake til katalogen",
+    notFoundTitle: "Produktet ble ikke funnet",
+    notFoundDesc: "Dette produktet finnes ikke eller er ikke lenger til salgs.",
+    promoWinterBadge: "Vintertilbud",
+    promoDecemberTitle: "Desemberkampanje",
+    saveLabel: "Du sparer",
+    limitedSeasonalStock: "Begrenset sesonglager: kun",
+    dispatch48h: "Sendes innen 48 t",
+    deliveryLine:
+      "Gratis pallelevering (Frankrike, Belgia, Tyskland, Norge) innen 48 virketimer",
+    stripeLine: "Betaling via sikker Stripe-lenke sendt på e-post etter bekreftelse",
+    stockCountLine: "Tilgjengelig lager",
+    specsTitle: "Tekniske spesifikasjoner",
+    descriptionTitle: "Full beskrivelse",
+    specEssence: "Tresort",
+    specLength: "Vedlengde",
+    specVolume: "Volum / Favn",
+    specWeight: "Omtrentlig vekt",
+    specHumidity: "Fuktighetsnivå",
+    specDrying: "Tørking",
+    specPci: "Brennverdi",
+    specAsh: "Askeinnhold",
+    specQuality: "Kvalitet",
+    specOrigin: "Opprinnelse",
+    specConditioning: "Emballasje",
+    specUsage: "Bruk",
+  },
+  qualitySection: {
+    eyebrow: "Kvalitet først",
+    title: "Kun hardt løvtre, ingenting annet",
+    subtitle:
+      "Eik, bøk, agnbøk: tresortene som garanterer lang brenntid, gode glør og jevn varme hele vinteren.",
+    items: [
+      {
+        name: "Eik",
+        badge: "Klassisk favoritt",
+        desc: "Referansen innen ved. Lang og jevn forbrenning, flotte glør og stabil varme.",
+        footer: "Lang brenntid · Høy tetthet",
+      },
+      {
+        name: "Bøk",
+        badge: "Rask varme",
+        desc: "Lett å tenne med livlig flamme. Perfekt for å få opp varmen raskt.",
+        footer: "Rask opptenning · Klar flamme",
+      },
+      {
+        name: "Agnbøk",
+        badge: "Maksimal tetthet",
+        desc: "Vårt tetteste løvtre. Holder glørne varme i timevis.",
+        footer: "Varige glør · Høy brennverdi",
+      },
+    ],
+  },
+  stepsSection: {
+    eyebrow: "Enkelt & uanstrengt",
+    title: "Du bestiller. Vi ordner resten.",
+    items: [
+      {
+        num: "01",
+        title: "Du bestiller",
+        desc: "Med noen få klikk, 100 % trygg betaling via Stripe-lenke.",
+      },
+      {
+        num: "02",
+        title: "Vi klargjør",
+        desc: "Din tørre ved pakkes nøye inn på pall innen 48 timer.",
+      },
+      {
+        num: "03",
+        title: "Vi sender",
+        desc: "Gratis levering i Norge, Frankrike, Belgia og Tyskland med sporing i sanntid.",
+      },
+      {
+        num: "04",
+        title: "Du nyter varmen",
+        desc: "Ved som er klar til fyring – fyr opp med en gang.",
+      },
+    ],
+  },
+  reviewsSection: {
+    eyebrow: "Kundeanmeldelser",
+    title: "De varmer hjemmet med Bois Premium",
+    subtitle:
+      "Les erfaringer om tørr ved, glør og vår gratis pallelevering.",
+    prevLabel: "Forrige anmeldelse",
+    nextLabel: "Neste anmeldelse",
+  },
+  assuranceSection: {
+    badge: "100 % bærekraftig skogbruk",
+    title: "Kvalitetsved – fra tørkeovn til din peis.",
+    subtitle:
+      "Hver kubbe kommer fra bærekraftig skogbruk, kløyves presist og kontrolleres før levering.",
+    pillars: [
+      {
+        title: "Kontrollert tørking (≤ 18–20 %)",
+        desc: "Ovnstørking som gir rene flammer, minimal røyk og rent peisglass.",
+      },
+      {
+        title: "Høy brennverdi",
+        desc: "Tett løvtre (eik, bøk, agnbøk, ask) med ≥ 3,9 kWh/kg for god varme hele kvelden.",
+      },
+      {
+        title: "Skånsom klargjøring",
+        desc: "Ferdig pakket på pall og levert gratis i 4 land.",
+      },
+      {
+        title: "Rask kundeservice 6 dager/uke",
+        desc: "Personlig oppfølging for leveringstidspunkt og råd om vedlengde.",
+      },
+    ],
+  },
+  cart: {
+    continueShopping: "Fortsett å handle",
+    title: "Handlekurv & leveringsadresse",
+    emptyTitle: "Handlekurven din er tom",
+    emptyDesc: "Legg til en pall med ved fra katalogen for å bestille.",
+    discoverCatalog: "Se katalogen",
+    selectedItems: "Valgte produkter",
+    perUnit: "/ pall",
+    subtotal: "Delsum produkter",
+    deliveryLabel: "Gratis levering (NO, FR, BE, DE)",
+    freeValue: "Gratis (0,00 €)",
+    totalTtc: "Totalt inkl. mva",
+    shippingTitle: "Leveringsopplysninger",
+    shippingSubtitle: "Fyll ut kontakt- og adresseinformasjon for å sende bestillingen.",
+    noImmediatePaymentTitle: "Ingen umiddelbar kortbelastning:",
+    noImmediatePaymentDesc:
+      "Etter bekreftelse mottar du en oppsummering på e-post, og deretter sender teamet vårt deg en sikker Stripe-betalingslenke.",
+    fullName: "Fullt navn",
+    email: "E-postadresse",
+    emailHint: "For ordrebekreftelse og Stripe-lenke",
+    phone: "Telefonnummer",
+    phoneHint: "For å avtale leveringstidspunkt",
+    country: "Leveringsland (gratis frakt)",
+    address: "Gateadresse",
+    postalCode: "Postnummer",
+    city: "Poststed / By",
+    notes: "Leveringsinstruksjoner (valgfritt)",
+    notesHint: "F.eks. bredde på innkjørsel, portkode...",
+    submitOrder: "Bekreft bestilling",
+    confirmedTitle: "Takk for bestillingen",
+    orderNumberLabel: "Ordrenummer:",
+    confirmedSubtitle: "Din leveringsforespørsel er mottatt av Bois Premium.",
+    totalConfirmedLabel: "Totalt beløp (gratis levering)",
+    shippingAddressLabel: "Leveringsadresse",
+    nextStepsTitle: "Hva skjer nå?",
+    nextStep1:
+      "Teamet vårt kontrollerer bestillingen og sender deg din sikre Stripe-betalingslenke manuelt på e-post.",
+    nextStep2: "Så snart betalingen er registrert, pakkes pallen for utsending.",
+    nextStep3:
+      "Gratis levering (Norge, Frankrike, Belgia, Tyskland) innen 48 virketimer etter telefonavtale.",
+    trackMyOrder: "Spor bestillingen",
+    saveAccount: "Min konto / Lagre",
+    backHome: "Tilbake til butikken",
+  },
+  track: {
+    headerTitle: "Spor min bestilling",
+    title: "Spor din bestilling",
+    subtitle: "Skriv inn ordrenummeret og e-postadressen som ble brukt ved kjøpet.",
+    orderNumberLabel: "Ordrenummer",
+    emailLabel: "E-postadresse",
+    helperText:
+      "Du finner nummeret i bekreftelses-e-posten (begynner med « BP »). Formater som « #BP... » gjenkjennes automatisk.",
+    attachedOrdersLabel: "Bestillinger knyttet til kontoen din:",
+    submitButton: "Spor bestilling",
+    notFoundTitle: "Fant ingen bestilling med disse opplysningene.",
+    notFoundDesc:
+      "Kontroller at ordrenummer og e-postadresse stemmer nøyaktig med det du oppga.",
+    attachButton: "Knytt til konto",
+    helpText: "Spørsmål om leveringen? Svar direkte på bekreftelses-e-posten din.",
+  },
+  faq: {
+    badge: "Ofte stilte spørsmål",
+    title: "Spørsmål og svar — Bois Premium",
+    subtitle:
+      "Alt du trenger å vite om tørr ved, gratis levering (Norge, Frankrike, Belgia, Tyskland) og Stripe-betaling.",
+    ctaTitle: "Klar til å bestille eller sjekke sendingen?",
+    ctaSubtitle: "Gå direkte til vedkatalogen eller ordresporing.",
+    items: [
+      {
+        category: "Bestilling & Betaling",
+        question: "Hvorfor betaler man ikke direkte i handlekurven?",
+        answer:
+          "Du sender inn leveringsinformasjon uten forskuddsbetaling. Teamet vårt kontrollerer tilgjengelighet og tilkomst, og sender deretter en sikker Stripe-lenke på e-post.",
+      },
+      {
+        category: "Bestilling & Betaling",
+        question: "Hvordan sporer jeg bestillingen min?",
+        answer:
+          "Klikk på « Spor bestilling » i menyen og skriv inn BP-ordrenummeret samt e-postadressen din.",
+      },
+      {
+        category: "Levering",
+        question: "Hvilke land har gratis levering?",
+        answer:
+          "Levering på pall er 100 % gratis (0,00 €) i Frankrike, Belgia, Tyskland og Norge.",
+      },
+      {
+        category: "Levering",
+        question: "Hvordan leveres pallen hjem til meg?",
+        answer:
+          "Pallen leveres med bakløfter og jekketralle så nærme garasje eller innkjørsel som mulig på fast, plant underlag.",
+      },
+      {
+        category: "Vedkvalitet",
+        question: "Er veden tørr og klar til å brennes med en gang?",
+        answer:
+          "Ja. Blandet løvtre har ≤ 20 % fuktighet, og ovnstørket bøk har ≤ 18 %.",
+      },
+      {
+        category: "Vedkvalitet",
+        question: "Hvilken lengde bør jeg velge?",
+        answer:
+          "25–30 cm for små ovner, 33–40 cm for de fleste vedovner og peisinnsatser, 45–50 cm for store peiser, og 1 m for vedkjeler.",
+      },
+    ],
+  },
+  gallery: {
+    badge: "55 ekte bilder",
+    title: "Bois Premium Galleri",
+    subtitle:
+      "Se bilder fra skogsdrift, pakking av paller og gratis levering i Norge, Frankrike, Belgia og Tyskland.",
+    orderCta: "Bestill en pall",
+  },
+  cookies: {
+    title: "Personvern & Informasjonskapsler",
+    desc: "Bois Premium bruker nødvendige informasjonskapsler for handlekurv, valgfri kundekonto og ordresporing.",
+    learnMore: "Les mer",
+    customize: "Tilpass",
+    essentialOnly: "Kun nødvendige",
+    acceptAll: "Godta alle",
+    modalTitle: "Innstillinger for informasjonskapsler",
+    necessaryTitle: "Strengt nødvendige kapsler",
+    alwaysActive: "Alltid aktiv",
+    necessaryDesc: "Kreves for handlekurv, samtykke og valgfri kundekonto.",
+    prefsTitle: "Preferanse- og språkkapsler",
+    prefsDesc: "Husker valgt språk (FR/DE/NO) og filtre.",
+    analyticsTitle: "Anonym statistikk",
+    analyticsDesc: "Hjelper oss å forbedre hastigheten på mobil.",
+    refuseOptional: "Avslå valgfrie",
+    saveChoices: "Lagre valg",
+  },
+  footer: {
+    description:
+      "Ovnstørket kvalitetsved på pall – gratis levering i Norge, Frankrike, Belgia og Tyskland.",
+    navTitle: "Navigasjon",
+    legalTitle: "Juridisk informasjon",
+    contactTitle: "Kontakt & Bestillinger",
+    manageCookies: "Administrer cookies",
+    stripeBadge: "Stripe-lenke sendes etter bekreftelse",
+    copyright: "Bois Premium — Alle rettigheter forbeholdt.",
+    stripeFooterNote: "Gratis frakt NO, FR, BE, DE • Trygg Stripe-betaling på e-post.",
+  },
+};
+
+export const TRANSLATIONS: Record<SupportedLanguage, TranslationDictionary> = {
+  fr,
+  de,
+  nb,
+};

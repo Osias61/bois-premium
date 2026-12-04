@@ -81,14 +81,14 @@ export const LEGAL_DOCUMENTS: Record<LegalDocSlug, LegalDocument> = {
       {
         title: "1. Objet et champ d'application",
         paragraphs: [
-          `Les présentes Conditions Générales de Vente régissent l'ensemble des ventes de bois de chauffage conclues sur le site ${LEGAL_ENTITY.brandName} entre l'éditeur et tout client particulier ou professionnel situé en France métropolitaine.`,
+          `Les présentes Conditions Générales de Vente régissent l'ensemble des ventes de bois de chauffage conclues sur le site ${LEGAL_ENTITY.brandName} entre l'éditeur et tout client particulier ou professionnel situé en France, Belgique, Allemagne ou Norvège.`,
         ],
       },
       {
         title: "2. Produits et prix",
         paragraphs: [
           "Les essences, longueurs de bûches, volumes en stères, taux d'humidité et conditionnements sont décrits sur chaque fiche produit. Les prix affichés sont indiqués en euros toutes taxes comprises (TTC).",
-          "Sauf mention contraire sur une fiche produit spécifique, la livraison en palette filmée est offerte (0,00 €) partout en France métropolitaine.",
+          "Sauf mention contraire sur une fiche produit spécifique, la livraison en palette filmée est offerte (0,00 €) en France, Belgique, Allemagne et Norvège.",
         ],
       },
       {
