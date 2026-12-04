@@ -128,6 +128,32 @@ export function ProductCard({
             </span>
           </div>
 
+          {!outOfStock && (
+            <div className="mt-3 rounded-xl border border-amber-200/80 bg-amber-50/70 px-3 py-2 text-[11px]">
+              <div className="flex items-center justify-between gap-2 font-bold text-wood">
+                <span>
+                  {product.stock <= 25
+                    ? `Stock d'hiver limité : ${product.stock} palettes`
+                    : `Disponible immédiatement (${product.stock} palettes)`}
+                </span>
+                {product.compareAtPriceCents &&
+                product.compareAtPriceCents > product.priceCents ? (
+                  <span className="text-primary">
+                    -{formatPrice(product.compareAtPriceCents - product.priceCents)}
+                  </span>
+                ) : null}
+              </div>
+              <div className="mt-1.5 h-1.5 w-full overflow-hidden rounded-full bg-amber-200/70">
+                <div
+                  className="h-full rounded-full bg-gradient-to-r from-primary to-amber-500"
+                  style={{
+                    width: `${Math.min(100, Math.max(18, Math.round((product.stock / 35) * 100)))}%`,
+                  }}
+                />
+              </div>
+            </div>
+          )}
+
           <div className="mt-auto pt-5">
             <div className="flex items-baseline justify-between gap-2 border-t border-border/60 pt-4">
               <div>

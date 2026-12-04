@@ -110,18 +110,25 @@ export function ProductDetailPage() {
           <div className="mt-6 grid gap-10 lg:grid-cols-12">
             {/* Visuel */}
             <div className="lg:col-span-6">
-              <Card className="overflow-hidden">
+              <Card className="overflow-hidden border-2 border-primary/20 shadow-lg">
                 <div className="relative aspect-[4/3] bg-muted">
                   <img
                     src={product.imageUrl}
                     alt={product.name}
                     className="h-full w-full object-cover"
                   />
-                  {product.discountPercent ? (
-                    <Badge className="absolute top-4 left-4 border-wood bg-wood text-sm text-wood-foreground">
-                      -{product.discountPercent} %
-                    </Badge>
-                  ) : null}
+                  <div className="absolute top-4 left-4 flex flex-wrap gap-2">
+                    {product.discountPercent ? (
+                      <Badge className="border-wood bg-wood text-sm text-wood-foreground shadow-md">
+                        Offre Hiver -{product.discountPercent} %
+                      </Badge>
+                    ) : null}
+                    {product.stock > 0 && product.stock <= 30 && (
+                      <Badge className="border-amber-300 bg-amber-100 text-xs text-amber-950 shadow-sm">
+                        Stock limité : {product.stock} restantes
+                      </Badge>
+                    )}
+                  </div>
                 </div>
               </Card>
             </div>
@@ -149,18 +156,56 @@ export function ProductDetailPage() {
                 </div>
               ) : null}
 
-              <div className="mt-5 flex items-baseline gap-3">
-                <span className="text-3xl font-bold text-foreground">
+              {/* Encart Offre Spéciale Décembre & Économies */}
+              {product.compareAtPriceCents &&
+              product.compareAtPriceCents > product.priceCents ? (
+                <div className="mt-4 rounded-xl border border-primary/35 bg-gradient-to-r from-amber-50 via-secondary/60 to-amber-50 px-4 py-3">
+                  <div className="flex flex-wrap items-center justify-between gap-2 text-xs font-bold">
+                    <span className="inline-flex items-center gap-1.5 text-primary uppercase tracking-wide">
+                      <Flame className="h-4 w-4" aria-hidden="true" />
+                      Promotion Spéciale Décembre (-{product.discountPercent ?? Math.round(((product.compareAtPriceCents - product.priceCents) / product.compareAtPriceCents) * 100)} %)
+                    </span>
+                    <span className="rounded-full bg-accent px-2.5 py-0.5 text-accent-foreground">
+                      Économisez {formatPrice(product.compareAtPriceCents - product.priceCents)}
+                    </span>
+                  </div>
+                </div>
+              ) : null}
+
+              <div className="mt-4 flex items-baseline gap-3">
+                <span className="font-mono text-3xl font-bold text-foreground tabular-nums">
                   {formatPrice(product.priceCents)}
                 </span>
                 {product.compareAtPriceCents &&
                 product.compareAtPriceCents > product.priceCents ? (
-                  <span className="text-lg text-muted-foreground line-through">
+                  <span className="font-mono text-lg text-muted-foreground line-through tabular-nums">
                     {formatPrice(product.compareAtPriceCents)}
                   </span>
                 ) : null}
-                <span className="text-xs font-medium text-primary">TTC • Livraison offerte</span>
+                <span className="text-xs font-bold text-accent">TTC • Livraison offerte</span>
               </div>
+
+              {/* Jauge réelle de stock limité */}
+              {product.stock > 0 && (
+                <div className="mt-4 rounded-xl border border-amber-300/70 bg-amber-50/75 p-3.5 text-xs">
+                  <div className="flex items-center justify-between gap-2 font-bold text-wood">
+                    <span>
+                      Stock saisonnier limité : plus que {product.stock} palette
+                      {product.stock > 1 ? "s" : ""} disponible
+                      {product.stock > 1 ? "s" : ""}
+                    </span>
+                    <span className="text-primary">Expédition 48 h</span>
+                  </div>
+                  <div className="mt-2 h-2 w-full overflow-hidden rounded-full bg-amber-200/80">
+                    <div
+                      className="h-full rounded-full bg-gradient-to-r from-wood via-primary to-amber-500 transition-all duration-500"
+                      style={{
+                        width: `${Math.min(100, Math.max(15, Math.round((product.stock / 35) * 100)))}%`,
+                      }}
+                    />
+                  </div>
+                </div>
+              )}
 
               <p className="mt-4 leading-relaxed text-muted-foreground">
                 {product.shortSummary}

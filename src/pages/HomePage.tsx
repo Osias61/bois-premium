@@ -1,12 +1,13 @@
 import { useCallback, useEffect, useMemo, useState } from "react";
 import {
   ArrowRight,
+  Clock,
+  Disc,
   Flame,
   Headphones,
-  MailCheck,
   PackageCheck,
   Search,
-  ShoppingBag,
+  ShieldCheck,
   Sparkles,
   Thermometer,
   Truck,
@@ -120,17 +121,17 @@ export function HomePage() {
 
         <div className="relative z-10 mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
           <div className="flex max-w-3xl flex-col items-start gap-5">
-            {/* Barre d'accroche Hero avec hover lumineux */}
+            {/* Barre d'accroche Hero marketing Décembre avec hover lumineux */}
             <a
               href="#catalogue"
-              className="animate-hero-1 inline-flex items-center gap-2.5 rounded-full border border-white/25 bg-white/12 px-4 py-2 text-xs font-bold tracking-wide text-[#fff3e8] backdrop-blur-md transition-all duration-200 hover:-translate-y-0.5 hover:border-amber-300/70 hover:bg-primary/45 hover:shadow-[0_0_24px_rgba(217,119,6,0.45)] sm:text-sm"
+              className="animate-hero-1 inline-flex items-center gap-2.5 rounded-full border border-amber-300/40 bg-primary/35 px-4 py-2 text-xs font-bold tracking-wide text-[#fff3e8] backdrop-blur-md transition-all duration-200 hover:-translate-y-0.5 hover:border-amber-300 hover:bg-primary/65 hover:shadow-[0_0_26px_rgba(217,119,6,0.55)] sm:text-sm"
             >
               <span
-                className="h-2.5 w-2.5 rounded-full bg-amber-400 shadow-[0_0_10px_#f59e0b]"
+                className="h-2.5 w-2.5 animate-pulse rounded-full bg-amber-300 shadow-[0_0_10px_#f59e0b]"
                 aria-hidden="true"
               />
               <span>
-                Bois sec prêt à l&apos;emploi (≤ 20 %) • Livraison offerte partout en France
+                Offre Spéciale Décembre • Jusqu&apos;à -40 % &amp; Livraison offerte • Stocks limités
               </span>
             </a>
 
@@ -139,10 +140,10 @@ export function HomePage() {
             </h1>
 
             <p className="animate-hero-3 max-w-2xl text-base leading-relaxed text-[#f2ded8]/90 sm:text-lg">
-              Des bûches de chêne, charme, frêne et hêtre séchées à cœur (≤ 18–20 %
-              d&apos;humidité) pour un allumage immédiat, une braise durable et zéro corvée
-              de stockage. Commandez sans paiement immédiat : recevez votre lien Stripe par
-              e-mail après validation.
+              Préparez l&apos;hiver dès maintenant : des bûches de chêne, charme, frêne et
+              hêtre séchées à cœur (≤ 18–20 % d&apos;humidité) pour un allumage immédiat et
+              une braise durable. Quantités saisonnières limitées, livrées gratuitement
+              sous 48 h ouvrées.
             </p>
 
             <div className="animate-hero-4 flex flex-wrap items-center gap-4 pt-1">
@@ -150,7 +151,7 @@ export function HomePage() {
                 href="#catalogue"
                 className="inline-flex items-center justify-center gap-2 rounded-full bg-primary px-7 py-3.5 text-sm font-bold text-primary-foreground btn-glow sm:text-base"
               >
-                <span>Commander mon bois</span>
+                <span>Profiter des offres d&apos;hiver</span>
                 <ArrowRight className="h-4 w-4" aria-hidden="true" />
               </a>
 
@@ -160,6 +161,21 @@ export function HomePage() {
               >
                 Découvrir nos palettes phares
               </a>
+            </div>
+
+            <div className="animate-hero-4 flex flex-wrap items-center gap-x-6 gap-y-2 pt-1 text-xs font-semibold text-[#f2ded8]/85">
+              <span className="inline-flex items-center gap-1.5">
+                <Truck className="h-4 w-4 text-amber-300" aria-hidden="true" />
+                Livraison offerte (0 €)
+              </span>
+              <span className="inline-flex items-center gap-1.5">
+                <Clock className="h-4 w-4 text-amber-300" aria-hidden="true" />
+                Expédition sous 48 h ouvrées
+              </span>
+              <span className="inline-flex items-center gap-1.5">
+                <ShieldCheck className="h-4 w-4 text-emerald-300" aria-hidden="true" />
+                Stocks de décembre disponibles
+              </span>
             </div>
           </div>
 
@@ -342,80 +358,161 @@ export function HomePage() {
         </div>
       </section>
 
-      {/* 4. COMMENT ÇA MARCHE : COMMANDE & LIVRAISON (4 étapes) */}
-      <section
-        id="comment-ca-marche"
-        className="border-y border-border bg-secondary/45 py-16 lg:py-24"
-      >
-        <div className="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
-          <div className="mb-10 max-w-2xl">
-            <h2 className="font-serif text-3xl font-bold text-wood sm:text-4xl">
-              Comment ça marche : commande &amp; livraison
+      {/* 4. LA QUALITÉ AVANT TOUT — Des feuillus durs, rien d'autre */}
+      <section className="relative overflow-hidden border-t border-border bg-gradient-to-b from-secondary/75 to-secondary/35 py-16 lg:py-24">
+        <div
+          aria-hidden="true"
+          className="pointer-events-none absolute -top-24 left-1/2 h-64 w-64 -translate-x-1/2 rounded-full bg-amber-400/15 blur-3xl"
+        />
+
+        <div className="relative mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
+          <div className="mx-auto max-w-2xl text-center">
+            <span className="inline-flex items-center gap-2 rounded-full border border-primary/30 bg-card/85 px-4 py-1.5 text-[11px] font-bold uppercase tracking-[0.16em] text-primary shadow-xs">
+              <Sparkles className="h-3.5 w-3.5" aria-hidden="true" />
+              La qualité avant tout
+            </span>
+            <h2 className="mt-4 font-serif text-3xl font-bold tracking-tight text-wood sm:text-4xl">
+              Des feuillus durs, rien d&apos;autre
             </h2>
-            <p className="mt-2 text-base text-muted-foreground">
-              Un parcours simple et humain : vous préparez votre panier en ligne, et nous
-              validons chaque livraison avant l&apos;envoi de votre lien de paiement sécurisé.
+            <p className="mt-3 text-base leading-relaxed text-muted-foreground">
+              Chêne, hêtre, charme : les seules essences qui garantissent un feu long, une
+              belle braise et une chaleur constante tout au long de l&apos;hiver.
             </p>
           </div>
 
-          <div className="grid grid-cols-1 gap-6 sm:grid-cols-2 lg:grid-cols-4">
+          <div className="mt-12 grid grid-cols-1 gap-7 md:grid-cols-3">
             {[
               {
-                icon: PackageCheck,
-                title: "1. Choix du bois",
-                subtitle: "Palettes de 1,7 à 3,3 stères",
-                desc: "Sélectionnez vos bûches (25 cm à 1 m) ou votre palette 100 % hêtre adaptée à votre appareil.",
-                tone: "bg-wood/12 text-wood",
+                name: "Chêne",
+                desc: "Le bois de référence. Combustion longue et régulière, belle braise, chaleur constante.",
+                footer: "Flambée longue · Forte densité",
+                badge: "Essence noble",
+                icon: Disc,
+                accentClass: "border-primary/25",
               },
               {
-                icon: ShoppingBag,
-                title: "2. Ajout au panier",
-                subtitle: "Redirection directe, sans compte",
-                desc: "Ajoutez votre bois en un clic : vous êtes dirigé immédiatement vers votre panier.",
-                tone: "bg-primary/12 text-primary",
+                name: "Hêtre",
+                desc: "Allumage facile et flamme vive. Parfait pour monter vite en température.",
+                footer: "Allumage rapide · Flamme claire",
+                badge: "Chaleur immédiate",
+                icon: Flame,
+                accentClass: "border-primary/60",
               },
               {
-                icon: Truck,
-                title: "3. Coordonnées",
-                subtitle: "Livraison offerte en France",
-                desc: "Renseignez votre adresse et vos instructions d'accès en toute simplicité.",
-                tone: "bg-accent/12 text-accent",
+                name: "Charme",
+                desc: "Le plus dense de nos feuillus. Il tient les braises des heures durant.",
+                footer: "Braise durable · Haut pouvoir calorifique",
+                badge: "Densité maximale",
+                icon: Zap,
+                accentClass: "border-accent/40",
               },
-              {
-                icon: MailCheck,
-                title: "4. Paiement Stripe",
-                subtitle: "Lien envoyé par e-mail",
-                desc: "Vous recevez votre récapitulatif, puis notre équipe vous envoie votre lien Stripe par e-mail après validation.",
-                tone: "bg-primary/12 text-primary",
-              },
-            ].map((step) => {
-              const Icon = step.icon;
+            ].map((essence) => {
+              const Icon = essence.icon;
               return (
-                <TiltCard3D key={step.title}>
-                  <article className="flex h-full flex-col gap-4 rounded-2xl border border-border/80 bg-card p-6 shadow-sm">
+                <TiltCard3D key={essence.name}>
+                  <article
+                    className={cn(
+                      "group relative flex h-full flex-col justify-between overflow-hidden rounded-2xl border bg-card/95 p-7 shadow-md transition-all duration-300 hover:border-primary/70 hover:shadow-[0_22px_45px_-14px_rgba(158,95,28,0.28)]",
+                      essence.accentClass,
+                    )}
+                  >
                     <div
-                      className={cn(
-                        "inline-flex h-12 w-12 items-center justify-center rounded-full",
-                        step.tone,
-                      )}
-                    >
-                      <Icon className="h-5 w-5" aria-hidden="true" />
-                    </div>
+                      aria-hidden="true"
+                      className="pointer-events-none absolute -top-10 -right-10 h-28 w-28 rounded-full bg-primary/10 blur-2xl transition-opacity duration-300 group-hover:bg-amber-400/20"
+                    />
+
                     <div>
-                      <h3 className="font-serif text-lg font-bold text-foreground">
-                        {step.title}
+                      <div className="flex items-center justify-between gap-3">
+                        <span className="inline-flex h-12 w-12 items-center justify-center rounded-2xl border border-primary/20 bg-secondary/75 text-primary shadow-xs transition-all duration-300 group-hover:scale-110 group-hover:bg-primary group-hover:text-white group-hover:shadow-[0_0_20px_rgba(217,119,6,0.45)]">
+                          <Icon className="h-5 w-5" aria-hidden="true" />
+                        </span>
+                        <span className="rounded-full bg-secondary px-3 py-1 text-[11px] font-bold text-wood">
+                          {essence.badge}
+                        </span>
+                      </div>
+
+                      <h3 className="mt-5 font-serif text-2xl font-bold text-wood">
+                        {essence.name}
                       </h3>
-                      <p className="text-xs font-semibold text-primary">
-                        {step.subtitle}
+                      <p className="mt-2.5 text-sm leading-relaxed text-muted-foreground">
+                        {essence.desc}
                       </p>
                     </div>
-                    <p className="text-sm leading-relaxed text-muted-foreground">
-                      {step.desc}
-                    </p>
+
+                    <div className="mt-6 border-t border-border/80 pt-4">
+                      <p className="text-xs font-bold tracking-wide text-primary">
+                        {essence.footer}
+                      </p>
+                    </div>
                   </article>
                 </TiltCard3D>
               );
             })}
+          </div>
+        </div>
+      </section>
+
+      {/* 5. SIMPLE & SANS EFFORT — Commandez. On s'occupe du reste. */}
+      <section className="border-t border-border bg-background py-16 lg:py-24">
+        <div className="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
+          <div className="mx-auto max-w-2xl text-center">
+            <span className="inline-flex items-center gap-2 rounded-full border border-accent/30 bg-accent/10 px-4 py-1.5 text-[11px] font-bold uppercase tracking-[0.16em] text-accent">
+              <Truck className="h-3.5 w-3.5" aria-hidden="true" />
+              Simple &amp; sans effort
+            </span>
+            <h2 className="mt-4 font-serif text-3xl font-bold tracking-tight text-wood sm:text-4xl">
+              Commandez. On s&apos;occupe du reste.
+            </h2>
+          </div>
+
+          <div className="mt-12 grid grid-cols-1 gap-6 sm:grid-cols-2 lg:grid-cols-4">
+            {[
+              {
+                num: "01",
+                title: "Vous commandez",
+                desc: "En quelques clics, paiement 100 % sécurisé.",
+              },
+              {
+                num: "02",
+                title: "On prépare",
+                desc: "Votre bois sec est emballé avec soin sous 48 h.",
+              },
+              {
+                num: "03",
+                title: "On expédie",
+                desc: "Livraison gratuite partout en France, suivi en temps réel.",
+              },
+              {
+                num: "04",
+                title: "Vous profitez",
+                desc: "Un bois prêt à brûler, une belle flambée immédiate.",
+              },
+            ].map((item) => (
+              <TiltCard3D key={item.num}>
+                <article className="group relative flex h-full flex-col justify-between overflow-hidden rounded-2xl border border-border/85 bg-card p-6 shadow-sm transition-all duration-300 hover:border-primary/60 hover:shadow-[0_20px_40px_-14px_rgba(90,59,40,0.28)]">
+                  <div
+                    aria-hidden="true"
+                    className="pointer-events-none absolute top-0 left-0 h-1 w-full bg-gradient-to-r from-wood via-primary to-accent opacity-40 transition-opacity duration-300 group-hover:opacity-100"
+                  />
+
+                  <div>
+                    <div className="flex items-center justify-between">
+                      <span className="font-serif text-4xl font-bold text-primary transition-all duration-300 group-hover:scale-105 group-hover:text-wood">
+                        {item.num}
+                      </span>
+                      <span className="h-2.5 w-2.5 rounded-full bg-primary/30 transition-all duration-300 group-hover:bg-amber-400 group-hover:shadow-[0_0_12px_#f59e0b]" />
+                    </div>
+
+                    <h3 className="mt-4 font-serif text-lg font-bold text-foreground">
+                      {item.title}
+                    </h3>
+                    <p className="mt-2 text-sm leading-relaxed text-muted-foreground">
+                      {item.desc}
+                    </p>
+                  </div>
+                </article>
+              </TiltCard3D>
+            ))}
           </div>
         </div>
       </section>
