@@ -2,6 +2,7 @@ import { useEffect, useState, type ReactNode } from "react";
 import { Link, useLocation } from "react-router-dom";
 import {
   Camera,
+  Cookie,
   Flame,
   HelpCircle,
   Menu,
@@ -12,11 +13,14 @@ import {
   X,
 } from "lucide-react";
 import { useCart } from "@/context/CartContext";
+import { useCookieConsent } from "@/context/CookieConsentContext";
 import { useCustomerAccount } from "@/context/CustomerAccountContext";
+import { LEGAL_LINKS_LIST } from "@/data/legalDocuments";
 import { cn } from "@/lib/utils";
 
 export function SiteLayout({ children }: { children: ReactNode }) {
   const { totalCount } = useCart();
+  const { openSettings } = useCookieConsent();
   const { isConnected, account } = useCustomerAccount();
   const [mobileMenuOpen, setMobileMenuOpen] = useState(false);
   const [isScrolled, setIsScrolled] = useState(false);
@@ -229,13 +233,13 @@ export function SiteLayout({ children }: { children: ReactNode }) {
       {/* Espacement haut sur les pages autres que l'accueil pour la barre flottante */}
       <main className={cn("flex-1", !isHome && "pt-22 sm:pt-24")}>{children}</main>
 
-      {/* Footer complet */}
+      {/* Footer complet avec section légale & gestion des cookies */}
       <footer
         id="contact"
         className="border-t border-border bg-secondary/70 py-12 text-foreground"
       >
         <div className="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
-          <div className="grid gap-10 border-b border-border pb-10 md:grid-cols-3">
+          <div className="grid gap-10 border-b border-border pb-10 sm:grid-cols-2 lg:grid-cols-4">
             <div className="space-y-3">
               <div className="inline-flex items-center gap-2.5">
                 <span className="flex h-9 w-9 items-center justify-center rounded-full bg-wood text-amber-200">
@@ -286,6 +290,34 @@ export function SiteLayout({ children }: { children: ReactNode }) {
                   <Link to="/admin" className="transition-colors hover:text-primary">
                     Espace administration
                   </Link>
+                </li>
+              </ul>
+            </div>
+
+            <div className="space-y-2.5">
+              <h3 className="font-sans text-sm font-bold text-foreground">
+                Informations légales
+              </h3>
+              <ul className="space-y-1.5 text-sm text-muted-foreground">
+                {LEGAL_LINKS_LIST.map((doc) => (
+                  <li key={doc.slug}>
+                    <Link
+                      to={`/${doc.slug}`}
+                      className="transition-colors hover:text-primary"
+                    >
+                      {doc.title}
+                    </Link>
+                  </li>
+                ))}
+                <li>
+                  <button
+                    type="button"
+                    onClick={openSettings}
+                    className="inline-flex items-center gap-1.5 font-semibold text-primary transition-colors hover:text-wood"
+                  >
+                    <Cookie className="h-3.5 w-3.5" aria-hidden="true" />
+                    Gérer mes cookies
+                  </button>
                 </li>
               </ul>
             </div>
