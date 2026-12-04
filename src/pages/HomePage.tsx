@@ -15,6 +15,7 @@ import {
 } from "lucide-react";
 import { SiteLayout } from "@/components/layout/SiteLayout";
 import { ProductCard } from "@/components/features/ProductCard";
+import { ReviewsCarousel } from "@/components/features/ReviewsCarousel";
 import { TiltCard3D } from "@/components/features/TiltCard3D";
 import { Button } from "@/components/ui/Button";
 import { Card, Skeleton } from "@/components/ui/Card";
@@ -517,7 +518,10 @@ export function HomePage() {
         </div>
       </section>
 
-      {/* 5. SECTION RÉASSURANCE SOMBRE : L'exigence d'un bois noble */}
+      {/* 6. SLIDE AVIS CLIENTS */}
+      <ReviewsCarousel />
+
+      {/* 7. SECTION RÉASSURANCE SOMBRE : L'exigence d'un bois noble */}
       <section className="bg-wood-dark py-16 text-[#fff8f3] lg:py-24">
         <div className="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
           <div className="grid grid-cols-1 items-center gap-10 lg:grid-cols-12">
