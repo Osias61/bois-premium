@@ -86,14 +86,24 @@ export function OrderConfirmedPage() {
 
           <div className="mt-8 flex flex-wrap justify-center gap-3">
             <Link
-              to="/suivi-commande"
-              className="inline-flex h-11 items-center justify-center rounded-lg border border-border bg-card px-6 text-sm font-semibold text-foreground hover:bg-muted"
+              to={
+                state.orderNumber && state.customerEmail
+                  ? `/suivi-commande?order=${encodeURIComponent(state.orderNumber)}&email=${encodeURIComponent(state.customerEmail)}`
+                  : "/suivi-commande"
+              }
+              className="inline-flex h-11 items-center justify-center rounded-full border border-border bg-card px-5 text-sm font-bold text-foreground hover:bg-muted"
             >
               Suivre ma commande
             </Link>
             <Link
+              to="/compte"
+              className="inline-flex h-11 items-center justify-center rounded-full border border-primary/35 bg-secondary px-5 text-sm font-bold text-wood hover:bg-secondary/80"
+            >
+              Mon compte / Sauvegarder
+            </Link>
+            <Link
               to="/"
-              className="inline-flex h-11 items-center justify-center rounded-lg bg-primary px-6 text-sm font-semibold text-primary-foreground hover:bg-primary/90"
+              className="inline-flex h-11 items-center justify-center rounded-full bg-primary px-6 text-sm font-bold text-primary-foreground btn-glow"
             >
               Retourner à la boutique
             </Link>

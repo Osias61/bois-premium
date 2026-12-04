@@ -8,13 +8,16 @@ import {
   Package,
   ShieldCheck,
   ShoppingBag,
+  User,
   X,
 } from "lucide-react";
 import { useCart } from "@/context/CartContext";
+import { useCustomerAccount } from "@/context/CustomerAccountContext";
 import { cn } from "@/lib/utils";
 
 export function SiteLayout({ children }: { children: ReactNode }) {
   const { totalCount } = useCart();
+  const { isConnected, account } = useCustomerAccount();
   const [mobileMenuOpen, setMobileMenuOpen] = useState(false);
   const [isScrolled, setIsScrolled] = useState(false);
   const location = useLocation();
@@ -98,8 +101,43 @@ export function SiteLayout({ children }: { children: ReactNode }) {
               })}
             </div>
 
-            {/* Panier + CTA Commander + Menu mobile */}
+            {/* Compte + Panier + CTA Commander + Menu mobile */}
             <div className="flex items-center gap-2">
+              <Link
+                to="/compte"
+                aria-label={
+                  isConnected
+                    ? `Mon compte (${account?.fullName || account?.email})`
+                    : "Se connecter ou créer un compte"
+                }
+                className={cn(
+                  "relative inline-flex h-10 items-center gap-1.5 rounded-full border px-3 text-xs font-bold shadow-xs transition-all duration-200 hover:-translate-y-0.5 active:scale-95 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring sm:px-3.5 sm:text-sm",
+                  location.pathname === "/compte"
+                    ? "border-wood bg-wood text-wood-foreground"
+                    : "border-border bg-card text-foreground hover:border-primary/50 hover:bg-secondary",
+                )}
+              >
+                <User
+                  className={cn(
+                    "h-4 w-4",
+                    location.pathname === "/compte" ? "text-amber-300" : "text-primary",
+                  )}
+                  aria-hidden="true"
+                />
+                <span className="hidden lg:inline max-w-24 truncate">
+                  {isConnected && account?.fullName
+                    ? account.fullName.split(" ")[0]
+                    : "Compte"}
+                </span>
+                {isConnected && (
+                  <span
+                    className="h-2 w-2 rounded-full bg-accent"
+                    title="Compte connecté"
+                    aria-hidden="true"
+                  />
+                )}
+              </Link>
+
               <Link
                 to="/panier"
                 aria-label={`Accéder au panier (${totalCount} article${totalCount > 1 ? "s" : ""})`}
@@ -160,6 +198,14 @@ export function SiteLayout({ children }: { children: ReactNode }) {
                   </Link>
                 );
               })}
+              <Link
+                to="/compte"
+                onClick={() => setMobileMenuOpen(false)}
+                className="inline-flex items-center gap-2.5 rounded-xl px-3.5 py-2 text-sm font-semibold text-foreground hover:bg-secondary"
+              >
+                <User className="h-4 w-4 text-primary" aria-hidden="true" />
+                {isConnected ? `Mon compte (${account?.email})` : "Compte client"}
+              </Link>
               <Link
                 to="/panier"
                 onClick={() => setMobileMenuOpen(false)}
@@ -229,6 +275,11 @@ export function SiteLayout({ children }: { children: ReactNode }) {
                 <li>
                   <Link to="/galerie" className="transition-colors hover:text-primary">
                     Galerie photos
+                  </Link>
+                </li>
+                <li>
+                  <Link to="/compte" className="transition-colors hover:text-primary">
+                    Mon compte client
                   </Link>
                 </li>
                 <li>

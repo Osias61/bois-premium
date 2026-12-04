@@ -16,6 +16,7 @@ import { Card } from "@/components/ui/Card";
 import { FormField, Input, Textarea } from "@/components/ui/Input";
 import { EmptyState } from "@/components/ui/StateFeedback";
 import { useCart } from "@/context/CartContext";
+import { useCustomerAccount } from "@/context/CustomerAccountContext";
 import { useToast } from "@/context/ToastContext";
 import { formatPrice } from "@/lib/utils";
 import { createCustomerOrder } from "@/services/shopService";
@@ -50,12 +51,13 @@ function validateForm(values: OrderCustomerDetails): FieldErrors {
 
 export function CartPage() {
   const { items, totalCents, updateQuantity, removeItem, clearCart } = useCart();
+  const { account, isConnected, attachOrderToAccount } = useCustomerAccount();
   const { showToast } = useToast();
   const navigate = useNavigate();
 
   const [formValues, setFormValues] = useState<OrderCustomerDetails>({
-    customerName: "",
-    customerEmail: "",
+    customerName: account?.fullName ?? "",
+    customerEmail: account?.email ?? "",
     customerPhone: "",
     deliveryAddress: "",
     deliveryPostalCode: "",
@@ -89,6 +91,13 @@ export function CartPage() {
     setIsSubmitting(true);
     try {
       const result = await createCustomerOrder(formValues, items);
+      if (isConnected) {
+        attachOrderToAccount(
+          result.orderNumber,
+          formValues.customerEmail.trim(),
+          formValues.customerName.trim(),
+        );
+      }
       clearCart();
       showToast("Votre commande a bien été enregistrée !");
       navigate("/commande-confirmee", {

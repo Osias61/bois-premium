@@ -1,7 +1,8 @@
-import { useState, type FormEvent } from "react";
-import { Link } from "react-router-dom";
+import { useEffect, useState, type FormEvent } from "react";
+import { Link, useSearchParams } from "react-router-dom";
 import {
   ArrowRight,
+  BookmarkCheck,
   CheckCircle2,
   Clock,
   Hash,
@@ -18,6 +19,8 @@ import { SiteLayout } from "@/components/layout/SiteLayout";
 import { Button } from "@/components/ui/Button";
 import { Card } from "@/components/ui/Card";
 import { Input } from "@/components/ui/Input";
+import { useCustomerAccount } from "@/context/CustomerAccountContext";
+import { useToast } from "@/context/ToastContext";
 import { cn, formatDateTime, formatPrice, ORDER_STATUS_META } from "@/lib/utils";
 import { trackCustomerOrder } from "@/services/shopService";
 import type { OrderStatus, TrackedOrder } from "@/types";
@@ -51,12 +54,55 @@ function getStepIndex(status: OrderStatus): number {
 }
 
 export function TrackOrderPage() {
-  const [orderNumber, setOrderNumber] = useState("");
-  const [email, setEmail] = useState("");
+  const [searchParams] = useSearchParams();
+  const { account, isConnected, attachOrderToAccount } = useCustomerAccount();
+  const { showToast } = useToast();
+
+  const initialOrder = searchParams.get("order") ?? "";
+  const initialEmail = searchParams.get("email") ?? account?.email ?? "";
+
+  const [orderNumber, setOrderNumber] = useState(initialOrder);
+  const [email, setEmail] = useState(initialEmail);
   const [isLoading, setIsLoading] = useState(false);
   const [error, setError] = useState<string | null>(null);
   const [notFound, setNotFound] = useState(false);
   const [trackedOrder, setTrackedOrder] = useState<TrackedOrder | null>(null);
+
+  const runTracking = async (targetOrder: string, targetEmail: string) => {
+    setError(null);
+    setNotFound(false);
+    setIsLoading(true);
+    try {
+      const result = await trackCustomerOrder(targetOrder, targetEmail);
+      if (!result) {
+        setTrackedOrder(null);
+        setNotFound(true);
+      } else {
+        setTrackedOrder(result);
+        if (
+          isConnected &&
+          account?.email.toLowerCase() === targetEmail.trim().toLowerCase()
+        ) {
+          attachOrderToAccount(result.orderNumber, targetEmail);
+        }
+      }
+    } catch (err) {
+      setError(
+        err instanceof Error
+          ? err.message
+          : "Impossible de consulter le suivi pour le moment.",
+      );
+    } finally {
+      setIsLoading(false);
+    }
+  };
+
+  useEffect(() => {
+    if (initialOrder && initialEmail) {
+      runTracking(initialOrder, initialEmail);
+    }
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, []);
 
   const handleSubmit = async (e: FormEvent) => {
     e.preventDefault();
@@ -72,24 +118,7 @@ export function TrackOrderPage() {
       return;
     }
 
-    setIsLoading(true);
-    try {
-      const result = await trackCustomerOrder(orderNumber, email);
-      if (!result) {
-        setTrackedOrder(null);
-        setNotFound(true);
-      } else {
-        setTrackedOrder(result);
-      }
-    } catch (err) {
-      setError(
-        err instanceof Error
-          ? err.message
-          : "Impossible de consulter le suivi pour le moment.",
-      );
-    } finally {
-      setIsLoading(false);
-    }
+    await runTracking(orderNumber, email);
   };
 
   const activeStepIndex = trackedOrder ? getStepIndex(trackedOrder.status) : -1;
@@ -186,6 +215,30 @@ export function TrackOrderPage() {
                 commence par « BP »). Vous pouvez coller « Commande BP... » ou « #BP... », nous
                 reconnaissons le format.
               </p>
+
+              {isConnected && account && account.attachedOrderNumbers.length > 0 && (
+                <div className="rounded-xl border border-border bg-secondary/45 p-3">
+                  <p className="text-xs font-semibold text-foreground">
+                    Commandes rattachées à votre compte :
+                  </p>
+                  <div className="mt-2 flex flex-wrap gap-2">
+                    {account.attachedOrderNumbers.map((num) => (
+                      <button
+                        key={num}
+                        type="button"
+                        onClick={() => {
+                          setOrderNumber(num);
+                          setEmail(account.email);
+                          runTracking(num, account.email);
+                        }}
+                        className="rounded-full border border-primary/35 bg-card px-3 py-1 font-mono text-xs font-bold text-primary transition-colors hover:bg-primary hover:text-primary-foreground"
+                      >
+                        {num}
+                      </button>
+                    ))}
+                  </div>
+                </div>
+              )}
 
               <div className="pt-1">
                 <Button
@@ -341,12 +394,34 @@ export function TrackOrderPage() {
                   </div>
                 </div>
 
-                <div className="flex items-center gap-2 rounded-lg bg-secondary/50 px-3 py-2 text-xs text-muted-foreground">
-                  <Clock className="h-4 w-4 shrink-0 text-primary" aria-hidden="true" />
-                  <span>
-                    Une question sur votre livraison ? Répondez directement à votre e-mail de
-                    confirmation.
-                  </span>
+                <div className="flex items-center justify-between gap-2 rounded-lg bg-secondary/50 px-3 py-2 text-xs text-muted-foreground">
+                  <div className="flex items-center gap-2">
+                    <Clock className="h-4 w-4 shrink-0 text-primary" aria-hidden="true" />
+                    <span>
+                      Une question sur votre livraison ? Répondez directement à votre e-mail de
+                      confirmation.
+                    </span>
+                  </div>
+
+                  {!account?.attachedOrderNumbers.includes(trackedOrder.orderNumber) && (
+                    <button
+                      type="button"
+                      onClick={() => {
+                        attachOrderToAccount(
+                          trackedOrder.orderNumber,
+                          email.trim(),
+                          trackedOrder.customerName,
+                        );
+                        showToast(
+                          `Commande ${trackedOrder.orderNumber} rattachée à votre compte (cookie).`,
+                        );
+                      }}
+                      className="inline-flex shrink-0 items-center gap-1 rounded-full bg-card px-3 py-1 font-semibold text-primary border border-primary/30 hover:bg-primary hover:text-primary-foreground transition-colors"
+                    >
+                      <BookmarkCheck className="h-3.5 w-3.5" aria-hidden="true" />
+                      Rattacher au compte
+                    </button>
+                  )}
                 </div>
               </div>
             )}
