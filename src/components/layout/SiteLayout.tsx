@@ -20,9 +20,10 @@ export function SiteLayout({ children }: { children: ReactNode }) {
   const location = useLocation();
 
   const navLinks = [
-    { to: "/galerie", label: "Galerie", icon: Camera },
+    { to: "/", label: "Bois de chauffage", icon: Flame },
     { to: "/suivi-commande", label: "Suivi de commande", icon: Package },
     { to: "/faq", label: "FAQ", icon: HelpCircle },
+    { to: "/galerie", label: "Galerie", icon: Camera },
   ];
 
   return (
@@ -63,7 +64,7 @@ export function SiteLayout({ children }: { children: ReactNode }) {
           </Link>
 
           {/* Navigation desktop */}
-          <nav aria-label="Navigation principale" className="hidden items-center gap-2 md:flex">
+          <nav aria-label="Navigation principale" className="hidden items-center gap-1 lg:gap-2 md:flex">
             {navLinks.map((link) => {
               const Icon = link.icon;
               const isActive = location.pathname === link.to;
@@ -72,7 +73,7 @@ export function SiteLayout({ children }: { children: ReactNode }) {
                   key={link.to}
                   to={link.to}
                   className={cn(
-                    "inline-flex items-center gap-1.5 rounded-lg px-3.5 py-2 text-sm font-semibold transition-colors",
+                    "inline-flex items-center gap-1.5 whitespace-nowrap rounded-lg px-3 py-2 text-sm font-semibold transition-colors",
                     isActive
                       ? "bg-wood text-wood-foreground shadow-xs"
                       : "text-foreground/85 hover:bg-secondary hover:text-wood",
@@ -142,13 +143,6 @@ export function SiteLayout({ children }: { children: ReactNode }) {
                   </Link>
                 );
               })}
-              <Link
-                to="/"
-                onClick={() => setMobileMenuOpen(false)}
-                className="rounded-lg px-3 py-2 text-sm font-medium text-muted-foreground hover:bg-muted"
-              >
-                Catalogue bois de chauffe
-              </Link>
               <Link
                 to="/admin"
                 onClick={() => setMobileMenuOpen(false)}
