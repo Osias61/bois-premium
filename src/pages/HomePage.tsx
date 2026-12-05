@@ -153,6 +153,7 @@ export function HomePage() {
       "@type": "Store",
       name: "Bois Premium",
       url: "https://bois-premium.vercel.app/",
+      logo: "https://bois-premium.vercel.app/logo-bois-premium.png",
       image: "https://bois-premium.vercel.app/hero-bois.jpg",
       description: t.seo.homeDescription,
       areaServed: [

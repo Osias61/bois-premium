@@ -15,6 +15,7 @@ import {
 import { SiteLayout } from "@/components/layout/SiteLayout";
 import { SeoHead } from "@/components/seo/SeoHead";
 import { Badge } from "@/components/ui/Badge";
+import { ProductBrandWatermark } from "@/components/ui/BrandLogo";
 import { Button } from "@/components/ui/Button";
 import { Card, Skeleton } from "@/components/ui/Card";
 import { EmptyState, ErrorState } from "@/components/ui/StateFeedback";
@@ -184,6 +185,7 @@ export function ProductDetailPage() {
                       </Badge>
                     )}
                   </div>
+                  <ProductBrandWatermark size="detail" />
                 </div>
               </Card>
 

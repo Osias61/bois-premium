@@ -2,6 +2,7 @@ import { useState } from "react";
 import { Link, useNavigate } from "react-router-dom";
 import { Check, Flame, Ruler, ShoppingBag, Star } from "lucide-react";
 import { Badge } from "@/components/ui/Badge";
+import { ProductBrandWatermark } from "@/components/ui/BrandLogo";
 import { Button } from "@/components/ui/Button";
 import { TiltCard3D } from "@/components/features/TiltCard3D";
 import { useCart } from "@/context/CartContext";
@@ -89,6 +90,7 @@ export function ProductCard({
           <span className="absolute top-3 right-3 rounded-full bg-card/95 px-2.5 py-1 font-mono text-xs font-semibold text-foreground shadow-xs backdrop-blur-sm">
             {product.logLength.split("(")[0].trim()}
           </span>
+          <ProductBrandWatermark size="card" />
         </Link>
 
         <div className="relative z-20 flex flex-1 flex-col p-4 sm:p-5">

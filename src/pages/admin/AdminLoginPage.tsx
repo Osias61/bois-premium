@@ -1,6 +1,7 @@
 import { useState, type FormEvent } from "react";
 import { Link, Navigate, useNavigate } from "react-router-dom";
-import { ArrowLeft, Eye, EyeOff, Flame, Lock, ShieldAlert } from "lucide-react";
+import { ArrowLeft, Eye, EyeOff, Lock, ShieldAlert } from "lucide-react";
+import { BrandLogo } from "@/components/ui/BrandLogo";
 import { Button } from "@/components/ui/Button";
 import { Card } from "@/components/ui/Card";
 import { FormField, Input } from "@/components/ui/Input";
@@ -62,9 +63,7 @@ export function AdminLoginPage() {
 
         <Card className="p-6 sm:p-8">
           <div className="flex items-center gap-3">
-            <span className="flex h-11 w-11 items-center justify-center rounded-xl bg-primary text-primary-foreground">
-              <Flame className="h-6 w-6" aria-hidden="true" />
-            </span>
+            <BrandLogo size="lg" />
             <div>
               <h1 className="text-xl font-bold text-foreground">
                 Administration Bois Premium

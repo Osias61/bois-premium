@@ -16,6 +16,7 @@ import {
   X,
 } from "lucide-react";
 import { useCart } from "@/context/CartContext";
+import { BrandLogo } from "@/components/ui/BrandLogo";
 import { useCookieConsent } from "@/context/CookieConsentContext";
 import { useCustomerAccount } from "@/context/CustomerAccountContext";
 import { useLanguage } from "@/context/LanguageContext";
@@ -111,9 +112,10 @@ export function SiteLayout({ children }: { children: ReactNode }) {
               to="/"
               className="group inline-flex min-w-0 items-center gap-2 rounded-full focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
             >
-              <span className="flex h-9 w-9 shrink-0 items-center justify-center rounded-full bg-wood text-amber-200 shadow-sm transition-transform duration-200 group-hover:scale-105 group-hover:bg-primary group-hover:text-white">
-                <Flame className="h-4 w-4 sm:h-5 sm:w-5" aria-hidden="true" />
-              </span>
+              <BrandLogo
+                size="md"
+                className="group-hover:scale-105"
+              />
               <div className="min-w-0 leading-tight">
                 <span className="block truncate font-serif text-base font-bold tracking-tight text-wood sm:text-lg">
                   Bois Premium
@@ -477,14 +479,12 @@ export function SiteLayout({ children }: { children: ReactNode }) {
         <div className="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
           <div className="grid gap-10 border-b border-border pb-10 sm:grid-cols-2 lg:grid-cols-4">
             <div className="space-y-3">
-              <div className="inline-flex items-center gap-2.5">
-                <span className="flex h-9 w-9 items-center justify-center rounded-full bg-wood text-amber-200">
-                  <Flame className="h-4 w-4" aria-hidden="true" />
-                </span>
+              <Link to="/" className="inline-flex items-center gap-2.5">
+                <BrandLogo size="md" />
                 <span className="font-serif text-lg font-bold text-wood">
                   Bois Premium
                 </span>
-              </div>
+              </Link>
               <p className="max-w-xs text-sm leading-relaxed text-muted-foreground">
                 {t.footer.description}
               </p>

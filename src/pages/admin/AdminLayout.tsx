@@ -3,12 +3,12 @@ import { Link, Navigate, useLocation } from "react-router-dom";
 import {
   Database,
   ExternalLink,
-  Flame,
   LogOut,
   Mail,
   Package,
   ShoppingCart,
 } from "lucide-react";
+import { BrandLogo } from "@/components/ui/BrandLogo";
 import { Button } from "@/components/ui/Button";
 import { useAuth } from "@/context/AuthContext";
 import { cn } from "@/lib/utils";
@@ -43,10 +43,8 @@ export function AdminLayout({ children }: { children: ReactNode }) {
       <header className="border-b border-border bg-card">
         <div className="mx-auto flex max-w-6xl flex-wrap items-center justify-between gap-4 px-4 py-3 sm:px-6">
           <div className="flex items-center gap-3">
-            <Link to="/admin" className="flex items-center gap-2 font-serif text-lg font-bold">
-              <span className="flex h-9 w-9 items-center justify-center rounded-lg bg-primary text-primary-foreground">
-                <Flame className="h-5 w-5" aria-hidden="true" />
-              </span>
+            <Link to="/admin" className="flex items-center gap-2.5 font-serif text-lg font-bold">
+              <BrandLogo size="sm" />
               Bois Premium <span className="font-sans text-xs font-medium text-muted-foreground">Admin</span>
             </Link>
           </div>
