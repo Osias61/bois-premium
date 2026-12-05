@@ -51,10 +51,10 @@ export function ReviewsCarousel() {
             />
             {t.reviewsSection.eyebrow}
           </span>
-          <h2 className="mt-4 font-serif text-3xl font-bold tracking-tight text-wood sm:text-4xl">
+          <h2 className="mt-4 font-serif text-3xl font-extrabold tracking-tight text-wood sm:text-4xl">
             {t.reviewsSection.title}
           </h2>
-          <p className="mt-2 text-sm text-muted-foreground sm:text-base">
+          <p className="mt-2.5 text-base text-muted-foreground sm:text-lg">
             {t.reviewsSection.subtitle}
           </p>
         </div>
@@ -110,7 +110,7 @@ export function ReviewsCarousel() {
                         />
                       </div>
 
-                      <p className="mt-5 text-sm leading-relaxed text-foreground/90 sm:text-[15px]">
+                      <p className="mt-5 text-[15px] leading-relaxed text-foreground/90 sm:text-base">
                         « {review.comment} »
                       </p>
                     </div>

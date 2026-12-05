@@ -2,6 +2,7 @@ import { useEffect, useRef, useState, type ReactNode } from "react";
 import { Link, useLocation } from "react-router-dom";
 import {
   Camera,
+  Check,
   ChevronDown,
   Cookie,
   Flame,
@@ -10,13 +11,13 @@ import {
   Layers,
   Menu,
   Package,
-  ShieldCheck,
   ShoppingBag,
   User,
   X,
 } from "lucide-react";
 import { useCart } from "@/context/CartContext";
 import { BrandLogo } from "@/components/ui/BrandLogo";
+import { CountryFlag } from "@/components/ui/CountryFlag";
 import { useCookieConsent } from "@/context/CookieConsentContext";
 import { useCustomerAccount } from "@/context/CustomerAccountContext";
 import { useLanguage } from "@/context/LanguageContext";
@@ -31,9 +32,11 @@ export function SiteLayout({ children }: { children: ReactNode }) {
   const { language, setLanguage, t } = useLanguage();
   const [mobileMenuOpen, setMobileMenuOpen] = useState(false);
   const [catalogDropdownOpen, setCatalogDropdownOpen] = useState(false);
+  const [langDropdownOpen, setLangDropdownOpen] = useState(false);
   const [mobileCatalogExpanded, setMobileCatalogExpanded] = useState(true);
   const [isScrolled, setIsScrolled] = useState(false);
   const dropdownRef = useRef<HTMLDivElement>(null);
+  const langDropdownRef = useRef<HTMLDivElement>(null);
   const location = useLocation();
   const isHome = location.pathname === "/";
   const isCatalogActive =
@@ -50,18 +53,28 @@ export function SiteLayout({ children }: { children: ReactNode }) {
 
   useEffect(() => {
     setCatalogDropdownOpen(false);
+    setLangDropdownOpen(false);
     setMobileMenuOpen(false);
   }, [location.pathname]);
 
   useEffect(() => {
-    if (!catalogDropdownOpen) return;
+    if (!catalogDropdownOpen && !langDropdownOpen) return;
     const handleClickOutside = (event: MouseEvent) => {
       if (dropdownRef.current && !dropdownRef.current.contains(event.target as Node)) {
         setCatalogDropdownOpen(false);
       }
+      if (
+        langDropdownRef.current &&
+        !langDropdownRef.current.contains(event.target as Node)
+      ) {
+        setLangDropdownOpen(false);
+      }
     };
     const handleKeyDown = (event: KeyboardEvent) => {
-      if (event.key === "Escape") setCatalogDropdownOpen(false);
+      if (event.key === "Escape") {
+        setCatalogDropdownOpen(false);
+        setLangDropdownOpen(false);
+      }
     };
     document.addEventListener("mousedown", handleClickOutside);
     window.addEventListener("keydown", handleKeyDown);
@@ -69,7 +82,7 @@ export function SiteLayout({ children }: { children: ReactNode }) {
       document.removeEventListener("mousedown", handleClickOutside);
       window.removeEventListener("keydown", handleKeyDown);
     };
-  }, [catalogDropdownOpen]);
+  }, [catalogDropdownOpen, langDropdownOpen]);
 
   const catalogCategories = [
     {
@@ -117,33 +130,36 @@ export function SiteLayout({ children }: { children: ReactNode }) {
                 className="group-hover:scale-105"
               />
               <div className="min-w-0 leading-tight">
-                <span className="block truncate font-serif text-base font-bold tracking-tight text-wood sm:text-lg">
+                <span className="block truncate font-serif text-lg font-extrabold tracking-tight text-wood sm:text-xl">
                   Bois Premium
                 </span>
-                <span className="hidden truncate text-[10px] font-semibold uppercase tracking-wider text-muted-foreground sm:block">
+                <span className="hidden truncate text-[11px] font-semibold uppercase tracking-wider text-muted-foreground sm:block">
                   {t.nav.tagline}
                 </span>
               </div>
             </Link>
 
             {/* Navigation desktop — Catalogue (déroulant 2 catégories) + Suivi + FAQ + Galerie */}
-            <div className="hidden items-center gap-0.5 lg:flex">
+            <div className="hidden items-center gap-1 lg:flex">
               <div ref={dropdownRef} className="relative">
                 <button
                   type="button"
                   aria-expanded={catalogDropdownOpen}
                   aria-haspopup="menu"
-                  onClick={() => setCatalogDropdownOpen((prev) => !prev)}
+                  onClick={() => {
+                    setLangDropdownOpen(false);
+                    setCatalogDropdownOpen((prev) => !prev);
+                  }}
                   className={cn(
-                    "inline-flex items-center gap-1.5 whitespace-nowrap rounded-full px-3 py-2 text-xs font-bold transition-all duration-200 xl:px-3.5 xl:text-sm",
+                    "inline-flex items-center gap-1.5 whitespace-nowrap rounded-full px-3.5 py-2.5 text-sm font-bold transition-all duration-200 xl:px-4 xl:text-[15.5px]",
                     isCatalogActive
                       ? "bg-wood text-wood-foreground shadow-sm"
-                      : "text-foreground/85 hover:-translate-y-0.5 hover:bg-secondary hover:text-wood",
+                      : "text-foreground/90 hover:-translate-y-0.5 hover:bg-secondary hover:text-wood",
                   )}
                 >
                   <Flame
                     className={cn(
-                      "h-3.5 w-3.5 xl:h-4 xl:w-4",
+                      "h-4 w-4",
                       isCatalogActive ? "text-amber-300" : "text-primary",
                     )}
                     aria-hidden="true"
@@ -151,7 +167,7 @@ export function SiteLayout({ children }: { children: ReactNode }) {
                   {t.nav.catalog}
                   <ChevronDown
                     className={cn(
-                      "h-3.5 w-3.5 transition-transform duration-200",
+                      "h-4 w-4 transition-transform duration-200",
                       catalogDropdownOpen && "rotate-180",
                     )}
                     aria-hidden="true"
@@ -162,7 +178,7 @@ export function SiteLayout({ children }: { children: ReactNode }) {
                   <div
                     role="menu"
                     aria-label={t.nav.catalog}
-                    className="absolute top-full left-0 mt-2.5 w-80 overflow-hidden rounded-2xl border border-border bg-card p-2 shadow-2xl"
+                    className="absolute top-full left-0 mt-2.5 w-84 overflow-hidden rounded-2xl border border-border bg-card p-2 shadow-2xl"
                   >
                     {catalogCategories.map((cat) => {
                       const CatIcon = cat.icon;
@@ -184,10 +200,10 @@ export function SiteLayout({ children }: { children: ReactNode }) {
                             <CatIcon className="h-4 w-4" aria-hidden="true" />
                           </span>
                           <div className="min-w-0">
-                            <span className="block text-sm font-bold text-foreground">
+                            <span className="block text-[15px] font-bold text-foreground">
                               {cat.label}
                             </span>
-                            <span className="mt-0.5 block text-xs leading-snug text-muted-foreground">
+                            <span className="mt-0.5 block text-[13px] leading-snug text-muted-foreground">
                               {cat.subtitle}
                             </span>
                           </div>
@@ -206,15 +222,15 @@ export function SiteLayout({ children }: { children: ReactNode }) {
                     key={link.to}
                     to={link.to}
                     className={cn(
-                      "inline-flex items-center gap-1.5 whitespace-nowrap rounded-full px-3 py-2 text-xs font-bold transition-all duration-200 xl:px-3.5 xl:text-sm",
+                      "inline-flex items-center gap-1.5 whitespace-nowrap rounded-full px-3.5 py-2.5 text-sm font-bold transition-all duration-200 xl:px-4 xl:text-[15.5px]",
                       isActive
                         ? "bg-wood text-wood-foreground shadow-sm"
-                        : "text-foreground/85 hover:-translate-y-0.5 hover:bg-secondary hover:text-wood",
+                        : "text-foreground/90 hover:-translate-y-0.5 hover:bg-secondary hover:text-wood",
                     )}
                   >
                     <Icon
                       className={cn(
-                        "h-3.5 w-3.5 xl:h-4 xl:w-4",
+                        "h-4 w-4",
                         isActive ? "text-amber-300" : "text-primary",
                       )}
                       aria-hidden="true"
@@ -225,35 +241,74 @@ export function SiteLayout({ children }: { children: ReactNode }) {
               })}
             </div>
 
-            {/* Langues + Compte + Panier + CTA Commander + Menu mobile */}
+            {/* Langue (menu déroulant planète + drapeau) + Compte + Panier + CTA Commander + Menu mobile */}
             <div className="flex shrink-0 items-center gap-1.5 sm:gap-2">
-              {/* Sélecteur de langue FR / DE / NO */}
-              <div
-                role="group"
-                aria-label="Language"
-                className="hidden items-center rounded-full border border-border bg-card p-0.5 sm:inline-flex"
-              >
-                <Globe
-                  className="mx-1.5 h-3.5 w-3.5 text-muted-foreground"
-                  aria-hidden="true"
-                />
-                {SUPPORTED_LANGUAGES.map((lang) => (
-                  <button
-                    key={lang.code}
-                    type="button"
-                    onClick={() => setLanguage(lang.code)}
-                    aria-pressed={language === lang.code}
-                    title={lang.name}
+              <div ref={langDropdownRef} className="relative">
+                <button
+                  type="button"
+                  aria-expanded={langDropdownOpen}
+                  aria-haspopup="menu"
+                  aria-label="Language / Langue"
+                  onClick={() => {
+                    setCatalogDropdownOpen(false);
+                    setLangDropdownOpen((prev) => !prev);
+                  }}
+                  className={cn(
+                    "inline-flex h-10 items-center gap-1.5 rounded-full border border-border bg-card px-2.5 text-sm font-bold text-foreground shadow-xs transition-all duration-200 hover:border-primary/50 hover:bg-secondary focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring sm:px-3",
+                    langDropdownOpen && "border-primary/60 bg-secondary",
+                  )}
+                >
+                  <Globe className="h-4 w-4 text-primary" aria-hidden="true" />
+                  <CountryFlag code={language} className="h-3.5 w-5" />
+                  <ChevronDown
                     className={cn(
-                      "rounded-full px-2 py-1 text-[11px] font-bold transition-colors",
-                      language === lang.code
-                        ? "bg-wood text-wood-foreground"
-                        : "text-muted-foreground hover:text-foreground",
+                      "h-3.5 w-3.5 text-muted-foreground transition-transform duration-200",
+                      langDropdownOpen && "rotate-180",
                     )}
+                    aria-hidden="true"
+                  />
+                </button>
+
+                {langDropdownOpen && (
+                  <div
+                    role="menu"
+                    aria-label="Choisir la langue"
+                    className="absolute top-full right-0 mt-2.5 w-52 overflow-hidden rounded-2xl border border-border bg-card p-1.5 shadow-2xl"
                   >
-                    {lang.shortLabel}
-                  </button>
-                ))}
+                    {SUPPORTED_LANGUAGES.map((lang) => {
+                      const active = language === lang.code;
+                      return (
+                        <button
+                          key={lang.code}
+                          type="button"
+                          role="menuitemradio"
+                          aria-checked={active}
+                          onClick={() => {
+                            setLanguage(lang.code);
+                            setLangDropdownOpen(false);
+                          }}
+                          className={cn(
+                            "flex min-h-[42px] w-full items-center justify-between gap-2.5 rounded-xl px-3 py-2 text-left text-sm font-bold transition-colors",
+                            active
+                              ? "bg-wood text-wood-foreground"
+                              : "text-foreground hover:bg-secondary",
+                          )}
+                        >
+                          <span className="inline-flex items-center gap-2.5">
+                            <CountryFlag code={lang.code} className="h-4 w-6" />
+                            <span>
+                              {lang.name}
+                              {lang.code === "fr" ? " (FR / BE)" : ""}
+                            </span>
+                          </span>
+                          {active && (
+                            <Check className="h-4 w-4 text-amber-300" aria-hidden="true" />
+                          )}
+                        </button>
+                      );
+                    })}
+                  </div>
+                )}
               </div>
 
               <Link
@@ -264,7 +319,7 @@ export function SiteLayout({ children }: { children: ReactNode }) {
                     : t.nav.account
                 }
                 className={cn(
-                  "relative inline-flex h-10 items-center gap-1.5 rounded-full border px-2.5 text-xs font-bold shadow-xs transition-all duration-200 hover:-translate-y-0.5 active:scale-95 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring sm:px-3",
+                  "relative inline-flex h-10 items-center gap-1.5 rounded-full border px-2.5 text-sm font-bold shadow-xs transition-all duration-200 hover:-translate-y-0.5 active:scale-95 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring sm:px-3.5",
                   location.pathname === "/compte"
                     ? "border-wood bg-wood text-wood-foreground"
                     : "border-border bg-card text-foreground hover:border-primary/50 hover:bg-secondary",
@@ -303,7 +358,7 @@ export function SiteLayout({ children }: { children: ReactNode }) {
 
               <a
                 href={isHome ? "#catalogue" : "/#catalogue"}
-                className="hidden sm:inline-flex items-center justify-center rounded-full bg-primary px-4 py-2 text-xs font-bold text-primary-foreground btn-glow active:scale-95 xl:px-5 xl:py-2.5 xl:text-sm"
+                className="hidden sm:inline-flex items-center justify-center rounded-full bg-primary px-4 py-2.5 text-sm font-bold text-primary-foreground btn-glow active:scale-95 xl:px-5 xl:text-[15px]"
               >
                 {t.nav.orderNow}
               </a>
@@ -327,30 +382,6 @@ export function SiteLayout({ children }: { children: ReactNode }) {
           {/* Menu mobile & tablette déroulant */}
           {mobileMenuOpen && (
             <div className="mt-3 flex flex-col gap-1.5 border-t border-border/70 pt-3 lg:hidden">
-              {/* Sélecteur de langue bien accessible sur mobile */}
-              <div className="mb-1 flex items-center justify-between rounded-xl bg-secondary/50 px-3 py-2">
-                <span className="inline-flex items-center gap-1.5 text-xs font-bold text-wood">
-                  <Globe className="h-4 w-4 text-primary" aria-hidden="true" />
-                  Langue / Sprache / Språk
-                </span>
-                <div className="flex gap-1">
-                  {SUPPORTED_LANGUAGES.map((lang) => (
-                    <button
-                      key={lang.code}
-                      type="button"
-                      onClick={() => setLanguage(lang.code)}
-                      className={cn(
-                        "rounded-full px-3 py-1 text-xs font-bold",
-                        language === lang.code
-                          ? "bg-wood text-wood-foreground"
-                          : "bg-card text-foreground",
-                      )}
-                    >
-                      {lang.shortLabel}
-                    </button>
-                  ))}
-                </div>
-              </div>
 
               {/* Catalogue avec sous-catégories tactiles */}
               <div className="rounded-xl border border-border/70 bg-card/60 p-1.5">
@@ -485,16 +516,16 @@ export function SiteLayout({ children }: { children: ReactNode }) {
                   Bois Premium
                 </span>
               </Link>
-              <p className="max-w-xs text-sm leading-relaxed text-muted-foreground">
+              <p className="max-w-xs text-[15px] leading-relaxed text-muted-foreground">
                 {t.footer.description}
               </p>
             </div>
 
-            <div className="space-y-2.5">
-              <h3 className="font-sans text-sm font-bold text-foreground">
+            <div className="space-y-3">
+              <h3 className="font-sans text-base font-bold text-foreground">
                 {t.footer.navTitle}
               </h3>
-              <ul className="space-y-1.5 text-sm text-muted-foreground">
+              <ul className="space-y-2 text-[15px] text-muted-foreground">
                 <li>
                   <Link
                     to="/catalogue/bois-chauffage"
@@ -542,11 +573,11 @@ export function SiteLayout({ children }: { children: ReactNode }) {
               </ul>
             </div>
 
-            <div className="space-y-2.5">
-              <h3 className="font-sans text-sm font-bold text-foreground">
+            <div className="space-y-3">
+              <h3 className="font-sans text-base font-bold text-foreground">
                 {t.footer.legalTitle}
               </h3>
-              <ul className="space-y-1.5 text-sm text-muted-foreground">
+              <ul className="space-y-2 text-[15px] text-muted-foreground">
                 {LEGAL_LINKS_LIST.map((doc) => (
                   <li key={doc.slug}>
                     <Link
@@ -563,33 +594,29 @@ export function SiteLayout({ children }: { children: ReactNode }) {
                     onClick={openSettings}
                     className="inline-flex items-center gap-1.5 font-semibold text-primary transition-colors hover:text-wood"
                   >
-                    <Cookie className="h-3.5 w-3.5" aria-hidden="true" />
+                    <Cookie className="h-4 w-4" aria-hidden="true" />
                     {t.footer.manageCookies}
                   </button>
                 </li>
               </ul>
             </div>
 
-            <div className="space-y-2.5">
-              <h3 className="font-sans text-sm font-bold text-foreground">
+            <div className="space-y-3">
+              <h3 className="font-sans text-base font-bold text-foreground">
                 {t.footer.contactTitle}
               </h3>
-              <p className="text-sm text-muted-foreground">commandes@bois-premium.fr</p>
-              <p className="font-mono text-xs text-muted-foreground tabular-nums">
+              <p className="text-[15px] text-muted-foreground">commandes@bois-premium.fr</p>
+              <p className="font-mono text-sm text-muted-foreground tabular-nums">
                 {t.hero.trustDispatch}
               </p>
-              <div className="inline-flex items-center gap-2 rounded-full bg-accent/12 px-3 py-1 text-xs font-semibold text-accent">
-                <ShieldCheck className="h-4 w-4" aria-hidden="true" />
-                {t.footer.stripeBadge}
-              </div>
             </div>
           </div>
 
-          <div className="flex flex-col items-center justify-between gap-3 pt-6 text-xs text-muted-foreground sm:flex-row">
+          <div className="flex flex-col items-center justify-between gap-3 pt-6 text-sm text-muted-foreground sm:flex-row">
             <p>
               © {new Date().getFullYear()} {t.footer.copyright}
             </p>
-            <p>{t.footer.stripeFooterNote}</p>
+            <p>{t.footer.deliveryFooterNote}</p>
           </div>
         </div>
       </footer>

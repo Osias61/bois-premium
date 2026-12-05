@@ -95,16 +95,16 @@ export function ProductCard({
           <ProductBrandWatermark size="card" />
         </Link>
 
-        <div className="relative z-20 flex flex-1 flex-col p-4 sm:p-5">
-          <div className="flex items-center justify-between gap-2 text-xs text-muted-foreground">
-            <span className="inline-flex items-center gap-1 font-semibold text-wood">
-              <Ruler className="h-3.5 w-3.5 text-primary" aria-hidden="true" />
+        <div className="relative z-20 flex flex-1 flex-col p-5 sm:p-6">
+          <div className="flex items-center justify-between gap-2 text-[13px] text-muted-foreground sm:text-sm">
+            <span className="inline-flex items-center gap-1.5 font-semibold text-wood">
+              <Ruler className="h-4 w-4 shrink-0 text-primary" aria-hidden="true" />
               {product.burnDuration
                 ? `${product.logLength.split("(")[0].trim()} • ${product.burnDuration}`
                 : product.logLength}
             </span>
             {product.volume && (
-              <span className="font-mono font-semibold text-foreground/80">
+              <span className="shrink-0 font-mono font-semibold text-foreground/85">
                 {product.volume}
               </span>
             )}
@@ -113,20 +113,20 @@ export function ProductCard({
           <Link
             to={`/produit/${product.slug}`}
             onClick={(e) => e.stopPropagation()}
-            className="mt-2 block font-serif text-base font-bold leading-snug text-foreground transition-colors hover:text-primary sm:text-lg"
+            className="mt-2.5 block font-serif text-lg font-extrabold leading-snug tracking-tight text-wood transition-colors hover:text-primary sm:text-[21px]"
           >
             {localized.name}
           </Link>
 
-          <p className="mt-1.5 line-clamp-2 text-sm text-muted-foreground">
+          <p className="mt-2 line-clamp-2 text-[15px] leading-relaxed text-muted-foreground">
             {localized.shortSummary}
           </p>
 
-          <div className="mt-3 flex flex-wrap items-center gap-3 text-xs text-muted-foreground">
+          <div className="mt-3.5 flex flex-wrap items-center gap-3 text-[13px] text-muted-foreground sm:text-sm">
             {product.rating ? (
-              <span className="inline-flex items-center gap-1 font-medium text-foreground">
+              <span className="inline-flex items-center gap-1 font-semibold text-foreground">
                 <Star
-                  className="h-3.5 w-3.5 fill-amber-500 text-amber-500"
+                  className="h-4 w-4 fill-amber-500 text-amber-500"
                   aria-hidden="true"
                 />
                 {product.rating}/5
@@ -134,11 +134,11 @@ export function ProductCard({
               </span>
             ) : null}
             <span className="inline-flex items-center gap-1 font-semibold text-accent">
-              <Check className="h-3.5 w-3.5" aria-hidden="true" />
+              <Check className="h-4 w-4" aria-hidden="true" />
               {outOfStock ? t.product.outOfStock : t.product.freeDelivery}
             </span>
             {product.productSource === "compressed" && product.pci && (
-              <span className="rounded-full bg-secondary px-2 py-0.5 font-mono text-[11px] font-bold text-wood">
+              <span className="rounded-full bg-secondary px-2.5 py-0.5 font-mono text-xs font-bold text-wood">
                 {product.pci}
               </span>
             )}
@@ -173,16 +173,16 @@ export function ProductCard({
           <div className="mt-auto pt-4 sm:pt-5">
             <div className="flex items-baseline justify-between gap-2 border-t border-border/60 pt-3.5">
               <div>
-                <span className="block text-[11px] font-semibold uppercase tracking-wide text-muted-foreground">
+                <span className="block text-xs font-semibold uppercase tracking-wide text-muted-foreground">
                   {t.product.priceTtc}
                 </span>
-                <div className="flex items-baseline gap-2">
-                  <span className="font-mono text-2xl font-bold text-foreground tabular-nums">
+                <div className="flex items-baseline gap-2.5">
+                  <span className="font-mono text-[26px] font-extrabold text-foreground tabular-nums">
                     {formatPrice(product.priceCents)}
                   </span>
                   {product.compareAtPriceCents &&
                   product.compareAtPriceCents > product.priceCents ? (
-                    <span className="font-mono text-xs text-muted-foreground line-through tabular-nums">
+                    <span className="font-mono text-sm text-muted-foreground line-through tabular-nums">
                       {formatPrice(product.compareAtPriceCents)}
                     </span>
                   ) : null}
@@ -190,26 +190,28 @@ export function ProductCard({
               </div>
             </div>
 
-            <div className="mt-3 grid grid-cols-1 gap-2 sm:grid-cols-2">
+            <div className="mt-3.5 flex flex-col gap-2.5 sm:flex-row sm:items-center">
               <Button
                 type="button"
                 variant={justAdded ? "accent" : "primary"}
                 disabled={outOfStock}
                 onClick={handleAddAndRedirect}
                 className={cn(
-                  "min-h-[44px] w-full",
+                  "min-h-[46px] w-full px-4 text-sm font-bold sm:flex-1",
                   justAdded && "scale-[1.02] transition-all duration-200",
                 )}
               >
                 {justAdded ? (
                   <>
-                    <Check className="h-4 w-4" aria-hidden="true" />
-                    {t.product.added}
+                    <Check className="h-4 w-4 shrink-0" aria-hidden="true" />
+                    <span>{t.product.added}</span>
                   </>
                 ) : (
                   <>
-                    <ShoppingBag className="h-4 w-4" aria-hidden="true" />
-                    {outOfStock ? t.product.outOfStock : t.product.addToCart}
+                    <ShoppingBag className="h-4 w-4 shrink-0" aria-hidden="true" />
+                    <span>
+                      {outOfStock ? t.product.outOfStock : t.product.addToCart}
+                    </span>
                   </>
                 )}
               </Button>
@@ -217,7 +219,7 @@ export function ProductCard({
               <Link
                 to={`/produit/${product.slug}`}
                 onClick={(e) => e.stopPropagation()}
-                className="inline-flex min-h-[44px] items-center justify-center rounded-full border border-border bg-card px-4 text-sm font-bold text-foreground transition-all duration-200 hover:border-primary/40 hover:bg-secondary"
+                className="inline-flex min-h-[46px] shrink-0 items-center justify-center rounded-full border border-border bg-card px-4 text-sm font-bold text-foreground transition-all duration-200 hover:border-primary/40 hover:bg-secondary whitespace-nowrap"
               >
                 <Flame className="mr-1.5 h-4 w-4 text-primary" aria-hidden="true" />
                 {t.product.details}

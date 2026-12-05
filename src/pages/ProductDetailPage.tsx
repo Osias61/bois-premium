@@ -232,7 +232,7 @@ export function ProductDetailPage() {
                 <Badge variant="success">{localized.availability}</Badge>
               </div>
 
-              <h1 className="mt-3 text-2xl font-bold text-foreground sm:text-3xl">
+              <h1 className="mt-3 font-serif text-3xl font-extrabold tracking-tight text-wood sm:text-4xl">
                 {localized.name}
               </h1>
 
@@ -270,7 +270,7 @@ export function ProductDetailPage() {
               ) : null}
 
               <div className="mt-4 flex flex-wrap items-baseline gap-3">
-                <span className="font-mono text-3xl font-bold text-foreground tabular-nums">
+                <span className="font-mono text-3xl font-extrabold text-foreground tabular-nums sm:text-4xl">
                   {formatPrice(product.priceCents)}
                 </span>
                 {product.compareAtPriceCents &&
@@ -279,7 +279,7 @@ export function ProductDetailPage() {
                     {formatPrice(product.compareAtPriceCents)}
                   </span>
                 ) : null}
-                <span className="text-xs font-bold text-accent">
+                <span className="text-sm font-bold text-accent">
                   TTC • {t.product.freeDelivery}
                 </span>
               </div>
@@ -304,7 +304,7 @@ export function ProductDetailPage() {
                 </div>
               )}
 
-              <p className="mt-4 leading-relaxed text-muted-foreground">
+              <p className="mt-4 text-base leading-relaxed text-muted-foreground sm:text-lg">
                 {localized.shortSummary}
               </p>
 
@@ -357,7 +357,7 @@ export function ProductDetailPage() {
                 </Button>
               </div>
 
-              <div className="mt-5 grid gap-3 rounded-xl border border-border bg-secondary/40 p-4 text-sm">
+              <div className="mt-5 grid gap-3 rounded-xl border border-border bg-secondary/40 p-4 text-[15px]">
                 <div className="flex items-center gap-2.5 text-foreground">
                   <Truck className="h-4 w-4 shrink-0 text-primary" aria-hidden="true" />
                   {t.product.deliveryLine}
@@ -373,10 +373,10 @@ export function ProductDetailPage() {
               </div>
 
               <div className="mt-8">
-                <h2 className="text-lg font-semibold text-foreground">
+                <h2 className="text-xl font-bold text-foreground">
                   {t.product.specsTitle}
                 </h2>
-                <dl className="mt-3 divide-y divide-border rounded-xl border border-border bg-card text-sm">
+                <dl className="mt-3 divide-y divide-border rounded-xl border border-border bg-card text-[15px]">
                   {(isCompressed
                     ? [
                         [t.product.specEssence, product.essence],

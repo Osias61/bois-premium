@@ -282,9 +282,8 @@ export interface TranslationDictionary {
     legalTitle: string;
     contactTitle: string;
     manageCookies: string;
-    stripeBadge: string;
     copyright: string;
-    stripeFooterNote: string;
+    deliveryFooterNote: string;
   };
 }
 
@@ -380,7 +379,7 @@ const fr: TranslationDictionary = {
     dispatch48h: "Expédition 48 h",
     deliveryLine:
       "Livraison offerte en palette filmée (France, Belgique, Allemagne, Norvège) sous 48 h ouvrées",
-    stripeLine: "Paiement par lien Stripe envoyé par email après validation",
+    stripeLine: "Paiement 100 % sécurisé après validation de commande",
     stockCountLine: "Stock disponible",
     specsTitle: "Caractéristiques techniques",
     descriptionTitle: "Description complète",
@@ -635,9 +634,8 @@ const fr: TranslationDictionary = {
     legalTitle: "Informations légales",
     contactTitle: "Contact & Commandes",
     manageCookies: "Gérer mes cookies",
-    stripeBadge: "Paiement Stripe envoyé après validation",
     copyright: "Bois Premium — Tous droits réservés.",
-    stripeFooterNote: "Livraison offerte FR, BE, DE, NO • Paiement sécurisé Stripe par e-mail.",
+    deliveryFooterNote: "Livraison offerte en France, Belgique, Allemagne et Norvège.",
   },
 };
 
@@ -733,7 +731,7 @@ const de: TranslationDictionary = {
     dispatch48h: "Versand in 48 Std.",
     deliveryLine:
       "Kostenlose Palettenlieferung (Frankreich, Belgien, Deutschland, Norwegen) in 48 Werkstunden",
-    stripeLine: "Zahlung per Stripe-Link per E-Mail nach Bestellprüfung",
+    stripeLine: "100 % sichere Zahlung nach Bestellprüfung",
     stockCountLine: "Verfügbarer Bestand",
     specsTitle: "Technische Daten",
     descriptionTitle: "Ausführliche Beschreibung",
@@ -794,7 +792,7 @@ const de: TranslationDictionary = {
       {
         num: "01",
         title: "Sie bestellen",
-        desc: "In wenigen Klicks, 100 % sichere Zahlung per Stripe-Link.",
+        desc: "In wenigen Klicks, 100 % sichere Zahlung.",
       },
       {
         num: "02",
@@ -984,9 +982,8 @@ const de: TranslationDictionary = {
     legalTitle: "Rechtliches",
     contactTitle: "Kontakt & Bestellungen",
     manageCookies: "Cookies verwalten",
-    stripeBadge: "Stripe-Zahlung nach Bestellprüfung",
     copyright: "Bois Premium — Alle Rechte vorbehalten.",
-    stripeFooterNote: "Gratis Versand FR, BE, DE, NO • Sichere Stripe-Zahlung per E-Mail.",
+    deliveryFooterNote: "Kostenlose Lieferung nach Frankreich, Belgien, Deutschland und Norwegen.",
   },
 };
 
@@ -1081,7 +1078,7 @@ const nb: TranslationDictionary = {
     dispatch48h: "Sendes innen 48 t",
     deliveryLine:
       "Gratis pallelevering (Frankrike, Belgia, Tyskland, Norge) innen 48 virketimer",
-    stripeLine: "Betaling via sikker Stripe-lenke sendt på e-post etter bekreftelse",
+    stripeLine: "100 % trygg betaling etter bestillingsbekreftelse",
     stockCountLine: "Tilgjengelig lager",
     specsTitle: "Tekniske spesifikasjoner",
     descriptionTitle: "Full beskrivelse",
@@ -1142,7 +1139,7 @@ const nb: TranslationDictionary = {
       {
         num: "01",
         title: "Du bestiller",
-        desc: "Med noen få klikk, 100 % trygg betaling via Stripe-lenke.",
+        desc: "Med noen få klikk, 100 % trygg betaling.",
       },
       {
         num: "02",
@@ -1331,9 +1328,8 @@ const nb: TranslationDictionary = {
     legalTitle: "Juridisk informasjon",
     contactTitle: "Kontakt & Bestillinger",
     manageCookies: "Administrer cookies",
-    stripeBadge: "Stripe-lenke sendes etter bekreftelse",
     copyright: "Bois Premium — Alle rettigheter forbeholdt.",
-    stripeFooterNote: "Gratis frakt NO, FR, BE, DE • Trygg Stripe-betaling på e-post.",
+    deliveryFooterNote: "Gratis levering i Norge, Frankrike, Belgia og Tyskland.",
   },
 };
 

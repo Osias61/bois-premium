@@ -166,14 +166,14 @@ export function CategoryCatalogPage() {
                 )}
                 {isCompressed ? t.nav.compressedWood : t.nav.firewood}
               </Badge>
-              <h1 className="font-serif text-3xl font-bold tracking-tight text-wood sm:text-4xl">
+              <h1 className="font-serif text-3xl font-extrabold tracking-tight text-wood sm:text-5xl">
                 {pageTitle}
               </h1>
-              <p className="mt-2.5 text-sm leading-relaxed text-muted-foreground sm:text-base">
+              <p className="mt-3 text-base leading-relaxed text-muted-foreground sm:text-lg">
                 {pageSubtitle}
               </p>
 
-              <div className="mt-4 flex flex-wrap items-center gap-3 text-xs font-semibold text-wood">
+              <div className="mt-4 flex flex-wrap items-center gap-3 text-sm font-semibold text-wood">
                 <span className="inline-flex items-center gap-1.5 rounded-full bg-card px-3 py-1.5 shadow-xs">
                   <Truck className="h-3.5 w-3.5 text-primary" aria-hidden="true" />
                   {t.hero.trustFreeDelivery}
@@ -355,12 +355,7 @@ export function CategoryCatalogPage() {
             }
           />
         ) : (
-          <div
-            className={cn(
-              "grid grid-cols-1 gap-5 md:gap-6",
-              isCompressed ? "md:grid-cols-2 lg:grid-cols-2 xl:grid-cols-4" : "md:grid-cols-2 lg:grid-cols-3",
-            )}
-          >
+          <div className="grid grid-cols-1 gap-6 md:grid-cols-2 lg:grid-cols-3">
             {filteredProducts.map((product) => (
               <ProductCard
                 key={product.id}
