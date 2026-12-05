@@ -1,6 +1,7 @@
 import { INITIAL_COMPRESSED_PRODUCTS } from "@/data/initialCompressedProducts";
 import { INITIAL_CATALOG_PRODUCTS } from "@/data/initialProducts";
 import { isSupabaseConfigured, supabase } from "@/integrations/supabase/client";
+import { resolveProductImageUrl } from "@/lib/utils";
 import type {
   CartItem,
   CompressedWoodRange,
@@ -144,7 +145,7 @@ function mapDbProduct(row: DbProductRow): Product {
     combustionPerformance: row.combustion_performance,
     shortSummary: row.short_summary,
     description: row.description,
-    imageUrl: row.image_url,
+    imageUrl: resolveProductImageUrl(row.image_url, row.slug),
     stock: row.stock,
     isActive: row.is_active,
     createdAt: row.created_at,
@@ -197,7 +198,7 @@ function mapDbCompressedProduct(row: DbCompressedProductRow): Product {
       : [row.image_url],
     shortSummary: row.short_summary,
     description: row.description,
-    imageUrl: row.image_url,
+    imageUrl: resolveProductImageUrl(row.image_url, row.slug),
     stock: row.stock,
     isActive: row.is_active,
     createdAt: row.created_at,
@@ -290,7 +291,11 @@ function getLocalProducts(): Product[] {
   try {
     const parsed = JSON.parse(raw) as Product[];
     return Array.isArray(parsed)
-      ? parsed.map((p) => ({ ...p, productSource: "firewood" }))
+      ? parsed.map((p) => ({
+          ...p,
+          imageUrl: resolveProductImageUrl(p.imageUrl, p.slug),
+          productSource: "firewood",
+        }))
       : INITIAL_CATALOG_PRODUCTS;
   } catch {
     return INITIAL_CATALOG_PRODUCTS;

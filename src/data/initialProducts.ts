@@ -33,7 +33,7 @@ export const INITIAL_CATALOG_PRODUCTS: Product[] = [
       "Composé des meilleures essences de feuillus durs : chêne, charme, frêne et hêtre. Nous garantissons un rendement maximal de votre poêle à bois.",
     description:
       "100% feuillus durs issus de forêts françaises gérées durablement. Chaque palette est composée de bûches calibrées en 45 cm, contrôlées avant expédition pour garantir une combustion longue, une belle braise et un encrassement minimal. Livraison offerte, palette filmée et déposée au plus près de chez vous.",
-    imageUrl: "/products/melange-de-bois-durs-45cm-palette-de-26-steres-1.avif",
+    imageUrl: "/products/hd/melange-bois-durs.jpg",
     stock: 25,
     isActive: true,
     createdAt: NOW,
@@ -69,7 +69,7 @@ export const INITIAL_CATALOG_PRODUCTS: Product[] = [
       "Composé des meilleures essences de feuillus durs : chêne, charme, frêne et hêtre. Bûches de 50 cm idéales pour grands foyers et inserts.",
     description:
       "100% feuillus durs issus de forêts françaises gérées durablement. Bûches calibrées en 50 cm, taux d'humidité ≤ 20% et pouvoir calorifique ≥ 3,9 kWh.kg-1. Livraison offerte, palette de 2,5 stères filmée et expédiée sous 48 h ouvrées.",
-    imageUrl: "/products/melange-de-bois-durs-50cm-palette-de-25-steres-1.avif",
+    imageUrl: "/products/hd/melange-bois-durs.jpg",
     stock: 25,
     isActive: true,
     createdAt: NOW,
@@ -105,7 +105,7 @@ export const INITIAL_CATALOG_PRODUCTS: Product[] = [
       "Feuillus durs de 40 cm séchés à cœur. Allumage rapide, braises durables et rendement optimal.",
     description:
       "Chaque palette de 2,7 stères contient des bûches de 40 cm fendues et en grande partie écorcées, sélectionnées pour un encrassement minimal de votre appareil. Livraison offerte en France, Belgique, Allemagne et Norvège.",
-    imageUrl: "/products/melange-de-bois-durs-40cm-palette-de-27-steres-1.avif",
+    imageUrl: "/products/hd/melange-bois-durs.jpg",
     stock: 25,
     isActive: true,
     createdAt: NOW,
@@ -141,7 +141,7 @@ export const INITIAL_CATALOG_PRODUCTS: Product[] = [
       "Bûches de 1 mètre en feuillus durs pour chaudières à bois ou recoupe sur mesure.",
     description:
       "Palette de 2 stères en bûches de 1 m calibrées et séchées (humidité ≤ 20%). Idéal pour les chaudières ou pour couper vos longueurs selon vos besoins. Livraison offerte.",
-    imageUrl: "/products/melange-de-bois-durs-1m-palette-de-2-steres-1.avif",
+    imageUrl: "/products/hd/melange-bois-durs.jpg",
     stock: 20,
     isActive: true,
     createdAt: NOW,
@@ -177,7 +177,7 @@ export const INITIAL_CATALOG_PRODUCTS: Product[] = [
       "Le format le plus polyvalent (33 cm) en mélange de feuillus durs, prêt à brûler immédiatement.",
     description:
       "Palette de 2,9 stères en bûches de 33 cm, parfaitement adaptée à la grande majorité des poêles à bois et inserts. Séchage contrôlé ≤ 20%, livraison offerte sous 48 h ouvrées.",
-    imageUrl: "/products/melange-de-bois-durs-33cm-palette-de-29-steres-1.avif",
+    imageUrl: "/products/hd/melange-bois-durs.jpg",
     stock: 30,
     isActive: true,
     createdAt: NOW,
@@ -213,7 +213,7 @@ export const INITIAL_CATALOG_PRODUCTS: Product[] = [
       "Bûches courtes de 25 cm pour petits foyers et poêles compacts. Grand volume de 3,3 stères.",
     description:
       "Palette généreuse de 3,3 stères en bûches de 25 cm. Mélange chêne, charme, hêtre et frêne 100% français, séché pour un allumage immédiat sans fumée excessive.",
-    imageUrl: "/products/melange-de-bois-durs-25cm-palette-de-33-steres-1.avif",
+    imageUrl: "/products/hd/melange-bois-durs.jpg",
     stock: 22,
     isActive: true,
     createdAt: NOW,
@@ -249,7 +249,7 @@ export const INITIAL_CATALOG_PRODUCTS: Product[] = [
       "Palette de 3 stères en bûches de 30 cm, séchées à cœur et prêtes à brûler.",
     description:
       "Bûches de 30 cm issues de forêts françaises gérées durablement. Combustion longue, belle braise et livraison offerte sur palette filmée.",
-    imageUrl: "/products/melange-de-bois-durs-30cm-palette-de-3-steres-1.avif",
+    imageUrl: "/products/hd/melange-bois-durs.jpg",
     stock: 25,
     isActive: true,
     createdAt: NOW,
@@ -285,7 +285,7 @@ export const INITIAL_CATALOG_PRODUCTS: Product[] = [
       "Bois de chauffage 100 % hêtre en bûches de 30 cm, séché au four et prêt à brûler immédiatement. Palette de 1,7 stère (1 RM) livrée filmée.",
     description:
       "Le hêtre, l'essence noble du feu de bois : bois dense à la flamme vive et régulière, s'allume facilement et développe une braise abondante et durable. Séché au four (≤ 18 % d'humidité) pour une combustion propre sans encrassement. Livraison offerte.",
-    imageUrl: "/products/bois-de-chauffage-30cm-palette-17-stere-100-hetre-1.avif",
+    imageUrl: "/products/hd/hetre-17-steres.jpg",
     stock: 18,
     isActive: true,
     createdAt: NOW,
@@ -321,7 +321,7 @@ export const INITIAL_CATALOG_PRODUCTS: Product[] = [
       "Bois de chauffage 100 % hêtre en bûches de 30 cm, séché au four et prêt à brûler immédiatement. Palette de 3 stères (env. 3 SRM) livrée filmée.",
     description:
       "Grand format 3 stères en 100 % hêtre séché au four (humidité ≤ 18 %). Flamme vive, braise durable et rendement maximal sur votre poêle, insert ou cheminée. Livraison offerte en France, Belgique, Allemagne et Norvège.",
-    imageUrl: "/products/bois-de-chauffage-30cm-palette-3-steres-100-hetre-1.avif",
+    imageUrl: "/products/hd/hetre-3-steres.jpg",
     stock: 15,
     isActive: true,
     createdAt: NOW,

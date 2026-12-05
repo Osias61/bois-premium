@@ -38,8 +38,33 @@ const LOCAL_AVIF_FILENAMES = new Set([
   "melange-de-bois-durs-50cm-palette-de-25-steres-1.avif",
 ]);
 
+const HD_FIREWOOD_UPGRADE_MAP: Record<string, string> = {
+  "/products/melange-de-bois-durs-45cm-palette-de-26-steres-1.avif":
+    "/products/hd/melange-bois-durs.jpg",
+  "/products/melange-de-bois-durs-50cm-palette-de-25-steres-1.avif":
+    "/products/hd/melange-bois-durs.jpg",
+  "/products/melange-de-bois-durs-40cm-palette-de-27-steres-1.avif":
+    "/products/hd/melange-bois-durs.jpg",
+  "/products/melange-de-bois-durs-1m-palette-de-2-steres-1.avif":
+    "/products/hd/melange-bois-durs.jpg",
+  "/products/melange-de-bois-durs-33cm-palette-de-29-steres-1.avif":
+    "/products/hd/melange-bois-durs.jpg",
+  "/products/melange-de-bois-durs-25cm-palette-de-33-steres-1.avif":
+    "/products/hd/melange-bois-durs.jpg",
+  "/products/melange-de-bois-durs-30cm-palette-de-3-steres-1.avif":
+    "/products/hd/melange-bois-durs.jpg",
+  "/products/bois-de-chauffage-30cm-palette-17-stere-100-hetre-1.avif":
+    "/products/hd/hetre-17-steres.jpg",
+  "/products/bois-de-chauffage-30cm-palette-3-steres-100-hetre-1.avif":
+    "/products/hd/hetre-3-steres.jpg",
+};
+
 export function resolveProductImageUrl(rawUrl: string | undefined | null, slugFallback?: string): string {
   const cleaned = (rawUrl ?? "").trim();
+
+  if (cleaned in HD_FIREWOOD_UPGRADE_MAP) {
+    return HD_FIREWOOD_UPGRADE_MAP[cleaned];
+  }
 
   if (cleaned.startsWith("/products/")) {
     return cleaned;
@@ -48,8 +73,12 @@ export function resolveProductImageUrl(rawUrl: string | undefined | null, slugFa
   if (cleaned) {
     const filePart = cleaned.split("/").pop()?.split("?")[0] ?? "";
     const avifName = filePart.replace(/\.(jpg|jpeg|png|webp|avif)$/i, ".avif");
+    const candidatePath = `/products/${avifName}`;
+    if (candidatePath in HD_FIREWOOD_UPGRADE_MAP) {
+      return HD_FIREWOOD_UPGRADE_MAP[candidatePath];
+    }
     if (LOCAL_AVIF_FILENAMES.has(avifName)) {
-      return `/products/${avifName}`;
+      return candidatePath;
     }
     if (cleaned.startsWith("http://") || cleaned.startsWith("https://")) {
       return cleaned;
@@ -57,13 +86,16 @@ export function resolveProductImageUrl(rawUrl: string | undefined | null, slugFa
   }
 
   if (slugFallback) {
-    const candidate = `${slugFallback}-1.avif`;
-    if (LOCAL_AVIF_FILENAMES.has(candidate)) {
-      return `/products/${candidate}`;
+    const candidate = `/products/${slugFallback}-1.avif`;
+    if (candidate in HD_FIREWOOD_UPGRADE_MAP) {
+      return HD_FIREWOOD_UPGRADE_MAP[candidate];
+    }
+    if (LOCAL_AVIF_FILENAMES.has(`${slugFallback}-1.avif`)) {
+      return candidate;
     }
   }
 
-  return "/products/melange-de-bois-durs-33cm-palette-de-29-steres-1.avif";
+  return "/products/hd/melange-bois-durs.jpg";
 }
 
 export const ORDER_STATUS_META: Record<

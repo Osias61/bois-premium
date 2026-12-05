@@ -166,10 +166,12 @@ export function ProductDetailPage() {
           <div className="mt-5 grid gap-8 lg:grid-cols-12 lg:gap-10">
             <div className="lg:col-span-6 space-y-3">
               <Card className="overflow-hidden border-2 border-primary/20 shadow-lg">
-                <div className="relative aspect-[4/3] bg-muted">
+                <div className="relative aspect-[4/3] bg-[#FAF7F2]">
                   <img
                     src={displayedImage}
                     alt={localized.name}
+                    width={1000}
+                    height={750}
                     decoding="async"
                     className="h-full w-full object-cover"
                   />

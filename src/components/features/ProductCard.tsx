@@ -62,14 +62,16 @@ export function ProductCard({
         <Link
           to={`/produit/${product.slug}`}
           onClick={(e) => e.stopPropagation()}
-          className="relative block aspect-[4/3] overflow-hidden bg-muted"
+          className="relative block aspect-[4/3] overflow-hidden bg-[#FAF7F2]"
         >
           <img
             src={product.imageUrl}
             alt={localized.name}
+            width={1000}
+            height={750}
             loading="lazy"
             decoding="async"
-            className="h-full w-full object-cover transition-transform duration-500 ease-out group-hover:scale-105"
+            className="h-full w-full object-cover transition-transform duration-500 ease-out group-hover:scale-[1.03]"
           />
           <div className="absolute top-3 left-3 flex flex-wrap gap-1.5">
             {badgeOverride ? (
