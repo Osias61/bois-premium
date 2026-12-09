@@ -13,6 +13,17 @@ export type CompressedWoodRange =
   | "oak_briquette"
   | "night_long_burn";
 
+export interface PackagingOption {
+  id: string;
+  label: string;
+  packCount: number;
+  unitLabel: string;
+  weightKg: number;
+  priceCents: number;
+  compareAtPriceCents?: number | null;
+  deliveryNote?: string;
+}
+
 export interface Product {
   id: string;
   name: string;
@@ -53,6 +64,7 @@ export interface Product {
   packageCapacity?: string | null;
   packageWrapping?: string | null;
   galleryImages?: string[];
+  packagingOptions?: PackagingOption[];
   shortSummary: string;
   description: string;
   imageUrl: string;
@@ -65,8 +77,14 @@ export interface Product {
 export type ProductInput = Omit<Product, "id" | "createdAt" | "updatedAt">;
 
 export interface CartItem {
+  id?: string;
   product: Product;
   quantity: number;
+  selectedOptionId?: string | null;
+  selectedOptionLabel?: string | null;
+  customPackCount?: number | null;
+  unitPriceCentsOverride?: number | null;
+  weightKg?: number | null;
 }
 
 export interface OrderCustomerDetails {

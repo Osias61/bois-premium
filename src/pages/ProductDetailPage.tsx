@@ -12,6 +12,10 @@ import {
   Star,
   Truck,
 } from "lucide-react";
+import {
+  PackagingSelector,
+  type PackagingSelection,
+} from "@/components/features/PackagingSelector";
 import { SiteLayout } from "@/components/layout/SiteLayout";
 import { SeoHead } from "@/components/seo/SeoHead";
 import { Badge } from "@/components/ui/Badge";
@@ -23,6 +27,12 @@ import { useCart } from "@/context/CartContext";
 import { useLanguage } from "@/context/LanguageContext";
 import { useToast } from "@/context/ToastContext";
 import { localizeProductDisplay } from "@/i18n/productLocalization";
+import {
+  calculateCustomPackQuote,
+  formatPackUnitLabel,
+  getDefaultPackagingOption,
+  getSortedPackagingOptions,
+} from "@/lib/compressedPricing";
 import { formatPrice } from "@/lib/utils";
 import { fetchProductBySlug } from "@/services/shopService";
 import type { Product } from "@/types";
@@ -40,15 +50,24 @@ export function ProductDetailPage() {
   const [quantity, setQuantity] = useState(1);
   const [justAdded, setJustAdded] = useState(false);
   const [activeImageUrl, setActiveImageUrl] = useState<string | null>(null);
+  const [packagingSelection, setPackagingSelection] =
+    useState<PackagingSelection | null>(null);
 
   const loadProduct = useCallback(async () => {
     if (!slug) return;
     setIsLoading(true);
     setError(null);
     setActiveImageUrl(null);
+    setPackagingSelection(null);
     try {
       const data = await fetchProductBySlug(slug);
       setProduct(data);
+      if (data) {
+        const defaultOpt = getDefaultPackagingOption(data);
+        if (defaultOpt) {
+          setPackagingSelection({ mode: "option", option: defaultOpt });
+        }
+      }
     } catch (err) {
       setError(
         err instanceof Error ? err.message : "Impossible de charger ce produit.",
@@ -86,11 +105,71 @@ export function ProductDetailPage() {
     };
   }, [product, localized]);
 
+  const packagingOptions = useMemo(
+    () => (product ? getSortedPackagingOptions(product) : []),
+    [product],
+  );
+
+  const resolvedPricing = useMemo(() => {
+    if (!product) {
+      return {
+        unitPriceCents: 0,
+        compareAtPriceCents: null as number | null,
+        selectionMeta: undefined,
+      };
+    }
+
+    if (packagingOptions.length > 0 && packagingSelection) {
+      if (packagingSelection.mode === "custom") {
+        const quote = calculateCustomPackQuote(
+          packagingOptions,
+          packagingSelection.packCount,
+        );
+        if (quote) {
+          const plural = formatPackUnitLabel(quote.unitLabel, quote.packCount);
+          return {
+            unitPriceCents: quote.totalCents,
+            compareAtPriceCents: null,
+            selectionMeta: {
+              customPackCount: quote.packCount,
+              selectedOptionLabel: `${quote.packCount} ${plural}`,
+              unitPriceCentsOverride: quote.totalCents,
+              weightKg: quote.weightKg,
+            },
+          };
+        }
+      } else {
+        const opt = packagingSelection.option;
+        return {
+          unitPriceCents: opt.priceCents,
+          compareAtPriceCents: opt.compareAtPriceCents ?? null,
+          selectionMeta: {
+            selectedOptionId: opt.id,
+            selectedOptionLabel: opt.label,
+            unitPriceCentsOverride: opt.priceCents,
+            weightKg: opt.weightKg,
+          },
+        };
+      }
+    }
+
+    return {
+      unitPriceCents: product.priceCents,
+      compareAtPriceCents: product.compareAtPriceCents,
+      selectionMeta: undefined,
+    };
+  }, [product, packagingOptions, packagingSelection]);
+
   const handleAddToCart = () => {
     if (!product || !localized || justAdded) return;
-    addToCart(product, quantity);
+    addToCart(product, quantity, resolvedPricing.selectionMeta);
     setJustAdded(true);
-    showToast(`${quantity} × "${localized.name}" — ${t.product.addedRedirecting}`);
+    const labelSuffix = resolvedPricing.selectionMeta?.selectedOptionLabel
+      ? ` (${resolvedPricing.selectionMeta.selectedOptionLabel})`
+      : "";
+    showToast(
+      `${quantity} × "${localized.name}${labelSuffix}" — ${t.product.addedRedirecting}`,
+    );
     window.setTimeout(() => {
       navigate("/panier");
     }, 450);
@@ -246,24 +325,25 @@ export function ProductDetailPage() {
                 </div>
               ) : null}
 
-              {product.compareAtPriceCents &&
-              product.compareAtPriceCents > product.priceCents ? (
+              {resolvedPricing.compareAtPriceCents &&
+              resolvedPricing.compareAtPriceCents > resolvedPricing.unitPriceCents ? (
                 <div className="mt-4 rounded-xl border border-primary/35 bg-gradient-to-r from-amber-50 via-secondary/60 to-amber-50 px-4 py-3">
                   <div className="flex flex-wrap items-center justify-between gap-2 text-xs font-bold">
                     <span className="inline-flex items-center gap-1.5 text-primary uppercase tracking-wide">
                       <Flame className="h-4 w-4" aria-hidden="true" />
                       {t.product.promoDecemberTitle} (-
-                      {product.discountPercent ??
-                        Math.round(
-                          ((product.compareAtPriceCents - product.priceCents) /
-                            product.compareAtPriceCents) *
-                            100,
-                        )}{" "}
+                      {Math.round(
+                        ((resolvedPricing.compareAtPriceCents - resolvedPricing.unitPriceCents) /
+                          resolvedPricing.compareAtPriceCents) *
+                          100,
+                      )}{" "}
                       %)
                     </span>
                     <span className="rounded-full bg-accent px-2.5 py-0.5 text-accent-foreground">
                       {t.product.saveLabel}{" "}
-                      {formatPrice(product.compareAtPriceCents - product.priceCents)}
+                      {formatPrice(
+                        resolvedPricing.compareAtPriceCents - resolvedPricing.unitPriceCents,
+                      )}
                     </span>
                   </div>
                 </div>
@@ -271,12 +351,12 @@ export function ProductDetailPage() {
 
               <div className="mt-4 flex flex-wrap items-baseline gap-3">
                 <span className="font-mono text-3xl font-extrabold text-foreground tabular-nums sm:text-4xl">
-                  {formatPrice(product.priceCents)}
+                  {formatPrice(resolvedPricing.unitPriceCents)}
                 </span>
-                {product.compareAtPriceCents &&
-                product.compareAtPriceCents > product.priceCents ? (
+                {resolvedPricing.compareAtPriceCents &&
+                resolvedPricing.compareAtPriceCents > resolvedPricing.unitPriceCents ? (
                   <span className="font-mono text-lg text-muted-foreground line-through tabular-nums">
-                    {formatPrice(product.compareAtPriceCents)}
+                    {formatPrice(resolvedPricing.compareAtPriceCents)}
                   </span>
                 ) : null}
                 <span className="text-sm font-bold text-accent">
@@ -308,6 +388,14 @@ export function ProductDetailPage() {
                 {localized.shortSummary}
               </p>
 
+              {packagingOptions.length > 0 && packagingSelection && (
+                <PackagingSelector
+                  options={packagingOptions}
+                  selection={packagingSelection}
+                  onChange={setPackagingSelection}
+                />
+              )}
+
               <div className="mt-6 flex flex-wrap items-center gap-3 sm:gap-4">
                 <div className="inline-flex items-center rounded-full border border-border bg-card">
                   <button
@@ -333,6 +421,19 @@ export function ProductDetailPage() {
                   >
                     <Plus className="h-4 w-4" aria-hidden="true" />
                   </button>
+                </div>
+
+                <div className="flex flex-col">
+                  <span className="font-mono text-xl font-extrabold text-foreground tabular-nums">
+                    {formatPrice(resolvedPricing.unitPriceCents * quantity)}{" "}
+                    <span className="text-xs font-semibold text-muted-foreground">TTC</span>
+                  </span>
+                  {resolvedPricing.compareAtPriceCents &&
+                  resolvedPricing.compareAtPriceCents > resolvedPricing.unitPriceCents ? (
+                    <span className="font-mono text-xs text-muted-foreground line-through tabular-nums">
+                      {formatPrice(resolvedPricing.compareAtPriceCents * quantity)}
+                    </span>
+                  ) : null}
                 </div>
 
                 <Button

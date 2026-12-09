@@ -148,6 +148,14 @@ export interface TranslationDictionary {
     specOrigin: string;
     specConditioning: string;
     specUsage: string;
+    conditioningLegend: string;
+    customPackTitle: string;
+    customPackSubtitle: string;
+    customPackCountLabel: string;
+    customPackBaseLabel: string;
+    customPackUnitRate: string;
+    customPackCappedNote: string;
+    startingFrom: string;
   };
   qualitySection: {
     eyebrow: string;
@@ -406,6 +414,14 @@ const fr: TranslationDictionary = {
     specOrigin: "Origine",
     specConditioning: "Conditionnement",
     specUsage: "Utilisation",
+    conditioningLegend: "Conditionnement",
+    customPackTitle: "Quantité personnalisée",
+    customPackSubtitle: "Choisissez librement votre nombre exact avec calcul automatique",
+    customPackCountLabel: "Nombre souhaité",
+    customPackBaseLabel: "Tarif de référence",
+    customPackUnitRate: "Soit environ",
+    customPackCappedNote: "Tarif plafonné à l'offre supérieure plus avantageuse",
+    startingFrom: "À partir de",
   },
   qualitySection: {
     eyebrow: "La qualité avant tout",
@@ -758,6 +774,14 @@ const de: TranslationDictionary = {
     specOrigin: "Herkunft",
     specConditioning: "Verpackung",
     specUsage: "Verwendung",
+    conditioningLegend: "Verpackungseinheit",
+    customPackTitle: "Individuelle Menge",
+    customPackSubtitle: "Wählen Sie Ihre genaue Paketanzahl mit automatischer Preisberechnung",
+    customPackCountLabel: "Gewünschte Anzahl",
+    customPackBaseLabel: "Referenztarif",
+    customPackUnitRate: "Entspricht ca.",
+    customPackCappedNote: "Preis auf das günstigere höhere Paket begrenzt",
+    startingFrom: "Ab",
   },
   qualitySection: {
     eyebrow: "Qualität an erster Stelle",
@@ -1105,6 +1129,14 @@ const nb: TranslationDictionary = {
     specOrigin: "Opprinnelse",
     specConditioning: "Emballasje",
     specUsage: "Bruk",
+    conditioningLegend: "Emballasje / Pakkevalg",
+    customPackTitle: "Egendefinert antall",
+    customPackSubtitle: "Velg ønsket antall pakker med automatisk prisberegning",
+    customPackCountLabel: "Ønsket antall",
+    customPackBaseLabel: "Referansepris",
+    customPackUnitRate: "Tilsvarende ca.",
+    customPackCappedNote: "Pris begrenset til gunstigere neste pakkenivå",
+    startingFrom: "Fra",
   },
   qualitySection: {
     eyebrow: "Kvalitet først",

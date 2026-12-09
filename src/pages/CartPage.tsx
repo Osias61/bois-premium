@@ -16,7 +16,7 @@ import { Button } from "@/components/ui/Button";
 import { Card } from "@/components/ui/Card";
 import { FormField, Input, Textarea } from "@/components/ui/Input";
 import { EmptyState } from "@/components/ui/StateFeedback";
-import { useCart } from "@/context/CartContext";
+import { getCartItemKey, useCart } from "@/context/CartContext";
 import { useCustomerAccount } from "@/context/CustomerAccountContext";
 import { useLanguage } from "@/context/LanguageContext";
 import { useToast } from "@/context/ToastContext";
@@ -245,10 +245,13 @@ export function CartPage() {
               </h2>
 
               <div className="space-y-3">
-                {items.map(({ product, quantity }) => {
+                {items.map((item) => {
+                  const { product, quantity } = item;
+                  const itemKey = getCartItemKey(item);
+                  const unitPriceCents = item.unitPriceCentsOverride ?? product.priceCents;
                   const localized = localizeProductDisplay(product, language);
                   return (
-                    <Card key={product.id} className="p-4">
+                    <Card key={itemKey} className="p-4">
                       <div className="flex gap-4">
                         <img
                           src={product.imageUrl}
@@ -258,15 +261,23 @@ export function CartPage() {
                         />
                         <div className="min-w-0 flex-1">
                           <div className="flex items-start justify-between gap-2">
-                            <Link
-                              to={`/produit/${product.slug}`}
-                              className="font-semibold text-foreground hover:text-primary"
-                            >
-                              {localized.name}
-                            </Link>
+                            <div>
+                              <Link
+                                to={`/produit/${product.slug}`}
+                                className="font-semibold text-foreground hover:text-primary"
+                              >
+                                {localized.name}
+                              </Link>
+                              {item.selectedOptionLabel ? (
+                                <p className="mt-0.5 text-xs font-semibold text-primary">
+                                  {item.selectedOptionLabel}
+                                  {item.weightKg ? ` (${item.weightKg} kg)` : ""}
+                                </p>
+                              ) : null}
+                            </div>
                             <button
                               type="button"
-                              onClick={() => removeItem(product.id)}
+                              onClick={() => removeItem(itemKey)}
                               aria-label={`${validationMessages.removeLabel} ${localized.name}`}
                               className="flex h-10 w-10 shrink-0 items-center justify-center rounded-md text-muted-foreground transition-colors hover:bg-muted hover:text-destructive"
                             >
@@ -284,7 +295,7 @@ export function CartPage() {
                               <button
                                 type="button"
                                 aria-label={`${validationMessages.decreaseLabel} ${localized.name}`}
-                                onClick={() => updateQuantity(product.id, quantity - 1)}
+                                onClick={() => updateQuantity(itemKey, quantity - 1)}
                                 className="flex h-11 w-11 items-center justify-center hover:bg-muted"
                               >
                                 <Minus className="h-3.5 w-3.5" aria-hidden="true" />
@@ -295,7 +306,7 @@ export function CartPage() {
                               <button
                                 type="button"
                                 aria-label={`${validationMessages.increaseLabel} ${localized.name}`}
-                                onClick={() => updateQuantity(product.id, quantity + 1)}
+                                onClick={() => updateQuantity(itemKey, quantity + 1)}
                                 disabled={quantity >= (product.stock || 99)}
                                 className="flex h-11 w-11 items-center justify-center hover:bg-muted disabled:opacity-40"
                               >
@@ -305,11 +316,11 @@ export function CartPage() {
 
                             <div className="text-right">
                               <p className="text-base font-bold text-foreground">
-                                {formatPrice(product.priceCents * quantity)}
+                                {formatPrice(unitPriceCents * quantity)}
                               </p>
                               {quantity > 1 && (
                                 <p className="text-xs text-muted-foreground">
-                                  {formatPrice(product.priceCents)} {t.cart.perUnit}
+                                  {formatPrice(unitPriceCents)} {t.cart.perUnit}
                                 </p>
                               )}
                             </div>

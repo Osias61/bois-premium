@@ -9,6 +9,7 @@ import { useCart } from "@/context/CartContext";
 import { useLanguage } from "@/context/LanguageContext";
 import { useToast } from "@/context/ToastContext";
 import { localizeProductDisplay } from "@/i18n/productLocalization";
+import { getDefaultPackagingOption, getSortedPackagingOptions } from "@/lib/compressedPricing";
 import { cn, formatPrice } from "@/lib/utils";
 import type { Product } from "@/types";
 
@@ -40,7 +41,19 @@ export function ProductCard({
     e.stopPropagation();
     if (outOfStock || justAdded) return;
 
-    addToCart(product, 1);
+    const defaultOpt = getDefaultPackagingOption(product);
+    addToCart(
+      product,
+      1,
+      defaultOpt
+        ? {
+            selectedOptionId: defaultOpt.id,
+            selectedOptionLabel: defaultOpt.label,
+            unitPriceCentsOverride: defaultOpt.priceCents,
+            weightKg: defaultOpt.weightKg,
+          }
+        : undefined,
+    );
     setJustAdded(true);
     showToast(`${localized.name} — ${t.product.addedRedirecting}`);
 
@@ -187,6 +200,17 @@ export function ProductCard({
                     </span>
                   ) : null}
                 </div>
+                {(() => {
+                  const sortedOpts = getSortedPackagingOptions(product);
+                  if (sortedOpts.length > 1) {
+                    return (
+                      <span className="mt-0.5 block text-xs font-semibold text-primary">
+                        {t.product.startingFrom} {formatPrice(sortedOpts[0].priceCents)} ({sortedOpts[0].label})
+                      </span>
+                    );
+                  }
+                  return null;
+                })()}
               </div>
             </div>
 

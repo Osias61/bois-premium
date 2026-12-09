@@ -1,6 +1,10 @@
 import { INITIAL_COMPRESSED_PRODUCTS } from "@/data/initialCompressedProducts";
 import { INITIAL_CATALOG_PRODUCTS } from "@/data/initialProducts";
 import { isSupabaseConfigured, supabase } from "@/integrations/supabase/client";
+import {
+  calculateCustomPackQuote,
+  formatPackUnitLabel,
+} from "@/lib/compressedPricing";
 import { resolveProductImageUrl } from "@/lib/utils";
 import type {
   CartItem,
@@ -10,6 +14,7 @@ import type {
   OrderCustomerDetails,
   OrderItem,
   OrderStatus,
+  PackagingOption,
   Product,
   ProductInput,
   ProductSource,
@@ -17,7 +22,7 @@ import type {
 } from "@/types";
 
 const LOCAL_PRODUCTS_KEY = "bois_premium_products_v1";
-const LOCAL_COMPRESSED_KEY = "bois_premium_compressed_products_v2";
+const LOCAL_COMPRESSED_KEY = "bois_premium_compressed_products_v3";
 const LOCAL_ORDERS_KEY = "bois_premium_orders_v1";
 const LOCAL_EMAILS_KEY = "bois_premium_emails_v1";
 const MERCHANT_EMAIL = "commandes@bois-premium.fr";
@@ -109,6 +114,7 @@ interface DbCompressedProductRow {
   description: string;
   image_url: string;
   gallery_images: string[] | null;
+  packaging_options?: PackagingOption[] | null;
   stock: number;
   is_active: boolean;
   created_at: string;
@@ -196,6 +202,9 @@ function mapDbCompressedProduct(row: DbCompressedProductRow): Product {
     galleryImages: Array.isArray(row.gallery_images)
       ? row.gallery_images
       : [row.image_url],
+    packagingOptions: Array.isArray(row.packaging_options)
+      ? row.packaging_options
+      : [],
     shortSummary: row.short_summary,
     description: row.description,
     imageUrl: resolveProductImageUrl(row.image_url, row.slug),
@@ -740,6 +749,8 @@ export async function createCustomerOrder(
       p_items: cartItems.map((item) => ({
         product_id: item.product.id,
         quantity: item.quantity,
+        conditioning_id: item.selectedOptionId ?? null,
+        custom_pack_count: item.customPackCount ?? null,
       })),
     });
 
@@ -791,14 +802,32 @@ export async function createCustomerOrder(
     if (dbProd.stock < item.quantity) {
       throw new Error(`Stock insuffisant pour "${dbProd.name}".`);
     }
-    const subtotalCents = dbProd.priceCents * item.quantity;
+
+    let unitPriceCents = dbProd.priceCents;
+    let displayName = dbProd.name;
+    const opts = dbProd.packagingOptions ?? [];
+    if (item.customPackCount && item.customPackCount > 0 && opts.length > 0) {
+      const quote = calculateCustomPackQuote(opts, item.customPackCount);
+      if (quote) {
+        unitPriceCents = quote.totalCents;
+        displayName = `${dbProd.name} — ${quote.packCount} ${formatPackUnitLabel(quote.unitLabel, quote.packCount)} (~${quote.weightKg} kg)`;
+      }
+    } else if (item.selectedOptionId && opts.length > 0) {
+      const matchedOpt = opts.find((o) => o.id === item.selectedOptionId);
+      if (matchedOpt) {
+        unitPriceCents = matchedOpt.priceCents;
+        displayName = `${dbProd.name} — ${matchedOpt.label}`;
+      }
+    }
+
+    const subtotalCents = unitPriceCents * item.quantity;
     totalCents += subtotalCents;
     orderItems.push({
       id: crypto.randomUUID(),
       orderId,
       productId: dbProd.id,
-      productName: dbProd.name,
-      unitPriceCents: dbProd.priceCents,
+      productName: displayName,
+      unitPriceCents,
       quantity: item.quantity,
       subtotalCents,
     });
