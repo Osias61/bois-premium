@@ -16,6 +16,7 @@ import {
   PackagingSelector,
   type PackagingSelection,
 } from "@/components/features/PackagingSelector";
+import { ProductCard } from "@/components/features/ProductCard";
 import { SiteLayout } from "@/components/layout/SiteLayout";
 import { SeoHead } from "@/components/seo/SeoHead";
 import { Badge } from "@/components/ui/Badge";
@@ -34,7 +35,11 @@ import {
   getSortedPackagingOptions,
 } from "@/lib/compressedPricing";
 import { formatPrice } from "@/lib/utils";
-import { fetchProductBySlug } from "@/services/shopService";
+import {
+  fetchProductBySlug,
+  fetchPublicCompressedProducts,
+  fetchPublicFirewoodProducts,
+} from "@/services/shopService";
 import type { Product } from "@/types";
 
 export function ProductDetailPage() {
@@ -45,6 +50,7 @@ export function ProductDetailPage() {
   const { showToast } = useToast();
 
   const [product, setProduct] = useState<Product | null>(null);
+  const [similarProducts, setSimilarProducts] = useState<Product[]>([]);
   const [isLoading, setIsLoading] = useState(true);
   const [error, setError] = useState<string | null>(null);
   const [quantity, setQuantity] = useState(1);
@@ -59,6 +65,7 @@ export function ProductDetailPage() {
     setError(null);
     setActiveImageUrl(null);
     setPackagingSelection(null);
+    setSimilarProducts([]);
     try {
       const data = await fetchProductBySlug(slug);
       setProduct(data);
@@ -67,6 +74,16 @@ export function ProductDetailPage() {
         if (defaultOpt) {
           setPackagingSelection({ mode: "option", option: defaultOpt });
         }
+
+        const isComp =
+          data.productSource === "compressed" ||
+          data.category.toLowerCase().includes("compress");
+        const categoryList = isComp
+          ? await fetchPublicCompressedProducts()
+          : await fetchPublicFirewoodProducts();
+        setSimilarProducts(
+          categoryList.filter((item) => item.id !== data.id).slice(0, 3),
+        );
       }
     } catch (err) {
       setError(
@@ -242,8 +259,9 @@ export function ProductDetailPage() {
             />
           </div>
         ) : (
-          <div className="mt-5 grid gap-8 lg:grid-cols-12 lg:gap-10">
-            <div className="lg:col-span-6 space-y-3">
+          <>
+            <div className="mt-5 grid gap-8 lg:grid-cols-12 lg:grid-rows-[auto_1fr] lg:items-start lg:gap-x-10 lg:gap-y-8">
+              <div className="space-y-3 lg:col-span-6 lg:col-start-1 lg:row-start-1">
               <Card className="overflow-hidden border-2 border-primary/20 shadow-lg">
                 <div className="relative aspect-[4/3] bg-[#FAF7F2]">
                   <img
@@ -305,7 +323,7 @@ export function ProductDetailPage() {
               )}
             </div>
 
-            <div className="lg:col-span-6">
+            <div className="lg:col-span-6 lg:col-start-2 lg:row-start-1 lg:row-span-2 lg:sticky lg:top-24">
               <div className="flex flex-wrap items-center gap-2">
                 <Badge variant="secondary">{localized.category}</Badge>
                 <Badge variant="success">{localized.availability}</Badge>
@@ -472,73 +490,100 @@ export function ProductDetailPage() {
                   {t.product.stockCountLine} : {product.stock} {t.product.palettesUnit}
                 </div>
               </div>
+            </div>
 
-              <div className="mt-8">
-                <h2 className="text-xl font-bold text-foreground">
-                  {t.product.specsTitle}
-                </h2>
-                <dl className="mt-3 divide-y divide-border rounded-xl border border-border bg-card text-[15px]">
-                  {(isCompressed
-                    ? [
-                        [t.product.specEssence, product.essence],
-                        [t.product.specLength, product.logLength],
-                        [t.product.specSection, product.sectionDimension],
-                        [t.product.specBurnDuration, product.burnDuration],
-                        [t.product.specPci, product.pci],
-                        [t.product.specHumidity, product.moistureLevel],
-                        [t.product.specAsh, product.ashRate],
-                        [t.product.specComposition, product.composition],
-                        [t.product.specAdditives, product.additives],
-                        [t.product.specPalletDimensions, product.palletDimensions],
-                        [t.product.specPalletCapacity, product.palletCapacity],
-                        [t.product.specPackageWeight, product.packageWeight],
-                        [t.product.specPackageDimensions, product.packageDimensions],
-                        [t.product.specPackageCapacity, product.packageCapacity],
-                        [t.product.specPackageWrapping, product.packageWrapping],
-                        [t.product.specStorage, product.storageAdvice],
-                        [t.product.specConditioning, product.conditioning],
-                        [t.product.specOrigin, product.origin],
-                      ]
-                    : [
-                        [t.product.specEssence, product.essence],
-                        [t.product.specLength, product.logLength],
-                        [t.product.specVolume, product.volume],
-                        [t.product.specWeight, product.weightApprox],
-                        [t.product.specHumidity, product.moistureLevel],
-                        [t.product.specDrying, product.drying],
-                        [t.product.specPci, product.pci],
-                        [t.product.specAsh, product.ashRate],
-                        [t.product.specQuality, product.quality],
-                        [t.product.specOrigin, product.origin],
-                        [t.product.specConditioning, product.conditioning],
-                        [t.product.specUsage, product.usageTiming],
-                      ]
-                  )
-                    .filter(([, value]) => Boolean(value))
-                    .map(([label, value]) => (
-                      <div
-                        key={label}
-                        className="flex flex-col justify-between gap-1 px-4 py-2.5 sm:flex-row sm:items-center sm:gap-4"
-                      >
-                        <dt className="font-medium text-muted-foreground">{label}</dt>
-                        <dd className="font-semibold text-foreground sm:text-right">{value}</dd>
-                      </div>
-                    ))}
-                </dl>
-              </div>
-
-              {product.description && (
-                <div className="mt-8">
-                  <h2 className="text-lg font-semibold text-foreground">
-                    {t.product.descriptionTitle}
+              <div className="space-y-8 lg:col-span-6 lg:col-start-1 lg:row-start-2">
+                <div>
+                  <h2 className="text-xl font-bold text-foreground">
+                    {t.product.specsTitle}
                   </h2>
-                  <p className="mt-2 whitespace-pre-line text-sm leading-relaxed text-muted-foreground">
-                    {product.description}
+                  <dl className="mt-3 divide-y divide-border rounded-xl border border-border bg-card text-[15px]">
+                    {(isCompressed
+                      ? [
+                          [t.product.specEssence, product.essence],
+                          [t.product.specLength, product.logLength],
+                          [t.product.specSection, product.sectionDimension],
+                          [t.product.specBurnDuration, product.burnDuration],
+                          [t.product.specPci, product.pci],
+                          [t.product.specHumidity, product.moistureLevel],
+                          [t.product.specAsh, product.ashRate],
+                          [t.product.specComposition, product.composition],
+                          [t.product.specAdditives, product.additives],
+                          [t.product.specPalletDimensions, product.palletDimensions],
+                          [t.product.specPalletCapacity, product.palletCapacity],
+                          [t.product.specPackageWeight, product.packageWeight],
+                          [t.product.specPackageDimensions, product.packageDimensions],
+                          [t.product.specPackageCapacity, product.packageCapacity],
+                          [t.product.specPackageWrapping, product.packageWrapping],
+                          [t.product.specStorage, product.storageAdvice],
+                          [t.product.specConditioning, product.conditioning],
+                          [t.product.specOrigin, product.origin],
+                        ]
+                      : [
+                          [t.product.specEssence, product.essence],
+                          [t.product.specLength, product.logLength],
+                          [t.product.specVolume, product.volume],
+                          [t.product.specWeight, product.weightApprox],
+                          [t.product.specHumidity, product.moistureLevel],
+                          [t.product.specDrying, product.drying],
+                          [t.product.specPci, product.pci],
+                          [t.product.specAsh, product.ashRate],
+                          [t.product.specQuality, product.quality],
+                          [t.product.specOrigin, product.origin],
+                          [t.product.specConditioning, product.conditioning],
+                          [t.product.specUsage, product.usageTiming],
+                        ]
+                    )
+                      .filter(([, value]) => Boolean(value))
+                      .map(([label, value]) => (
+                        <div
+                          key={label}
+                          className="flex flex-col justify-between gap-1 px-4 py-2.5 sm:flex-row sm:items-center sm:gap-4"
+                        >
+                          <dt className="font-medium text-muted-foreground">{label}</dt>
+                          <dd className="font-semibold text-foreground sm:text-right">{value}</dd>
+                        </div>
+                      ))}
+                  </dl>
+                </div>
+
+                {product.description && (
+                  <div>
+                    <h2 className="text-lg font-semibold text-foreground">
+                      {t.product.descriptionTitle}
+                    </h2>
+                    <p className="mt-2 whitespace-pre-line text-sm leading-relaxed text-muted-foreground">
+                      {product.description}
+                    </p>
+                  </div>
+                )}
+              </div>
+            </div>
+
+            {similarProducts.length > 0 && (
+              <section
+                aria-labelledby="similar-products-heading"
+                className="mt-14 border-t border-border pt-10"
+              >
+                <div className="mb-6">
+                  <h2
+                    id="similar-products-heading"
+                    className="font-serif text-2xl font-extrabold tracking-tight text-wood sm:text-3xl"
+                  >
+                    {t.product.similarProductsTitle}
+                  </h2>
+                  <p className="mt-1 text-sm text-muted-foreground">
+                    {t.product.similarProductsSubtitle}
                   </p>
                 </div>
-              )}
-            </div>
-          </div>
+                <div className="grid gap-6 sm:grid-cols-2 lg:grid-cols-3">
+                  {similarProducts.map((sim) => (
+                    <ProductCard key={sim.id} product={sim} />
+                  ))}
+                </div>
+              </section>
+            )}
+          </>
         )}
       </div>
     </SiteLayout>

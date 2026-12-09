@@ -156,6 +156,8 @@ export interface TranslationDictionary {
     customPackUnitRate: string;
     customPackCappedNote: string;
     startingFrom: string;
+    similarProductsTitle: string;
+    similarProductsSubtitle: string;
   };
   qualitySection: {
     eyebrow: string;
@@ -422,6 +424,8 @@ const fr: TranslationDictionary = {
     customPackUnitRate: "Soit environ",
     customPackCappedNote: "Tarif plafonné à l'offre supérieure plus avantageuse",
     startingFrom: "À partir de",
+    similarProductsTitle: "Produits similaires",
+    similarProductsSubtitle: "Découvrez d'autres références de la même gamme",
   },
   qualitySection: {
     eyebrow: "La qualité avant tout",
@@ -782,6 +786,8 @@ const de: TranslationDictionary = {
     customPackUnitRate: "Entspricht ca.",
     customPackCappedNote: "Preis auf das günstigere höhere Paket begrenzt",
     startingFrom: "Ab",
+    similarProductsTitle: "Ähnliche Produkte",
+    similarProductsSubtitle: "Entdecken Sie weitere Produkte aus derselben Kategorie",
   },
   qualitySection: {
     eyebrow: "Qualität an erster Stelle",
@@ -1137,6 +1143,8 @@ const nb: TranslationDictionary = {
     customPackUnitRate: "Tilsvarende ca.",
     customPackCappedNote: "Pris begrenset til gunstigere neste pakkenivå",
     startingFrom: "Fra",
+    similarProductsTitle: "Lignende produkter",
+    similarProductsSubtitle: "Se flere produkter i samme kategori",
   },
   qualitySection: {
     eyebrow: "Kvalitet først",

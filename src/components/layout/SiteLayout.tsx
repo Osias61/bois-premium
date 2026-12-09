@@ -106,7 +106,7 @@ export function SiteLayout({ children }: { children: ReactNode }) {
   ];
 
   return (
-    <div className="flex min-h-screen flex-col overflow-x-hidden bg-background text-foreground">
+    <div className="flex min-h-screen flex-col overflow-x-clip bg-background text-foreground">
       {/* Barre de navigation flottante mobile-first aux bords arrondis */}
       <header className="pointer-events-none fixed inset-x-0 top-2.5 z-50 px-2.5 sm:top-3 sm:px-6">
         <nav
