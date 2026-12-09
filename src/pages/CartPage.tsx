@@ -2,7 +2,6 @@ import { useState, type FormEvent } from "react";
 import { Link, useNavigate } from "react-router-dom";
 import {
   ArrowLeft,
-  Mail,
   Minus,
   Plus,
   ShieldCheck,
@@ -365,18 +364,6 @@ export function CartPage() {
                 <p className="mt-1 text-sm text-muted-foreground">
                   {t.cart.shippingSubtitle}
                 </p>
-
-                <div className="mt-4 rounded-xl border border-primary/25 bg-primary/5 p-3.5 text-xs leading-relaxed text-foreground">
-                  <div className="flex items-start gap-2.5">
-                    <Mail className="mt-0.5 h-4 w-4 shrink-0 text-primary" aria-hidden="true" />
-                    <div>
-                      <span className="font-semibold">
-                        {t.cart.noImmediatePaymentTitle}
-                      </span>{" "}
-                      {t.cart.noImmediatePaymentDesc}
-                    </div>
-                  </div>
-                </div>
 
                 <form onSubmit={handleSubmit} noValidate className="mt-5 space-y-4">
                   {submitError && (
