@@ -17,7 +17,7 @@ import type {
 } from "@/types";
 
 const LOCAL_PRODUCTS_KEY = "bois_premium_products_v1";
-const LOCAL_COMPRESSED_KEY = "bois_premium_compressed_products_v1";
+const LOCAL_COMPRESSED_KEY = "bois_premium_compressed_products_v2";
 const LOCAL_ORDERS_KEY = "bois_premium_orders_v1";
 const LOCAL_EMAILS_KEY = "bois_premium_emails_v1";
 const MERCHANT_EMAIL = "commandes@bois-premium.fr";

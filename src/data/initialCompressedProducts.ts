@@ -47,11 +47,11 @@ export const INITIAL_COMPRESSED_PRODUCTS: Product[] = [
       "Bûches densifiées haute qualité (humidité < 8 %, PCI > 4,9 kWh/kg) en cartons recyclables. Livraison offerte en France, Belgique, Allemagne et Norvège.",
     description:
       "Grâce à ses sciures de chêne et de hêtre non traitées, nos bûches de jour premium affichent un taux d'humidité inférieur à 8 %, soit plus de deux fois moins qu'un bois traditionnel.\n\nPoints forts :\n• Pouvoir calorifique supérieur à 4,9 kWh/kg et montée en température rapide.\n• Combustion quasi totale (< 1 % de cendres) limitant l'encrassement de la vitre et des conduits.\n• Tenue au feu de 1h30 à 2h30 (jusqu'à 3 h sur poêle récent) sur tous types de foyers : poêles, inserts, cheminées, chaudières.\n• Conditionnement propre en 80 cartons de 6 bûches (12 kg) sur palette filmée (4 fois moins d'encombrement).\n\nLivraison offerte en palette filmée en France, Belgique, Allemagne et Norvège.",
-    imageUrl: "/products/compressed/buches-de-jour-premium-1.jpg",
+    imageUrl: "/products/compressed/buches-de-jour-premium-1.jpg?v=2",
     galleryImages: [
-      "/products/compressed/buches-de-jour-premium-1.jpg",
-      "/products/compressed/buches-de-jour-premium-2.jpg",
-      "/products/compressed/buches-de-jour-premium-3.jpg",
+      "/products/compressed/buches-de-jour-premium-1.jpg?v=2",
+      "/products/compressed/buches-de-jour-premium-2.jpg?v=2",
+      "/products/compressed/buches-de-jour-premium-3.jpg?v=2",
     ],
     stock: 24,
     isActive: true,
@@ -101,11 +101,11 @@ export const INITIAL_COMPRESSED_PRODUCTS: Product[] = [
       "La solution bois compressé économique pour chauffer toute la saison : humidité < 10 %, PCI > 4,6 kWh/kg. Palette de 96 packs livrée gratuitement.",
     description:
       "Les bûches Confort offrent l'essentiel de la performance du bois densifié à tarif maîtrisé pour chauffer efficacement au quotidien.\n\nCaractéristiques clés :\n• 100 % feuillus non traités, compression à chaud sans colle ni liant.\n• Humidité inférieure à 10 % et pouvoir calorifique > 4,6 kWh/kg pour un allumage facile.\n• Palette compacte de 96 packs de 5 bûches faciles à manipuler et stocker au garage.\n• Moins de 1,5 % de cendres après combustion.\n\nLivraison offerte en France, Belgique, Allemagne et Norvège.",
-    imageUrl: "/products/compressed/buches-confort-pas-cher-1.jpg",
+    imageUrl: "/products/compressed/buches-confort-pas-cher-1.jpg?v=2",
     galleryImages: [
-      "/products/compressed/buches-confort-pas-cher-1.jpg",
-      "/products/compressed/buches-confort-pas-cher-2.jpg",
-      "/products/compressed/buches-confort-pas-cher-3.jpg",
+      "/products/compressed/buches-confort-pas-cher-1.jpg?v=2",
+      "/products/compressed/buches-confort-pas-cher-2.jpg?v=2",
+      "/products/compressed/buches-confort-pas-cher-3.jpg?v=2",
     ],
     stock: 30,
     isActive: true,
@@ -155,10 +155,10 @@ export const INITIAL_COMPRESSED_PRODUCTS: Product[] = [
       "Format pavé compact 16 cm (100 % chêne, humidité < 8 %, PCI > 4,8 kWh/kg) idéal pour petits foyers, inserts et poêles compacts.",
     description:
       "Nos briquettes rectangulaires 100 % Chêne sont spécialement calibrées pour les petits foyers, inserts compacts et poêles à bois exigeant une manipulation facile.\n\nAtouts majeurs :\n• Format compact 16 x 7 x 10 cm empilable sans perdre de place.\n• Humidité < 8 % et pouvoir calorifique supérieur à 4,8 kWh/kg.\n• Combustion propre à haut rendement sans additif chimique.\n• Palette complète de 108 packs de 8 briquettes (8,9 kg par pack).\n\nLivraison offerte en France, Belgique, Allemagne et Norvège.",
-    imageUrl: "/products/compressed/briquette-bois-compresse-100-chene-1.jpg",
+    imageUrl: "/products/compressed/briquette-bois-compresse-100-chene-1.jpg?v=2",
     galleryImages: [
-      "/products/compressed/briquette-bois-compresse-100-chene-1.jpg",
-      "/products/compressed/briquette-bois-compresse-100-chene-2.jpg",
+      "/products/compressed/briquette-bois-compresse-100-chene-1.jpg?v=2",
+      "/products/compressed/briquette-bois-compresse-100-chene-2.jpg?v=2",
     ],
     stock: 18,
     isActive: true,
@@ -208,10 +208,10 @@ export const INITIAL_COMPRESSED_PRODUCTS: Product[] = [
       "Combustion lente 6 à 8 heures pour maintenir vos braises toute la nuit sans recharger. Humidité < 8 %, PCI > 4,8 kWh/kg.",
     description:
       "Spécialement conçues pour prendre le relais en fin de soirée, les bûches de nuit longue durée maintiennent une combustion lente et des braises chaudes pendant 6 à 8 heures.\n\nPourquoi les associer à vos bûches de jour :\n• Jusqu'à 6 à 8 h de tenue au feu selon votre poêle ou insert : retrouvez des braises le matin pour rallumer facilement.\n• Riches en écorces naturelles compressées, sans liant ni additif.\n• Humidité < 8 % et pouvoir calorifique supérieur à 4,8 kWh/kg.\n• Palette de 128 packs de 5 bûches (7,5 kg par pack).\n\nLivraison offerte en France, Belgique, Allemagne et Norvège.",
-    imageUrl: "/products/compressed/buches-de-nuit-longue-duree-1.jpg",
+    imageUrl: "/products/compressed/buches-de-nuit-longue-duree-1.jpg?v=2",
     galleryImages: [
-      "/products/compressed/buches-de-nuit-longue-duree-1.jpg",
-      "/products/compressed/buches-de-nuit-longue-duree-2.jpg",
+      "/products/compressed/buches-de-nuit-longue-duree-1.jpg?v=2",
+      "/products/compressed/buches-de-nuit-longue-duree-2.jpg?v=2",
     ],
     stock: 16,
     isActive: true,
