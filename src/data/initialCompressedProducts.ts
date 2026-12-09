@@ -105,6 +105,7 @@ export const INITIAL_COMPRESSED_PRODUCTS: Product[] = [
     galleryImages: [
       "/products/compressed/buches-confort-pas-cher-1.jpg",
       "/products/compressed/buches-confort-pas-cher-2.jpg",
+      "/products/compressed/buches-confort-pas-cher-3.jpg",
     ],
     stock: 30,
     isActive: true,

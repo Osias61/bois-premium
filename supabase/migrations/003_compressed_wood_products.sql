@@ -422,7 +422,7 @@ values
     'La solution bois compressé économique pour chauffer toute la saison : humidité < 10 %, PCI > 4,6 kWh/kg. Palette de 96 packs livrée gratuitement.',
     E'Les bûches Confort offrent l''essentiel de la performance du bois densifié à tarif maîtrisé pour chauffer efficacement au quotidien.\n\nCaractéristiques clés :\n• 100 % feuillus non traités, compression à chaud sans colle ni liant.\n• Humidité inférieure à 10 % et pouvoir calorifique > 4,6 kWh/kg pour un allumage facile.\n• Palette compacte de 96 packs de 5 bûches faciles à manipuler et stocker au garage.\n• Moins de 1,5 % de cendres après combustion.\n\nLivraison offerte en France, Belgique, Allemagne et Norvège.',
     '/products/compressed/buches-confort-pas-cher-1.jpg',
-    '["/products/compressed/buches-confort-pas-cher-1.jpg", "/products/compressed/buches-confort-pas-cher-2.jpg"]'::jsonb,
+    '["/products/compressed/buches-confort-pas-cher-1.jpg", "/products/compressed/buches-confort-pas-cher-2.jpg", "/products/compressed/buches-confort-pas-cher-3.jpg"]'::jsonb,
     30,
     true
   ),
