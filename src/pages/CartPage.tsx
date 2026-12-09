@@ -20,7 +20,7 @@ import { useCustomerAccount } from "@/context/CustomerAccountContext";
 import { useLanguage } from "@/context/LanguageContext";
 import { useToast } from "@/context/ToastContext";
 import type { SupportedLanguage } from "@/i18n/translations";
-import { localizeProductDisplay } from "@/i18n/productLocalization";
+import { localizePackagingText, localizeProductDisplay } from "@/i18n/productLocalization";
 import { formatPrice } from "@/lib/utils";
 import { createCustomerOrder } from "@/services/shopService";
 import type { OrderCustomerDetails } from "@/types";
@@ -269,7 +269,7 @@ export function CartPage() {
                               </Link>
                               {item.selectedOptionLabel ? (
                                 <p className="mt-0.5 text-xs font-semibold text-primary">
-                                  {item.selectedOptionLabel}
+                                  {localizePackagingText(item.selectedOptionLabel, language)}
                                   {item.weightKg ? ` (${item.weightKg} kg)` : ""}
                                 </p>
                               ) : null}
@@ -319,7 +319,8 @@ export function CartPage() {
                               </p>
                               {quantity > 1 && (
                                 <p className="text-xs text-muted-foreground">
-                                  {formatPrice(unitPriceCents)} {t.cart.perUnit}
+                                  {formatPrice(unitPriceCents)}{" "}
+                                  {item.selectedOptionLabel ? t.cart.perOptionUnit : t.cart.perUnit}
                                 </p>
                               )}
                             </div>

@@ -63,6 +63,7 @@
   --border: #e3d3c1;
   --input: #d1bca5;
   --ring: #9e5f1c;
+  --ease-out: cubic-bezier(0.23, 1, 0.32, 1);
 }
 
 @layer base {
@@ -147,6 +148,22 @@
   animation: floatSlow 5.5s ease-in-out infinite;
 }
 
+/* Transition fluide entre pages (compositor-only opacity + translateY) */
+@keyframes pageEnter {
+  from {
+    opacity: 0;
+    transform: translateY(8px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+.animate-page-enter {
+  animation: pageEnter 210ms var(--ease-out) both;
+}
+
 /* Effet glow sur les boutons CTA */
 .btn-glow {
   box-shadow: 0 4px 16px -2px rgba(158, 95, 28, 0.35);
@@ -179,7 +196,8 @@
   .animate-hero-3,
   .animate-hero-4,
   .animate-hero-5,
-  .animate-float-3d {
+  .animate-float-3d,
+  .animate-page-enter {
     animation: none;
     opacity: 1;
     transform: none;

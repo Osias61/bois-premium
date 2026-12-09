@@ -55,6 +55,7 @@ export function SiteLayout({ children }: { children: ReactNode }) {
     setCatalogDropdownOpen(false);
     setLangDropdownOpen(false);
     setMobileMenuOpen(false);
+    window.scrollTo({ top: 0, behavior: "instant" as ScrollBehavior });
   }, [location.pathname]);
 
   useEffect(() => {
@@ -500,7 +501,12 @@ export function SiteLayout({ children }: { children: ReactNode }) {
         </nav>
       </header>
 
-      <main className={cn("flex-1", !isHome && "pt-20 sm:pt-24")}>{children}</main>
+      <main
+        key={location.pathname}
+        className={cn("flex-1 animate-page-enter", !isHome && "pt-20 sm:pt-24")}
+      >
+        {children}
+      </main>
 
       {/* Footer complet avec section légale & gestion des cookies */}
       <footer

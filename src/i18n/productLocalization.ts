@@ -1,5 +1,75 @@
 import type { SupportedLanguage } from "@/i18n/translations";
-import type { Product } from "@/types";
+import type { PackagingOption, Product } from "@/types";
+
+export function localizePackUnit(
+  unitLabel: string,
+  count: number,
+  language: SupportedLanguage,
+): string {
+  const isCarton = unitLabel.toLowerCase().includes("carton");
+  if (language === "de") {
+    if (isCarton) return count <= 1 ? "Karton" : "Kartons";
+    return count <= 1 ? "Pack" : "Packs";
+  }
+  if (language === "nb") {
+    if (isCarton) return count <= 1 ? "eske" : "esker";
+    return count <= 1 ? "pakke" : "pakker";
+  }
+  if (isCarton) return count <= 1 ? "carton" : "cartons";
+  return count <= 1 ? "pack" : "packs";
+}
+
+export function localizePackagingText(
+  text: string,
+  language: SupportedLanguage,
+): string {
+  if (language === "fr") return text;
+
+  if (language === "de") {
+    return text
+      .replace(/^Les (\d+) cartons$/i, "$1 Kartons")
+      .replace(/^Le quart (\d+) cartons$/i, "Viertelpalette ($1 Kartons)")
+      .replace(/^La palette (\d+) cartons$/i, "Palette ($1 Kartons)")
+      .replace(/^Le quart (\d+) packs - (\d+\s*kg)$/i, "Viertelpalette ($1 Packs – $2)")
+      .replace(/^La palette (\d+) packs - (\d+\s*kg)$/i, "Palette ($1 Packs – $2)")
+      .replace(/^Palette (\d+) packs - (\d+\s*kg)$/i, "Palette ($1 Packs – $2)")
+      .replace(/(\d+)\s+cartons?/gi, (_, n) => `${n} ${Number(n) <= 1 ? "Karton" : "Kartons"}`)
+      .replace(/(\d+)\s+packs?/gi, (_, n) => `${n} ${Number(n) <= 1 ? "Pack" : "Packs"}`)
+      .replace(
+        /Livraison Gratuite - En stock - Livré sur RDV 3-5 jours ouvrés/i,
+        "Kostenlose Lieferung – Auf Lager – Terminlieferung in 3–5 Werktagen",
+      );
+  }
+
+  return text
+    .replace(/^Les (\d+) cartons$/i, "$1 esker")
+    .replace(/^Le quart (\d+) cartons$/i, "Kvartpall ($1 esker)")
+    .replace(/^La palette (\d+) cartons$/i, "Hel pall ($1 esker)")
+    .replace(/^Le quart (\d+) packs - (\d+\s*kg)$/i, "Kvartpall ($1 pakker – $2)")
+    .replace(/^La palette (\d+) packs - (\d+\s*kg)$/i, "Hel pall ($1 pakker – $2)")
+    .replace(/^Palette (\d+) packs - (\d+\s*kg)$/i, "Hel pall ($1 pakker – $2)")
+    .replace(/(\d+)\s+cartons?/gi, (_, n) => `${n} ${Number(n) <= 1 ? "eske" : "esker"}`)
+    .replace(/(\d+)\s+packs?/gi, (_, n) => `${n} ${Number(n) <= 1 ? "pakke" : "pakker"}`)
+    .replace(
+      /Livraison Gratuite - En stock - Livré sur RDV 3-5 jours ouvrés/i,
+      "Gratis levering – På lager – Levering etter avtale 3–5 virkedager",
+    );
+}
+
+export function localizePackagingOption(
+  opt: PackagingOption,
+  language: SupportedLanguage,
+): PackagingOption {
+  if (language === "fr") return opt;
+  return {
+    ...opt,
+    label: localizePackagingText(opt.label, language),
+    unitLabel: localizePackUnit(opt.unitLabel, 1, language),
+    deliveryNote: opt.deliveryNote
+      ? localizePackagingText(opt.deliveryNote, language)
+      : opt.deliveryNote,
+  };
+}
 
 export function localizeProductDisplay(
   product: Product,

@@ -269,6 +269,7 @@ export function ProductDetailPage() {
                     alt={localized.name}
                     width={1000}
                     height={750}
+                    fetchPriority="high"
                     decoding="async"
                     className="h-full w-full object-cover"
                   />
@@ -378,7 +379,7 @@ export function ProductDetailPage() {
                   </span>
                 ) : null}
                 <span className="text-sm font-bold text-accent">
-                  TTC • {t.product.freeDelivery}
+                  {t.product.ttcLabel} • {t.product.freeDelivery}
                 </span>
               </div>
 
@@ -444,7 +445,9 @@ export function ProductDetailPage() {
                 <div className="flex flex-col">
                   <span className="font-mono text-xl font-extrabold text-foreground tabular-nums">
                     {formatPrice(resolvedPricing.unitPriceCents * quantity)}{" "}
-                    <span className="text-xs font-semibold text-muted-foreground">TTC</span>
+                    <span className="text-xs font-semibold text-muted-foreground">
+                      {t.product.ttcLabel}
+                    </span>
                   </span>
                   {resolvedPricing.compareAtPriceCents &&
                   resolvedPricing.compareAtPriceCents > resolvedPricing.unitPriceCents ? (

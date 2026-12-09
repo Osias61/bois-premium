@@ -1,9 +1,10 @@
 import { Calculator, Check, Minus, Plus } from "lucide-react";
 import { useLanguage } from "@/context/LanguageContext";
 import {
-  calculateCustomPackQuote,
-  formatPackUnitLabel,
-} from "@/lib/compressedPricing";
+  localizePackagingOption,
+  localizePackUnit,
+} from "@/i18n/productLocalization";
+import { calculateCustomPackQuote } from "@/lib/compressedPricing";
 import { cn, formatPrice } from "@/lib/utils";
 import type { PackagingOption } from "@/types";
 
@@ -24,13 +25,13 @@ export function PackagingSelector({
   selection,
   onChange,
 }: PackagingSelectorProps) {
-  const { t } = useLanguage();
+  const { language, t } = useLanguage();
 
   if (options.length === 0) return null;
 
   const sorted = [...options].sort((a, b) => a.packCount - b.packCount);
   const baseUnitLabel = sorted[0].unitLabel || "pack";
-  const pluralUnit = formatPackUnitLabel(baseUnitLabel, 2);
+  const pluralUnit = localizePackUnit(baseUnitLabel, 2, language);
 
   const customPackCount =
     selection.mode === "custom" ? selection.packCount : Math.min(20, sorted[0].packCount);
@@ -44,10 +45,11 @@ export function PackagingSelector({
 
       <div className="space-y-2.5">
         {sorted.map((opt) => {
+          const localizedOpt = localizePackagingOption(opt, language);
           const isSelected =
             selection.mode === "option" && selection.option.id === opt.id;
           const unitPriceCents = Math.round(opt.priceCents / Math.max(1, opt.packCount));
-          const optUnit = formatPackUnitLabel(opt.unitLabel, opt.packCount);
+          const optUnit = localizePackUnit(opt.unitLabel, opt.packCount, language);
 
           return (
             <button
@@ -83,17 +85,17 @@ export function PackagingSelector({
                       isSelected ? "text-primary" : "text-foreground",
                     )}
                   >
-                    {opt.label}
+                    {localizedOpt.label}
                   </p>
                   <p className="mt-0.5 text-xs font-medium text-foreground/80">
                     {opt.packCount} {optUnit} • {opt.weightKg} kg —{" "}
                     <span className="font-mono font-semibold">
-                      {formatPrice(unitPriceCents)} / {opt.unitLabel}
+                      {formatPrice(unitPriceCents)} / {localizedOpt.unitLabel}
                     </span>
                   </p>
                   <p className="mt-1 inline-flex items-center gap-1 text-xs font-semibold text-accent">
                     <Check className="h-3.5 w-3.5 shrink-0" aria-hidden="true" />
-                    {opt.deliveryNote ?? t.product.freeDelivery}
+                    {localizedOpt.deliveryNote ?? t.product.freeDelivery}
                   </p>
                 </div>
               </div>
@@ -253,7 +255,7 @@ export function PackagingSelector({
                           : "border-border bg-card text-foreground hover:border-primary/50",
                       )}
                     >
-                      {preset} {formatPackUnitLabel(baseUnitLabel, preset)}
+                      {preset} {localizePackUnit(baseUnitLabel, preset, language)}
                     </button>
                   );
                 })}
@@ -264,24 +266,26 @@ export function PackagingSelector({
                   <span>
                     <strong>
                       {customQuote.packCount}{" "}
-                      {formatPackUnitLabel(customQuote.unitLabel, customQuote.packCount)}
+                      {localizePackUnit(customQuote.unitLabel, customQuote.packCount, language)}
                     </strong>{" "}
                     (~{customQuote.weightKg} kg) — {t.product.customPackBaseLabel} :{" "}
                     <span className="font-semibold">
-                      {customQuote.referenceTier.label} ({formatPrice(customQuote.referenceTier.priceCents)})
+                      {localizePackagingOption(customQuote.referenceTier, language).label} (
+                      {formatPrice(customQuote.referenceTier.priceCents)})
                     </span>
                   </span>
                   <span className="font-mono font-bold text-primary">
-                    {formatPrice(customQuote.totalCents)} TTC
+                    {formatPrice(customQuote.totalCents)} {t.product.ttcLabel}
                   </span>
                 </div>
                 <p className="mt-1 text-[11px] text-muted-foreground">
                   {t.product.customPackUnitRate} :{" "}
                   <span className="font-mono font-semibold text-foreground">
-                    {formatPrice(customQuote.unitPriceCents)} / {customQuote.unitLabel}
+                    {formatPrice(customQuote.unitPriceCents)} /{" "}
+                    {localizePackUnit(customQuote.unitLabel, 1, language)}
                   </span>
                   {customQuote.cappedToTier
-                    ? ` • ${t.product.customPackCappedNote} (${customQuote.cappedToTier.label})`
+                    ? ` • ${t.product.customPackCappedNote} (${localizePackagingOption(customQuote.cappedToTier, language).label})`
                     : ""}
                 </p>
               </div>

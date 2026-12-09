@@ -1,4 +1,4 @@
-import { lazy, Suspense } from "react";
+import { lazy, Suspense, useEffect } from "react";
 import { BrowserRouter, Navigate, Route, Routes } from "react-router-dom";
 import { AuthProvider } from "@/context/AuthContext";
 import { CartProvider } from "@/context/CartContext";
@@ -64,6 +64,28 @@ function RouteLoadingFallback() {
 }
 
 export function App() {
+  useEffect(() => {
+    // Préchargement en arrière-plan des pages principales pour des transitions instantanées
+    const prefetch = () => {
+      void import("@/pages/CategoryCatalogPage");
+      void import("@/pages/ProductDetailPage");
+      void import("@/pages/CartPage");
+      void import("@/pages/GalleryPage");
+      void import("@/pages/TrackOrderPage");
+      void import("@/pages/FaqPage");
+    };
+    const w = window as Window & {
+      requestIdleCallback?: (cb: () => void, opts?: { timeout: number }) => number;
+      cancelIdleCallback?: (id: number) => void;
+    };
+    if (typeof w.requestIdleCallback === "function") {
+      const id = w.requestIdleCallback(prefetch, { timeout: 1500 });
+      return () => w.cancelIdleCallback?.(id);
+    }
+    const timer = window.setTimeout(prefetch, 600);
+    return () => window.clearTimeout(timer);
+  }, []);
+
   return (
     <BrowserRouter>
       <LanguageProvider>

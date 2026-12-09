@@ -8,7 +8,7 @@ import { TiltCard3D } from "@/components/features/TiltCard3D";
 import { useCart } from "@/context/CartContext";
 import { useLanguage } from "@/context/LanguageContext";
 import { useToast } from "@/context/ToastContext";
-import { localizeProductDisplay } from "@/i18n/productLocalization";
+import { localizePackagingOption, localizeProductDisplay } from "@/i18n/productLocalization";
 import { getDefaultPackagingOption, getSortedPackagingOptions } from "@/lib/compressedPricing";
 import { cn, formatPrice } from "@/lib/utils";
 import type { Product } from "@/types";
@@ -203,9 +203,11 @@ export function ProductCard({
                 {(() => {
                   const sortedOpts = getSortedPackagingOptions(product);
                   if (sortedOpts.length > 1) {
+                    const firstLocalized = localizePackagingOption(sortedOpts[0], language);
                     return (
                       <span className="mt-0.5 block text-xs font-semibold text-primary">
-                        {t.product.startingFrom} {formatPrice(sortedOpts[0].priceCents)} ({sortedOpts[0].label})
+                        {t.product.startingFrom} {formatPrice(sortedOpts[0].priceCents)} (
+                        {firstLocalized.label})
                       </span>
                     );
                   }

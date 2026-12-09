@@ -368,49 +368,100 @@ function saveLocalEmailLogs(logs: EmailLog[]): void {
   localStorage.setItem(LOCAL_EMAILS_KEY, JSON.stringify(logs));
 }
 
-export async function fetchPublicFirewoodProducts(): Promise<Product[]> {
-  if (isSupabaseConfigured && supabase) {
-    const { data, error } = await supabase
-      .from("products")
-      .select("*")
-      .eq("is_active", true)
-      .order("price_cents", { ascending: true });
+const CATALOG_CACHE_TTL_MS = 60_000;
+let firewoodCache: { data: Product[]; fetchedAt: number } | null = null;
+let compressedCache: { data: Product[]; fetchedAt: number } | null = null;
+let firewoodInflight: Promise<Product[]> | null = null;
+let compressedInflight: Promise<Product[]> | null = null;
 
-    if (error) {
-      throw new Error("Impossible de charger le catalogue bois de chauffage.");
-    }
-    return (data as DbProductRow[]).map(mapDbProduct);
+export function invalidateCatalogCache(): void {
+  firewoodCache = null;
+  compressedCache = null;
+}
+
+export async function fetchPublicFirewoodProducts(): Promise<Product[]> {
+  if (firewoodCache && Date.now() - firewoodCache.fetchedAt < CATALOG_CACHE_TTL_MS) {
+    return firewoodCache.data;
+  }
+  if (firewoodInflight) {
+    return firewoodInflight;
   }
 
-  return getLocalProducts()
-    .filter((p) => p.isActive)
-    .sort((a, b) => a.priceCents - b.priceCents);
+  firewoodInflight = (async () => {
+    try {
+      if (isSupabaseConfigured && supabase) {
+        const { data, error } = await supabase
+          .from("products")
+          .select("*")
+          .eq("is_active", true)
+          .order("price_cents", { ascending: true });
+
+        if (error) {
+          throw new Error("Impossible de charger le catalogue bois de chauffage.");
+        }
+        const mapped = (data as DbProductRow[]).map(mapDbProduct);
+        firewoodCache = { data: mapped, fetchedAt: Date.now() };
+        return mapped;
+      }
+
+      const local = getLocalProducts()
+        .filter((p) => p.isActive)
+        .sort((a, b) => a.priceCents - b.priceCents);
+      firewoodCache = { data: local, fetchedAt: Date.now() };
+      return local;
+    } finally {
+      firewoodInflight = null;
+    }
+  })();
+
+  return firewoodInflight;
 }
 
 export async function fetchPublicCompressedProducts(): Promise<Product[]> {
-  if (isSupabaseConfigured && supabase) {
-    const { data, error } = await supabase
-      .from("compressed_wood_products")
-      .select("*")
-      .eq("is_active", true)
-      .order("price_cents", { ascending: true });
-
-    if (error) {
-      if (isMissingRelationError(error)) {
-        compressedTableMissing = true;
-        return getLocalCompressedProducts()
-          .filter((p) => p.isActive)
-          .sort((a, b) => a.priceCents - b.priceCents);
-      }
-      throw new Error("Impossible de charger le catalogue bois compressé.");
-    }
-    compressedTableMissing = false;
-    return (data as DbCompressedProductRow[]).map(mapDbCompressedProduct);
+  if (compressedCache && Date.now() - compressedCache.fetchedAt < CATALOG_CACHE_TTL_MS) {
+    return compressedCache.data;
+  }
+  if (compressedInflight) {
+    return compressedInflight;
   }
 
-  return getLocalCompressedProducts()
-    .filter((p) => p.isActive)
-    .sort((a, b) => a.priceCents - b.priceCents);
+  compressedInflight = (async () => {
+    try {
+      if (isSupabaseConfigured && supabase) {
+        const { data, error } = await supabase
+          .from("compressed_wood_products")
+          .select("*")
+          .eq("is_active", true)
+          .order("price_cents", { ascending: true });
+
+        if (error) {
+          if (isMissingRelationError(error)) {
+            compressedTableMissing = true;
+            const local = getLocalCompressedProducts()
+              .filter((p) => p.isActive)
+              .sort((a, b) => a.priceCents - b.priceCents);
+            compressedCache = { data: local, fetchedAt: Date.now() };
+            return local;
+          }
+          throw new Error("Impossible de charger le catalogue bois compressé.");
+        }
+        compressedTableMissing = false;
+        const mapped = (data as DbCompressedProductRow[]).map(mapDbCompressedProduct);
+        compressedCache = { data: mapped, fetchedAt: Date.now() };
+        return mapped;
+      }
+
+      const local = getLocalCompressedProducts()
+        .filter((p) => p.isActive)
+        .sort((a, b) => a.priceCents - b.priceCents);
+      compressedCache = { data: local, fetchedAt: Date.now() };
+      return local;
+    } finally {
+      compressedInflight = null;
+    }
+  })();
+
+  return compressedInflight;
 }
 
 export async function fetchPublicProducts(): Promise<Product[]> {
@@ -422,30 +473,42 @@ export async function fetchPublicProducts(): Promise<Product[]> {
 }
 
 export async function fetchProductBySlug(slug: string): Promise<Product | null> {
-  if (isSupabaseConfigured && supabase) {
-    const { data: firewoodData, error: firewoodError } = await supabase
-      .from("products")
-      .select("*")
-      .eq("slug", slug)
-      .eq("is_active", true)
-      .maybeSingle();
+  const cachedMatch =
+    firewoodCache?.data.find((p) => p.slug === slug) ??
+    compressedCache?.data.find((p) => p.slug === slug);
+  if (
+    cachedMatch &&
+    ((firewoodCache && Date.now() - firewoodCache.fetchedAt < CATALOG_CACHE_TTL_MS) ||
+      (compressedCache && Date.now() - compressedCache.fetchedAt < CATALOG_CACHE_TTL_MS))
+  ) {
+    return cachedMatch;
+  }
 
-    if (firewoodError) {
+  if (isSupabaseConfigured && supabase) {
+    const [firewoodRes, compressedRes] = await Promise.all([
+      supabase
+        .from("products")
+        .select("*")
+        .eq("slug", slug)
+        .eq("is_active", true)
+        .maybeSingle(),
+      supabase
+        .from("compressed_wood_products")
+        .select("*")
+        .eq("slug", slug)
+        .eq("is_active", true)
+        .maybeSingle(),
+    ]);
+
+    if (firewoodRes.error) {
       throw new Error("Impossible de charger la fiche produit.");
     }
-    if (firewoodData) {
-      return mapDbProduct(firewoodData as DbProductRow);
+    if (firewoodRes.data) {
+      return mapDbProduct(firewoodRes.data as DbProductRow);
     }
 
-    const { data: compressedData, error: compressedError } = await supabase
-      .from("compressed_wood_products")
-      .select("*")
-      .eq("slug", slug)
-      .eq("is_active", true)
-      .maybeSingle();
-
-    if (compressedError) {
-      if (isMissingRelationError(compressedError)) {
+    if (compressedRes.error) {
+      if (isMissingRelationError(compressedRes.error)) {
         compressedTableMissing = true;
         return (
           getLocalCompressedProducts().find((p) => p.slug === slug && p.isActive) ?? null
@@ -454,8 +517,8 @@ export async function fetchProductBySlug(slug: string): Promise<Product | null> 
       throw new Error("Impossible de charger la fiche produit.");
     }
     compressedTableMissing = false;
-    return compressedData
-      ? mapDbCompressedProduct(compressedData as DbCompressedProductRow)
+    return compressedRes.data
+      ? mapDbCompressedProduct(compressedRes.data as DbCompressedProductRow)
       : null;
   }
 
@@ -508,6 +571,7 @@ function isCompressedInput(input: ProductInput): boolean {
 }
 
 export async function saveProductAdmin(input: ProductInput, id?: string): Promise<Product> {
+  invalidateCatalogCache();
   const compressed = isCompressedInput(input);
 
   if (isSupabaseConfigured && supabase) {
@@ -704,6 +768,7 @@ export async function deleteProductAdmin(
   id: string,
   source: ProductSource = "firewood",
 ): Promise<void> {
+  invalidateCatalogCache();
   if (isSupabaseConfigured && supabase) {
     const table =
       source === "compressed" ? "compressed_wood_products" : "products";
@@ -733,6 +798,7 @@ export async function createCustomerOrder(
   customer: OrderCustomerDetails,
   cartItems: CartItem[],
 ): Promise<CreateOrderResult> {
+  invalidateCatalogCache();
   if (cartItems.length === 0) {
     throw new Error("Votre panier est vide.");
   }

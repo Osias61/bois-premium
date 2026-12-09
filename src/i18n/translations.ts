@@ -158,6 +158,7 @@ export interface TranslationDictionary {
     startingFrom: string;
     similarProductsTitle: string;
     similarProductsSubtitle: string;
+    ttcLabel: string;
   };
   qualitySection: {
     eyebrow: string;
@@ -203,6 +204,7 @@ export interface TranslationDictionary {
     discoverCatalog: string;
     selectedItems: string;
     perUnit: string;
+    perOptionUnit: string;
     subtotal: string;
     deliveryLabel: string;
     freeValue: string;
@@ -426,6 +428,7 @@ const fr: TranslationDictionary = {
     startingFrom: "À partir de",
     similarProductsTitle: "Produits similaires",
     similarProductsSubtitle: "Découvrez d'autres références de la même gamme",
+    ttcLabel: "TTC",
   },
   qualitySection: {
     eyebrow: "La qualité avant tout",
@@ -520,6 +523,7 @@ const fr: TranslationDictionary = {
     discoverCatalog: "Découvrir le catalogue",
     selectedItems: "Articles sélectionnés",
     perUnit: "/ unité",
+    perOptionUnit: "/ lot",
     subtotal: "Sous-total produits",
     deliveryLabel: "Livraison offerte (FR, BE, DE, NO)",
     freeValue: "Offerte (0,00 €)",
@@ -788,6 +792,7 @@ const de: TranslationDictionary = {
     startingFrom: "Ab",
     similarProductsTitle: "Ähnliche Produkte",
     similarProductsSubtitle: "Entdecken Sie weitere Produkte aus derselben Kategorie",
+    ttcLabel: "inkl. MwSt.",
   },
   qualitySection: {
     eyebrow: "Qualität an erster Stelle",
@@ -881,6 +886,7 @@ const de: TranslationDictionary = {
     discoverCatalog: "Katalog entdecken",
     selectedItems: "Ausgewählte Artikel",
     perUnit: "/ Palette",
+    perOptionUnit: "/ Einheit",
     subtotal: "Zwischensumme",
     deliveryLabel: "Kostenlose Lieferung (FR, BE, DE, NO)",
     freeValue: "Kostenlos (0,00 €)",
@@ -1145,6 +1151,7 @@ const nb: TranslationDictionary = {
     startingFrom: "Fra",
     similarProductsTitle: "Lignende produkter",
     similarProductsSubtitle: "Se flere produkter i samme kategori",
+    ttcLabel: "inkl. mva",
   },
   qualitySection: {
     eyebrow: "Kvalitet først",
@@ -1238,6 +1245,7 @@ const nb: TranslationDictionary = {
     discoverCatalog: "Se katalogen",
     selectedItems: "Valgte produkter",
     perUnit: "/ pall",
+    perOptionUnit: "/ enhet",
     subtotal: "Delsum produkter",
     deliveryLabel: "Gratis levering (NO, FR, BE, DE)",
     freeValue: "Gratis (0,00 €)",
