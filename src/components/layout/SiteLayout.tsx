@@ -286,7 +286,7 @@ function SiteLayoutInner({ children }: { children: ReactNode }) {
                     : t.nav.account
                 }
                 className={cn(
-                  "relative inline-flex h-10 w-10 items-center justify-center rounded-full border shadow-xs transition-all duration-200 hover:-translate-y-0.5 active:scale-95 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring",
+                  "relative hidden h-10 w-10 items-center justify-center rounded-full border shadow-xs transition-all duration-200 hover:-translate-y-0.5 active:scale-95 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring lg:inline-flex",
                   location.pathname === "/compte"
                     ? "border-wood bg-wood text-wood-foreground"
                     : "border-border bg-card text-foreground hover:border-primary/50 hover:bg-secondary",
@@ -313,7 +313,7 @@ function SiteLayoutInner({ children }: { children: ReactNode }) {
                 onFocus={() => prefetchRoute("/panier")}
                 title={t.nav.cart}
                 aria-label={`${t.nav.cart} (${totalCount})`}
-                className="relative inline-flex h-10 w-10 items-center justify-center rounded-full border border-border bg-card text-foreground shadow-xs transition-all duration-200 hover:-translate-y-0.5 hover:border-primary/50 hover:bg-secondary active:scale-95 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
+                className="relative hidden h-10 w-10 items-center justify-center rounded-full border border-border bg-card text-foreground shadow-xs transition-all duration-200 hover:-translate-y-0.5 hover:border-primary/50 hover:bg-secondary active:scale-95 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring lg:inline-flex"
               >
                 <ShoppingBag className="h-4 w-4 text-wood" aria-hidden="true" />
                 <span className="absolute -top-1 -right-1 inline-flex h-5 min-w-5 items-center justify-center rounded-full bg-accent px-1 font-mono text-[11px] font-bold text-accent-foreground tabular-nums shadow-xs">
