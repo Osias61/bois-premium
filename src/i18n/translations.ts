@@ -72,6 +72,9 @@ export interface TranslationDictionary {
     trustFreeDelivery: string;
     trustDispatch: string;
     trustStock: string;
+    trustShortDelivery: string;
+    trustShortDispatch: string;
+    trustShortStock: string;
     featuredTitle: string;
     featuredSubtitle: string;
     humidityBadge: string;
@@ -417,6 +420,9 @@ const fr: TranslationDictionary = {
     trustFreeDelivery: "Livraison gratuite : France, Belgique, Allemagne, Norvège",
     trustDispatch: "Expédition sous 48 h ouvrées",
     trustStock: "Stocks de décembre disponibles",
+    trustShortDelivery: "Livraison gratuite",
+    trustShortDispatch: "Expédition 48 h",
+    trustShortStock: "En stock",
     featuredTitle: "Nos palettes de bois prêtes à brûler",
     featuredSubtitle:
       "Palettes filmées, propres et livrées gratuitement en France, Belgique, Allemagne et Norvège.",
@@ -866,6 +872,9 @@ const de: TranslationDictionary = {
     trustFreeDelivery: "Gratis-Lieferung: Deutschland, Frankreich, Belgien, Norwegen",
     trustDispatch: "Versand in 48 Werkstunden",
     trustStock: "Dezember-Lagerbestand verfügbar",
+    trustShortDelivery: "Gratis-Lieferung",
+    trustShortDispatch: "Versand 48 h",
+    trustShortStock: "Auf Lager",
     featuredTitle: "Unsere ofenfertigen Holzpaletten",
     featuredSubtitle:
       "Sauber eingewickelte Paletten mit kostenloser Lieferung nach Frankreich, Belgien, Deutschland und Norwegen.",
@@ -1311,6 +1320,9 @@ const nb: TranslationDictionary = {
     trustFreeDelivery: "Gratis levering: Norge, Frankrike, Belgia, Tyskland",
     trustDispatch: "Sendes innen 48 virketimer",
     trustStock: "Desemberlager tilgjengelig nå",
+    trustShortDelivery: "Gratis levering",
+    trustShortDispatch: "Sendes 48 t",
+    trustShortStock: "På lager",
     featuredTitle: "Våre paller klare til fyring",
     featuredSubtitle:
       "Rene, plastpakkede paller med gratis levering i Frankrike, Belgia, Tyskland og Norge.",

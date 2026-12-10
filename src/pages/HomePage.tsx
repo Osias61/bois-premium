@@ -1,6 +1,8 @@
-import { useCallback, useEffect, useMemo, useState } from "react";
+import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import {
   ArrowRight,
+  ChevronLeft,
+  ChevronRight,
   Clock,
   Disc,
   Flame,
@@ -41,6 +43,36 @@ export function HomePage() {
   const [selectedEssence, setSelectedEssence] = useState<string>("all");
   const [selectedRange, setSelectedRange] = useState<CompressedWoodRange | "all">("all");
   const [selectedProductId, setSelectedProductId] = useState<string | null>(null);
+  const [featuredSlideIndex, setFeaturedSlideIndex] = useState(0);
+  const featuredSliderRef = useRef<HTMLDivElement>(null);
+
+  const handleFeaturedScroll = useCallback(() => {
+    const el = featuredSliderRef.current;
+    if (!el || el.children.length === 0) return;
+    const centerX = el.scrollLeft + el.clientWidth / 2;
+    let closestIndex = 0;
+    let closestDistance = Number.POSITIVE_INFINITY;
+    Array.from(el.children).forEach((child, index) => {
+      const htmlChild = child as HTMLElement;
+      const childCenter = htmlChild.offsetLeft + htmlChild.offsetWidth / 2;
+      const dist = Math.abs(centerX - childCenter);
+      if (dist < closestDistance) {
+        closestDistance = dist;
+        closestIndex = index;
+      }
+    });
+    setFeaturedSlideIndex(closestIndex);
+  }, []);
+
+  const scrollToFeaturedSlide = useCallback((index: number) => {
+    const el = featuredSliderRef.current;
+    if (!el) return;
+    const target = el.children[index] as HTMLElement | undefined;
+    if (!target) return;
+    const left = target.offsetLeft - (el.clientWidth - target.offsetWidth) / 2;
+    el.scrollTo({ left: Math.max(0, left), behavior: "smooth" });
+    setFeaturedSlideIndex(index);
+  }, []);
 
   const loadProducts = useCallback(async () => {
     setIsLoading(true);
@@ -266,23 +298,37 @@ export function HomePage() {
               </a>
             </div>
 
-            <div className="animate-hero-4 flex flex-wrap items-center justify-center gap-x-4 gap-y-1.5 pt-1 text-xs font-semibold text-[#f6eae5]/95 sm:gap-x-5 sm:text-sm md:justify-start">
-              <span className="inline-flex items-center gap-1.5">
-                <Truck className="h-3.5 w-3.5 shrink-0 text-amber-300 sm:h-4 sm:w-4" aria-hidden="true" />
-                {t.hero.trustFreeDelivery}
-              </span>
-              <span className="inline-flex items-center gap-1.5">
-                <Clock className="h-3.5 w-3.5 shrink-0 text-amber-300 sm:h-4 sm:w-4" aria-hidden="true" />
-                {t.hero.trustDispatch}
-              </span>
-              <span className="inline-flex items-center gap-1.5">
-                <ShieldCheck className="h-3.5 w-3.5 shrink-0 text-emerald-300 sm:h-4 sm:w-4" aria-hidden="true" />
-                {t.hero.trustStock}
-              </span>
+            <div className="animate-hero-4 grid w-full max-w-md grid-cols-3 gap-2 pt-2 sm:max-w-lg sm:gap-3 md:mx-0">
+              <div className="flex flex-col items-center gap-1.5 rounded-2xl border border-white/15 bg-white/8 px-2 py-2.5 text-center backdrop-blur-md transition-colors hover:border-amber-300/35 hover:bg-white/12 sm:px-3 sm:py-3">
+                <span className="flex h-8 w-8 items-center justify-center rounded-full border border-amber-300/30 bg-amber-400/15 text-amber-300 sm:h-9 sm:w-9">
+                  <Truck className="h-4 w-4" aria-hidden="true" />
+                </span>
+                <span className="text-[11px] font-bold leading-tight text-[#fff8f3] sm:text-xs">
+                  {t.hero.trustShortDelivery}
+                </span>
+              </div>
+
+              <div className="flex flex-col items-center gap-1.5 rounded-2xl border border-white/15 bg-white/8 px-2 py-2.5 text-center backdrop-blur-md transition-colors hover:border-amber-300/35 hover:bg-white/12 sm:px-3 sm:py-3">
+                <span className="flex h-8 w-8 items-center justify-center rounded-full border border-amber-300/30 bg-amber-400/15 text-amber-300 sm:h-9 sm:w-9">
+                  <Clock className="h-4 w-4" aria-hidden="true" />
+                </span>
+                <span className="text-[11px] font-bold leading-tight text-[#fff8f3] sm:text-xs">
+                  {t.hero.trustShortDispatch}
+                </span>
+              </div>
+
+              <div className="flex flex-col items-center gap-1.5 rounded-2xl border border-white/15 bg-white/8 px-2 py-2.5 text-center backdrop-blur-md transition-colors hover:border-emerald-300/35 hover:bg-white/12 sm:px-3 sm:py-3">
+                <span className="flex h-8 w-8 items-center justify-center rounded-full border border-emerald-300/30 bg-emerald-400/15 text-emerald-300 sm:h-9 sm:w-9">
+                  <ShieldCheck className="h-4 w-4" aria-hidden="true" />
+                </span>
+                <span className="text-[11px] font-bold leading-tight text-[#fff8f3] sm:text-xs">
+                  {t.hero.trustShortStock}
+                </span>
+              </div>
             </div>
           </div>
 
-          {/* 2. SÉLECTION PHARE DANS LE HERO */}
+          {/* 2. SÉLECTION PHARE DANS LE HERO (SLIDER MOBILE + GRILLE DESKTOP) */}
           <div id="selection-phares" className="animate-hero-5 mt-10 sm:mt-14 lg:mt-16">
             <div className="mb-5 flex flex-col items-center justify-between gap-2 text-center sm:mb-6 md:flex-row md:items-end md:text-left">
               <div>
@@ -300,9 +346,12 @@ export function HomePage() {
             </div>
 
             {isLoading ? (
-              <div className="grid gap-5 md:grid-cols-3">
+              <div className="-mx-4 flex snap-x snap-mandatory gap-4 overflow-x-auto px-4 pb-2 [scrollbar-width:none] [&::-webkit-scrollbar]:hidden md:mx-0 md:grid md:grid-cols-3 md:gap-6 md:overflow-visible md:px-0 md:pb-0">
                 {[0, 1, 2].map((i) => (
-                  <Card key={i} className="p-4 sm:p-5">
+                  <Card
+                    key={i}
+                    className="w-[82vw] max-w-[330px] shrink-0 snap-center p-4 sm:p-5 md:w-auto md:max-w-none md:shrink"
+                  >
                     <Skeleton className="aspect-[4/3] w-full" />
                     <Skeleton className="mt-4 h-5 w-3/4" />
                     <Skeleton className="mt-4 h-11 w-full" />
@@ -310,18 +359,76 @@ export function HomePage() {
                 ))}
               </div>
             ) : featuredProducts.length > 0 ? (
-              <div className="grid grid-cols-1 gap-5 md:grid-cols-3 md:gap-6">
-                {featuredProducts.map((product, index) => (
-                  <ProductCard
-                    key={product.id}
-                    product={product}
-                    badgeOverride={index === 1 ? t.hero.mostPopularBadge : undefined}
-                    featuredBorder={index === 1}
-                    isSelected={selectedProductId === product.id}
-                    onSelect={() => setSelectedProductId(product.id)}
-                  />
-                ))}
-              </div>
+              <>
+                <div
+                  ref={featuredSliderRef}
+                  onScroll={handleFeaturedScroll}
+                  className="-mx-4 flex snap-x snap-mandatory gap-4 overflow-x-auto px-4 pb-2 scroll-smooth [scrollbar-width:none] [&::-webkit-scrollbar]:hidden md:mx-0 md:grid md:grid-cols-3 md:gap-6 md:overflow-visible md:px-0 md:pb-0"
+                >
+                  {featuredProducts.map((product, index) => (
+                    <div
+                      key={product.id}
+                      className="w-[82vw] max-w-[330px] shrink-0 snap-center md:w-auto md:max-w-none md:shrink"
+                    >
+                      <ProductCard
+                        product={product}
+                        badgeOverride={index === 1 ? t.hero.mostPopularBadge : undefined}
+                        featuredBorder={index === 1}
+                        isSelected={selectedProductId === product.id}
+                        onSelect={() => setSelectedProductId(product.id)}
+                      />
+                    </div>
+                  ))}
+                </div>
+
+                {featuredProducts.length > 1 && (
+                  <div className="mt-4 flex items-center justify-center gap-3 md:hidden">
+                    <button
+                      type="button"
+                      onClick={() =>
+                        scrollToFeaturedSlide(Math.max(0, featuredSlideIndex - 1))
+                      }
+                      disabled={featuredSlideIndex === 0}
+                      aria-label="Produit précédent"
+                      className="inline-flex h-8 w-8 items-center justify-center rounded-full border border-white/20 bg-white/10 text-[#fff8f3] transition-colors hover:bg-white/20 disabled:opacity-35"
+                    >
+                      <ChevronLeft className="h-4 w-4" aria-hidden="true" />
+                    </button>
+
+                    <div className="flex items-center gap-1.5">
+                      {featuredProducts.map((product, idx) => (
+                        <button
+                          key={product.id}
+                          type="button"
+                          onClick={() => scrollToFeaturedSlide(idx)}
+                          aria-label={`Afficher ${product.name}`}
+                          aria-current={featuredSlideIndex === idx ? "true" : undefined}
+                          className={cn(
+                            "h-2 rounded-full transition-all duration-200",
+                            featuredSlideIndex === idx
+                              ? "w-6 bg-amber-300"
+                              : "w-2 bg-white/35 hover:bg-white/55",
+                          )}
+                        />
+                      ))}
+                    </div>
+
+                    <button
+                      type="button"
+                      onClick={() =>
+                        scrollToFeaturedSlide(
+                          Math.min(featuredProducts.length - 1, featuredSlideIndex + 1),
+                        )
+                      }
+                      disabled={featuredSlideIndex === featuredProducts.length - 1}
+                      aria-label="Produit suivant"
+                      className="inline-flex h-8 w-8 items-center justify-center rounded-full border border-white/20 bg-white/10 text-[#fff8f3] transition-colors hover:bg-white/20 disabled:opacity-35"
+                    >
+                      <ChevronRight className="h-4 w-4" aria-hidden="true" />
+                    </button>
+                  </div>
+                )}
+              </>
             ) : null}
           </div>
         </div>
