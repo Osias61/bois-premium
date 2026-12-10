@@ -10,7 +10,7 @@ interface SeoHeadProps {
   structuredData?: Record<string, unknown> | Record<string, unknown>[];
 }
 
-const SITE_ORIGIN = "https://bois-premium.vercel.app";
+const SITE_ORIGIN = "https://www.bois-premium.com";
 
 function upsertMeta(attr: "name" | "property", key: string, content: string) {
   let el = document.head.querySelector(`meta[${attr}="${key}"]`);

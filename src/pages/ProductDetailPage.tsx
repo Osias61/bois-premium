@@ -107,11 +107,11 @@ export function ProductDetailPage() {
       "@type": "Product",
       name: localized.name,
       description: localized.shortSummary,
-      image: `https://bois-premium.vercel.app${product.imageUrl}`,
+      image: `https://www.bois-premium.com${product.imageUrl}`,
       brand: { "@type": "Brand", name: "Bois Premium" },
       offers: {
         "@type": "Offer",
-        url: `https://bois-premium.vercel.app/produit/${product.slug}`,
+        url: `https://www.bois-premium.com/produit/${product.slug}`,
         priceCurrency: "EUR",
         price: (product.priceCents / 100).toFixed(2),
         availability:

@@ -132,13 +132,13 @@ export function CategoryCatalogPage() {
     "@type": "CollectionPage",
     name: pageTitle,
     description: pageSubtitle,
-    url: `https://bois-premium.vercel.app/catalogue/${normalizedSlug}`,
+    url: `https://www.bois-premium.com/catalogue/${normalizedSlug}`,
     mainEntity: {
       "@type": "ItemList",
       itemListElement: products.map((p, index) => ({
         "@type": "ListItem",
         position: index + 1,
-        url: `https://bois-premium.vercel.app/produit/${p.slug}`,
+        url: `https://www.bois-premium.com/produit/${p.slug}`,
         name: p.name,
       })),
     },

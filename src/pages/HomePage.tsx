@@ -184,9 +184,9 @@ export function HomePage() {
       "@context": "https://schema.org",
       "@type": "Store",
       name: "Bois Premium",
-      url: "https://bois-premium.vercel.app/",
-      logo: "https://bois-premium.vercel.app/logo-bois-premium.png",
-      image: "https://bois-premium.vercel.app/hero-bois.jpg",
+      url: "https://www.bois-premium.com/",
+      logo: "https://www.bois-premium.com/logo-bois-premium.png",
+      image: "https://www.bois-premium.com/hero-bois.jpg",
       description: t.seo.homeDescription,
       areaServed: [
         { "@type": "Country", name: "France" },
@@ -204,7 +204,7 @@ export function HomePage() {
             "@type": "Product",
             name: p.name,
             description: p.shortSummary,
-            image: `https://bois-premium.vercel.app${p.imageUrl}`,
+            image: `https://www.bois-premium.com${p.imageUrl}`,
             offers: {
               "@type": "Offer",
               priceCurrency: "EUR",

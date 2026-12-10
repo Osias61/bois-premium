@@ -1,87 +1,87 @@
 <?xml version="1.0" encoding="UTF-8"?>
 <urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">
   <url>
-    <loc>https://bois-premium.vercel.app/</loc>
+    <loc>https://www.bois-premium.com/</loc>
     <changefreq>daily</changefreq>
     <priority>1.0</priority>
   </url>
   <url>
-    <loc>https://bois-premium.vercel.app/catalogue/bois-chauffage</loc>
+    <loc>https://www.bois-premium.com/catalogue/bois-chauffage</loc>
     <changefreq>daily</changefreq>
     <priority>0.95</priority>
   </url>
   <url>
-    <loc>https://bois-premium.vercel.app/catalogue/bois-compresse</loc>
+    <loc>https://www.bois-premium.com/catalogue/bois-compresse</loc>
     <changefreq>daily</changefreq>
     <priority>0.95</priority>
   </url>
   <url>
-    <loc>https://bois-premium.vercel.app/produit/buches-de-jour-premium</loc>
+    <loc>https://www.bois-premium.com/produit/buches-de-jour-premium</loc>
     <changefreq>weekly</changefreq>
     <priority>0.9</priority>
   </url>
   <url>
-    <loc>https://bois-premium.vercel.app/produit/buches-confort-pas-cher</loc>
+    <loc>https://www.bois-premium.com/produit/buches-confort-pas-cher</loc>
     <changefreq>weekly</changefreq>
     <priority>0.9</priority>
   </url>
   <url>
-    <loc>https://bois-premium.vercel.app/produit/briquette-de-bois-compresse-100-chene</loc>
+    <loc>https://www.bois-premium.com/produit/briquette-de-bois-compresse-100-chene</loc>
     <changefreq>weekly</changefreq>
     <priority>0.9</priority>
   </url>
   <url>
-    <loc>https://bois-premium.vercel.app/produit/buches-de-nuit-longue-duree</loc>
+    <loc>https://www.bois-premium.com/produit/buches-de-nuit-longue-duree</loc>
     <changefreq>weekly</changefreq>
     <priority>0.9</priority>
   </url>
   <url>
-    <loc>https://bois-premium.vercel.app/galerie</loc>
+    <loc>https://www.bois-premium.com/galerie</loc>
     <changefreq>weekly</changefreq>
     <priority>0.8</priority>
   </url>
   <url>
-    <loc>https://bois-premium.vercel.app/faq</loc>
+    <loc>https://www.bois-premium.com/faq</loc>
     <changefreq>weekly</changefreq>
     <priority>0.8</priority>
   </url>
   <url>
-    <loc>https://bois-premium.vercel.app/suivi-commande</loc>
+    <loc>https://www.bois-premium.com/suivi-commande</loc>
     <changefreq>monthly</changefreq>
     <priority>0.7</priority>
   </url>
   <url>
-    <loc>https://bois-premium.vercel.app/contact</loc>
+    <loc>https://www.bois-premium.com/contact</loc>
     <changefreq>monthly</changefreq>
     <priority>0.75</priority>
   </url>
   <url>
-    <loc>https://bois-premium.vercel.app/a-propos</loc>
+    <loc>https://www.bois-premium.com/a-propos</loc>
     <changefreq>monthly</changefreq>
     <priority>0.75</priority>
   </url>
   <url>
-    <loc>https://bois-premium.vercel.app/cgv</loc>
+    <loc>https://www.bois-premium.com/cgv</loc>
     <changefreq>monthly</changefreq>
     <priority>0.4</priority>
   </url>
   <url>
-    <loc>https://bois-premium.vercel.app/mentions-legales</loc>
+    <loc>https://www.bois-premium.com/mentions-legales</loc>
     <changefreq>monthly</changefreq>
     <priority>0.4</priority>
   </url>
   <url>
-    <loc>https://bois-premium.vercel.app/politique-confidentialite</loc>
+    <loc>https://www.bois-premium.com/politique-confidentialite</loc>
     <changefreq>monthly</changefreq>
     <priority>0.4</priority>
   </url>
   <url>
-    <loc>https://bois-premium.vercel.app/politique-retour</loc>
+    <loc>https://www.bois-premium.com/politique-retour</loc>
     <changefreq>monthly</changefreq>
     <priority>0.4</priority>
   </url>
   <url>
-    <loc>https://bois-premium.vercel.app/politique-cookies</loc>
+    <loc>https://www.bois-premium.com/politique-cookies</loc>
     <changefreq>monthly</changefreq>
     <priority>0.3</priority>
   </url>

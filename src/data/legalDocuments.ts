@@ -32,9 +32,9 @@ export const LEGAL_ENTITY = {
   vatNumber: "[À compléter : Numéro de TVA intracommunautaire, ou mention TVA non applicable]",
   address: "[À compléter : Adresse complète du siège social]",
   director: "[À compléter : Nom et prénom du responsable de publication]",
-  email: "commandes@bois-premium.fr",
+  email: "commandes@bois-premium.com",
   phone: "[À compléter : Numéro de téléphone client]",
-  siteUrl: "https://bois-premium.vercel.app",
+  siteUrl: "https://www.bois-premium.com",
 };
 
 export const LEGAL_DOCUMENTS: Record<LegalDocSlug, LegalDocument> = {
