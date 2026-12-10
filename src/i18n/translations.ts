@@ -64,6 +64,7 @@ export interface TranslationDictionary {
   };
   hero: {
     promoPill: string;
+    promoCorner: string;
     title: string;
     subtitle: string;
     ctaPrimary: string;
@@ -407,6 +408,7 @@ const fr: TranslationDictionary = {
   hero: {
     promoPill:
       "Offre Spéciale Décembre • Jusqu'à -40 % & Livraison offerte (FR, BE, DE, NO) • Stocks limités",
+    promoCorner: "Offre Décembre · -40 %",
     title: "La chaleur d'un vrai feu de chêne, livrée prête à brûler.",
     subtitle:
       "Préparez l'hiver dès maintenant : des bûches de chêne, charme, frêne et hêtre séchées à cœur (≤ 18–20 % d'humidité) pour un allumage immédiat et une braise durable. Livraison gratuite en France, Belgique, Allemagne et Norvège sous 48 h ouvrées.",
@@ -855,6 +857,7 @@ const de: TranslationDictionary = {
   hero: {
     promoPill:
       "Dezember-Angebot • Bis zu -40 % & Gratis-Lieferung (DE, FR, BE, NO) • Begrenzter Bestand",
+    promoCorner: "Dezember · bis -40 %",
     title: "Die Wärme eines echten Eichenfeuers – ofenfertig geliefert.",
     subtitle:
       "Bereiten Sie den Winter rechtzeitig vor: kammergetrocknete Eiche, Buche, Hainbuche und Esche (≤ 18–20 % Restfeuchte) für sofortiges Anzünden und langanhaltende Glut. Kostenlose Lieferung nach Frankreich, Belgien, Deutschland und Norwegen innerhalb von 48 Stunden.",
@@ -1299,6 +1302,7 @@ const nb: TranslationDictionary = {
   hero: {
     promoPill:
       "Desembertilbud • Opptil -40 % & Gratis levering (NO, FR, BE, DE) • Begrenset lager",
+    promoCorner: "Desember · opptil -40 %",
     title: "Varmen fra ekte eikeved – levert klar til å brennes.",
     subtitle:
       "Gjør deg klar for vinteren: ovnstørket ved av eik, bøk, agnbøk og ask (≤ 18–20 % fuktighet) for umiddelbar tenning og langvarig glør. Gratis levering i Frankrike, Belgia, Tyskland og Norge innen 48 virketimer.",

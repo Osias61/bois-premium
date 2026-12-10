@@ -198,26 +198,41 @@ export function HomePage() {
         structuredData={storeJsonLd}
       />
 
-      {/* 1. HERO SECTION MOBILE-FIRST AVEC IMAGE OPTIMISÉE + HOVER INTERACTIF */}
-      <section className="group/hero relative overflow-hidden bg-wood-dark pt-22 pb-12 sm:pt-30 sm:pb-16 lg:pt-36 lg:pb-24">
-        <div className="absolute inset-0 z-0 overflow-hidden">
-          <img
-            src="/hero-bois.jpg"
-            alt={t.hero.title}
-            fetchPriority="high"
-            decoding="sync"
-            className="h-full w-full object-cover object-center transition-transform duration-700 ease-out group-hover/hero:scale-[1.03]"
-          />
-          <div className="absolute inset-0 bg-gradient-to-b from-[#231916]/88 via-[#231916]/68 to-[#231916]/95" />
-          <div className="absolute inset-0 bg-gradient-to-r from-[#231916]/82 via-transparent to-[#231916]/30" />
+      {/* 1. HERO SECTION MOBILE-FIRST AVEC IMAGE DÉDIÉE MOBILE + TEXTE CENTRÉ */}
+      <section className="group/hero relative overflow-hidden bg-wood-dark pt-28 pb-12 sm:pt-32 sm:pb-16 lg:pt-36 lg:pb-24">
+        <div className="absolute inset-x-0 top-0 z-0 h-[560px] overflow-hidden sm:h-[640px] md:inset-0 md:h-full">
+          <picture className="block h-full w-full">
+            <source media="(max-width: 767px)" srcSet="/hero-bois-mobile.jpg" />
+            <img
+              src="/hero-bois.jpg"
+              alt={t.hero.title}
+              fetchPriority="high"
+              decoding="sync"
+              className="h-full w-full object-cover object-top transition-transform duration-700 ease-out group-hover/hero:scale-[1.03] md:object-center"
+            />
+          </picture>
+          <div className="absolute inset-0 bg-gradient-to-b from-[#231916]/62 via-[#231916]/46 to-wood-dark md:from-[#231916]/88 md:via-[#231916]/68 md:to-[#231916]/95" />
+          <div className="hidden md:block absolute inset-0 bg-gradient-to-r from-[#231916]/82 via-transparent to-[#231916]/30" />
         </div>
 
+        {/* Badge discret dans un coin sur mobile pour ne pas encombrer la bannière */}
+        <a
+          href="#catalogue"
+          className="animate-hero-1 absolute top-[78px] right-4 z-20 inline-flex items-center gap-1.5 rounded-full border border-amber-200/35 bg-[#231916]/55 px-2.5 py-1 text-[10px] font-semibold tracking-wide text-amber-100 backdrop-blur-md transition-colors hover:border-amber-200/60 hover:bg-[#231916]/75 md:hidden"
+        >
+          <span
+            className="h-1.5 w-1.5 shrink-0 animate-pulse rounded-full bg-amber-300 shadow-[0_0_8px_#f59e0b]"
+            aria-hidden="true"
+          />
+          <span>{t.hero.promoCorner}</span>
+        </a>
+
         <div className="relative z-10 mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
-          <div className="flex max-w-3xl flex-col items-start gap-4 sm:gap-5">
-            {/* Barre d'accroche Hero marketing Décembre avec hover lumineux */}
+          <div className="mx-auto flex max-w-3xl flex-col items-center gap-3.5 text-center md:mx-0 md:items-start md:gap-5 md:text-left">
+            {/* Barre d'accroche Hero marketing Décembre (desktop) */}
             <a
               href="#catalogue"
-              className="animate-hero-1 inline-flex items-center gap-2 rounded-full border border-amber-300/40 bg-primary/40 px-3.5 py-2 text-[11px] font-bold tracking-wide text-[#fff3e8] backdrop-blur-md transition-all duration-200 hover:-translate-y-0.5 hover:border-amber-300 hover:bg-primary/65 hover:shadow-[0_0_26px_rgba(217,119,6,0.55)] sm:px-4 sm:text-sm"
+              className="animate-hero-1 hidden items-center gap-2 rounded-full border border-amber-300/40 bg-primary/40 px-4 py-2 text-sm font-bold tracking-wide text-[#fff3e8] backdrop-blur-md transition-all duration-200 hover:-translate-y-0.5 hover:border-amber-300 hover:bg-primary/65 hover:shadow-[0_0_26px_rgba(217,119,6,0.55)] md:inline-flex"
             >
               <span
                 className="h-2 w-2 shrink-0 animate-pulse rounded-full bg-amber-300 shadow-[0_0_10px_#f59e0b]"
@@ -226,42 +241,42 @@ export function HomePage() {
               <span>{t.hero.promoPill}</span>
             </a>
 
-            <h1 className="animate-hero-2 font-serif text-3xl font-bold leading-tight tracking-tight text-[#fff8f3] sm:text-5xl lg:text-[56px] lg:leading-[1.12]">
+            <h1 className="animate-hero-2 font-serif text-[28px] font-bold leading-[1.18] tracking-tight text-[#fff8f3] drop-shadow-[0_2px_10px_rgba(0,0,0,0.28)] sm:text-5xl lg:text-[56px] lg:leading-[1.12]">
               {t.hero.title}
             </h1>
 
-            <p className="animate-hero-3 max-w-2xl text-base leading-relaxed text-[#f2ded8]/95 sm:text-xl">
+            <p className="animate-hero-3 max-w-xl text-sm leading-relaxed text-[#f6eae5]/95 drop-shadow-[0_1px_6px_rgba(0,0,0,0.25)] sm:max-w-2xl sm:text-xl">
               {t.hero.subtitle}
             </p>
 
-            <div className="animate-hero-4 flex w-full flex-col gap-3 pt-1 sm:w-auto sm:flex-row sm:flex-wrap sm:items-center sm:gap-4">
+            <div className="animate-hero-4 flex flex-wrap items-center justify-center gap-2.5 pt-1 sm:gap-4 md:justify-start">
               <a
                 href="#catalogue"
-                className="inline-flex min-h-[50px] items-center justify-center gap-2 rounded-full bg-primary px-7 py-3 text-base font-bold text-primary-foreground btn-glow sm:px-8"
+                className="inline-flex min-h-[38px] items-center justify-center gap-1.5 rounded-full bg-primary px-4 py-2 text-xs font-bold text-primary-foreground btn-glow sm:min-h-[46px] sm:px-6 sm:py-2.5 sm:text-sm md:min-h-[50px] md:px-8 md:py-3 md:text-base"
               >
                 <span>{t.hero.ctaPrimary}</span>
-                <ArrowRight className="h-4 w-4" aria-hidden="true" />
+                <ArrowRight className="h-3.5 w-3.5 sm:h-4 sm:w-4" aria-hidden="true" />
               </a>
 
               <a
                 href="#selection-phares"
-                className="inline-flex min-h-[50px] items-center justify-center gap-2 rounded-full border border-white/30 bg-white/12 px-7 py-3 text-base font-bold text-[#fff8f3] backdrop-blur-md transition-all duration-200 hover:-translate-y-0.5 hover:border-amber-200/70 hover:bg-white/22 sm:px-8"
+                className="inline-flex min-h-[38px] items-center justify-center gap-1.5 rounded-full border border-white/30 bg-white/12 px-4 py-2 text-xs font-bold text-[#fff8f3] backdrop-blur-md transition-all duration-200 hover:-translate-y-0.5 hover:border-amber-200/70 hover:bg-white/22 sm:min-h-[46px] sm:px-6 sm:py-2.5 sm:text-sm md:min-h-[50px] md:px-8 md:py-3 md:text-base"
               >
                 {t.hero.ctaSecondary}
               </a>
             </div>
 
-            <div className="animate-hero-4 flex flex-wrap items-center gap-x-5 gap-y-2 pt-1 text-[13px] font-semibold text-[#f2ded8]/95 sm:text-sm">
+            <div className="animate-hero-4 flex flex-wrap items-center justify-center gap-x-4 gap-y-1.5 pt-1 text-xs font-semibold text-[#f6eae5]/95 sm:gap-x-5 sm:text-sm md:justify-start">
               <span className="inline-flex items-center gap-1.5">
-                <Truck className="h-4 w-4 text-amber-300" aria-hidden="true" />
+                <Truck className="h-3.5 w-3.5 shrink-0 text-amber-300 sm:h-4 sm:w-4" aria-hidden="true" />
                 {t.hero.trustFreeDelivery}
               </span>
               <span className="inline-flex items-center gap-1.5">
-                <Clock className="h-4 w-4 text-amber-300" aria-hidden="true" />
+                <Clock className="h-3.5 w-3.5 shrink-0 text-amber-300 sm:h-4 sm:w-4" aria-hidden="true" />
                 {t.hero.trustDispatch}
               </span>
               <span className="inline-flex items-center gap-1.5">
-                <ShieldCheck className="h-4 w-4 text-emerald-300" aria-hidden="true" />
+                <ShieldCheck className="h-3.5 w-3.5 shrink-0 text-emerald-300 sm:h-4 sm:w-4" aria-hidden="true" />
                 {t.hero.trustStock}
               </span>
             </div>
@@ -269,7 +284,7 @@ export function HomePage() {
 
           {/* 2. SÉLECTION PHARE DANS LE HERO */}
           <div id="selection-phares" className="animate-hero-5 mt-10 sm:mt-14 lg:mt-16">
-            <div className="mb-5 flex flex-col justify-between gap-2 sm:mb-6 sm:flex-row sm:items-end">
+            <div className="mb-5 flex flex-col items-center justify-between gap-2 text-center sm:mb-6 md:flex-row md:items-end md:text-left">
               <div>
                 <h2 className="font-serif text-2xl font-bold text-[#fff8f3] sm:text-3xl">
                   {t.hero.featuredTitle}
