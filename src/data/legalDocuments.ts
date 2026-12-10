@@ -32,7 +32,7 @@ export const LEGAL_ENTITY = {
   vatNumber: "[À compléter : Numéro de TVA intracommunautaire, ou mention TVA non applicable]",
   address: "[À compléter : Adresse complète du siège social]",
   director: "[À compléter : Nom et prénom du responsable de publication]",
-  email: "commandes@bois-premium.com",
+  email: "contact@bois-premium.com",
   phone: "[À compléter : Numéro de téléphone client]",
   siteUrl: "https://www.bois-premium.com",
 };

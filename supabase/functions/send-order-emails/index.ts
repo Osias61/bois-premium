@@ -112,9 +112,9 @@ Deno.serve(async (req) => {
     const serviceRoleKey = Deno.env.get("SUPABASE_SERVICE_ROLE_KEY") ?? "";
     const resendApiKey = Deno.env.get("RESEND_API_KEY") ?? "";
     const adminEmail =
-      Deno.env.get("ADMIN_NOTIFICATION_EMAIL") ?? "commandes@bois-premium.com";
+      Deno.env.get("ADMIN_NOTIFICATION_EMAIL") ?? "contact@bois-premium.com";
     const fromEmail =
-      Deno.env.get("FROM_EMAIL") ?? "Bois Premium <commandes@bois-premium.com>";
+      Deno.env.get("FROM_EMAIL") ?? "Bois Premium <contact@bois-premium.com>";
 
     const supabase = createClient(supabaseUrl, serviceRoleKey);
 
@@ -139,8 +139,13 @@ Deno.serve(async (req) => {
     }
 
     let sentCount = 0;
+    const errors: string[] = [];
+
     for (const log of logs) {
-      if (log.status === "sent") continue;
+      if (log.status === "sent") {
+        sentCount += 1;
+        continue;
+      }
 
       const isAdminNotification = log.email_type === "admin_notification";
       const recipient = isAdminNotification ? adminEmail : log.recipient_email;
@@ -161,7 +166,12 @@ Deno.serve(async (req) => {
         }),
       });
 
-      if (res.ok) sentCount += 1;
+      if (res.ok) {
+        sentCount += 1;
+      } else {
+        const errBody = await res.text().catch(() => `HTTP ${res.status}`);
+        errors.push(`${log.email_type}: ${errBody}`);
+      }
 
       await supabase
         .from("email_logs")
@@ -173,7 +183,12 @@ Deno.serve(async (req) => {
     }
 
     return new Response(
-      JSON.stringify({ mode: "sent", count: sentCount, adminEmail }),
+      JSON.stringify({
+        mode: errors.length === 0 ? "sent" : sentCount > 0 ? "partial" : "failed",
+        count: sentCount,
+        adminEmail,
+        errors,
+      }),
       { headers: { ...corsHeaders, "Content-Type": "application/json" } },
     );
   } catch (err) {

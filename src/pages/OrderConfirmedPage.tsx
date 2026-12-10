@@ -1,5 +1,5 @@
 import { Link, useLocation } from "react-router-dom";
-import { CheckCircle2, Mail, ShieldCheck, Truck } from "lucide-react";
+import { CheckCircle2, Mail, MapPin, PackageCheck, Receipt, Truck } from "lucide-react";
 import { SiteLayout } from "@/components/layout/SiteLayout";
 import { SeoHead } from "@/components/seo/SeoHead";
 import { Card } from "@/components/ui/Card";
@@ -19,6 +19,27 @@ export function OrderConfirmedPage() {
   const { t } = useLanguage();
   const state = (location.state ?? {}) as ConfirmationState;
 
+  const steps = [
+    {
+      num: "1",
+      emoji: "📩",
+      icon: Mail,
+      text: t.cart.nextStep1,
+    },
+    {
+      num: "2",
+      emoji: "🪵",
+      icon: PackageCheck,
+      text: t.cart.nextStep2,
+    },
+    {
+      num: "3",
+      emoji: "🚚",
+      icon: Truck,
+      text: t.cart.nextStep3,
+    },
+  ];
+
   return (
     <SiteLayout>
       <SeoHead
@@ -27,87 +48,128 @@ export function OrderConfirmedPage() {
         canonicalPath="/commande-confirmee"
         noIndex
       />
-      <div className="mx-auto max-w-2xl px-4 pt-24 pb-12 sm:px-6 sm:pt-28 sm:pb-16">
-        <Card className="p-5 sm:p-8">
-          <div className="flex flex-col items-center text-center">
-            <span className="flex h-14 w-14 items-center justify-center rounded-full bg-emerald-100 text-emerald-700">
-              <CheckCircle2 className="h-8 w-8" aria-hidden="true" />
-            </span>
-            <h1 className="mt-4 font-serif text-2xl font-extrabold text-wood sm:text-3xl">
-              {t.cart.confirmedTitle}
-              {state.customerName ? `, ${state.customerName}` : ""} !
-            </h1>
-            {state.orderNumber && (
-              <p className="mt-2.5 rounded-full bg-secondary px-4 py-1.5 font-mono text-xs font-bold text-wood sm:text-sm">
-                {t.cart.orderNumberLabel} {state.orderNumber}
+      <div className="mx-auto max-w-2xl px-4 pt-24 pb-12 sm:px-6 sm:pt-28 sm:pb-16 lg:max-w-3xl">
+        <Card className="overflow-hidden border-border/90 shadow-xl">
+          {/* En-tête chaleureux mobile-first */}
+          <div className="relative overflow-hidden bg-gradient-to-br from-wood-dark via-wood to-[#4a3123] px-5 py-7 text-center text-[#fff8f3] sm:px-8 sm:py-9">
+            <div
+              aria-hidden="true"
+              className="pointer-events-none -top-12 left-1/2 h-40 w-40 -translate-x-1/2 rounded-full bg-amber-400/20 blur-3xl absolute"
+            />
+            <div className="relative flex flex-col items-center">
+              <span className="flex h-16 w-16 items-center justify-center rounded-full border border-emerald-300/40 bg-emerald-500/20 text-emerald-300 shadow-[0_0_24px_rgba(16,185,129,0.28)]">
+                <CheckCircle2 className="h-9 w-9" aria-hidden="true" />
+              </span>
+
+              <h1 className="mt-4 font-serif text-2xl font-extrabold tracking-tight text-[#fff8f3] sm:text-3xl">
+                🎉 {t.cart.confirmedTitle}
+                {state.customerName ? `, ${state.customerName}` : ""} !
+              </h1>
+
+              {state.orderNumber && (
+                <div className="mt-3.5 inline-flex flex-wrap items-center justify-center gap-2 rounded-full border border-amber-300/35 bg-white/10 px-4 py-1.5 backdrop-blur-md">
+                  <Receipt className="h-3.5 w-3.5 text-amber-300" aria-hidden="true" />
+                  <span className="text-xs font-semibold text-[#f2ded8]">
+                    {t.cart.orderNumberLabel}
+                  </span>
+                  <span className="font-mono text-xs font-extrabold tracking-wide text-amber-200 sm:text-sm">
+                    {state.orderNumber}
+                  </span>
+                </div>
+              )}
+
+              <p className="mt-4 max-w-lg text-sm leading-relaxed font-medium text-[#f6eae5]/95 sm:text-base">
+                ✅ {t.cart.confirmedSubtitle}
               </p>
+            </div>
+          </div>
+
+          <div className="p-5 sm:p-8">
+            {/* Récapitulatif rapide montant & adresse */}
+            {(state.totalCents !== undefined || state.deliveryAddress) && (
+              <div className="grid gap-3 rounded-2xl border border-border bg-secondary/45 p-4 sm:grid-cols-2 sm:gap-4 sm:p-5">
+                {state.totalCents !== undefined && (
+                  <div className="flex flex-col justify-center rounded-xl bg-card/80 p-3.5 shadow-2xs">
+                    <span className="text-xs font-semibold text-muted-foreground">
+                      💳 {t.cart.totalConfirmedLabel}
+                    </span>
+                    <span className="mt-1 font-serif text-xl font-extrabold text-wood tabular-nums sm:text-2xl">
+                      {formatPrice(state.totalCents)}
+                    </span>
+                  </div>
+                )}
+
+                {state.deliveryAddress && (
+                  <div className="flex flex-col justify-center rounded-xl bg-card/80 p-3.5 shadow-2xs">
+                    <span className="inline-flex items-center gap-1.5 text-xs font-semibold text-muted-foreground">
+                      <MapPin className="h-3.5 w-3.5 text-primary" aria-hidden="true" />
+                      {t.cart.shippingAddressLabel}
+                    </span>
+                    <span className="mt-1 text-sm font-semibold leading-snug text-foreground">
+                      {state.deliveryAddress}
+                    </span>
+                  </div>
+                )}
+              </div>
             )}
-            <p className="mt-3 text-sm leading-relaxed text-muted-foreground">
-              {t.cart.confirmedSubtitle}
-              {state.customerEmail ? ` (${state.customerEmail})` : ""}
-            </p>
-          </div>
 
-          {(state.totalCents !== undefined || state.deliveryAddress) && (
-            <div className="mt-6 space-y-2.5 rounded-xl border border-border bg-secondary/40 p-4 text-sm">
-              {state.totalCents !== undefined && (
-                <div className="flex items-center justify-between gap-4">
-                  <span className="text-muted-foreground">{t.cart.totalConfirmedLabel}</span>
-                  <span className="font-bold text-wood tabular-nums">
-                    {formatPrice(state.totalCents)}
-                  </span>
-                </div>
-              )}
-              {state.deliveryAddress && (
-                <div className="flex flex-col gap-1 sm:flex-row sm:justify-between sm:gap-4">
-                  <span className="shrink-0 text-muted-foreground">{t.cart.shippingAddressLabel}</span>
-                  <span className="font-medium text-foreground sm:text-right">
-                    {state.deliveryAddress}
-                  </span>
-                </div>
-              )}
-            </div>
-          )}
+            {/* Étapes suivantes : Et maintenant ? */}
+            <div className="mt-6">
+              <h2 className="flex items-center gap-2 font-serif text-lg font-bold text-wood sm:text-xl">
+                <span>✨ {t.cart.nextStepsTitle}</span>
+              </h2>
 
-          <div className="mt-6 space-y-3 text-sm">
-            <h2 className="font-semibold text-foreground">{t.cart.nextStepsTitle}</h2>
-            <div className="flex items-start gap-3 rounded-lg border border-border p-3">
-              <Mail className="mt-0.5 h-4 w-4 shrink-0 text-primary" aria-hidden="true" />
-              <p className="text-muted-foreground">{t.cart.nextStep1}</p>
+              <div className="mt-3.5 grid gap-3">
+                {steps.map((step) => {
+                  const Icon = step.icon;
+                  return (
+                    <div
+                      key={step.num}
+                      className="flex items-start gap-3.5 rounded-2xl border border-border/85 bg-card p-3.5 shadow-2xs transition-colors hover:border-primary/40 sm:p-4"
+                    >
+                      <span className="flex h-9 w-9 shrink-0 items-center justify-center rounded-xl bg-secondary text-base shadow-2xs sm:h-10 sm:w-10">
+                        <span aria-hidden="true">{step.emoji}</span>
+                      </span>
+                      <div className="min-w-0 flex-1 pt-0.5">
+                        <div className="flex items-center gap-1.5 text-[11px] font-bold uppercase tracking-wider text-primary">
+                          <Icon className="h-3.5 w-3.5" aria-hidden="true" />
+                          <span>Étape {step.num}</span>
+                        </div>
+                        <p className="mt-0.5 text-sm leading-relaxed font-medium text-foreground">
+                          {step.text}
+                        </p>
+                      </div>
+                    </div>
+                  );
+                })}
+              </div>
             </div>
-            <div className="flex items-start gap-3 rounded-lg border border-border p-3">
-              <ShieldCheck className="mt-0.5 h-4 w-4 shrink-0 text-primary" aria-hidden="true" />
-              <p className="text-muted-foreground">{t.cart.nextStep2}</p>
-            </div>
-            <div className="flex items-start gap-3 rounded-lg border border-border p-3">
-              <Truck className="mt-0.5 h-4 w-4 shrink-0 text-primary" aria-hidden="true" />
-              <p className="text-muted-foreground">{t.cart.nextStep3}</p>
-            </div>
-          </div>
 
-          <div className="mt-7 flex flex-col justify-center gap-2.5 sm:mt-8 sm:flex-row sm:flex-wrap sm:gap-3">
-            <Link
-              to={
-                state.orderNumber && state.customerEmail
-                  ? `/suivi-commande?order=${encodeURIComponent(state.orderNumber)}&email=${encodeURIComponent(state.customerEmail)}`
-                  : "/suivi-commande"
-              }
-              className="inline-flex min-h-11 w-full items-center justify-center rounded-full border border-border bg-card px-5 text-sm font-bold text-foreground hover:bg-muted sm:w-auto"
-            >
-              {t.cart.trackMyOrder}
-            </Link>
-            <Link
-              to="/compte"
-              className="inline-flex min-h-11 w-full items-center justify-center rounded-full border border-primary/35 bg-secondary px-5 text-sm font-bold text-wood hover:bg-secondary/80 sm:w-auto"
-            >
-              {t.cart.saveAccount}
-            </Link>
-            <Link
-              to="/"
-              className="btn-glow inline-flex min-h-11 w-full items-center justify-center rounded-full bg-primary px-6 text-sm font-bold text-primary-foreground sm:w-auto"
-            >
-              {t.cart.backHome}
-            </Link>
+            {/* Actions mobile-first & tablette */}
+            <div className="mt-7 grid gap-2.5 sm:mt-8 sm:grid-cols-3 sm:gap-3">
+              <Link
+                to={
+                  state.orderNumber && state.customerEmail
+                    ? `/suivi-commande?order=${encodeURIComponent(state.orderNumber)}&email=${encodeURIComponent(state.customerEmail)}`
+                    : "/suivi-commande"
+                }
+                className="inline-flex min-h-11 items-center justify-center rounded-full border border-border bg-card px-4 text-center text-sm font-bold text-foreground transition-colors hover:bg-muted"
+              >
+                {t.cart.trackMyOrder}
+              </Link>
+              <Link
+                to="/compte"
+                className="inline-flex min-h-11 items-center justify-center rounded-full border border-primary/35 bg-secondary px-4 text-center text-sm font-bold text-wood transition-colors hover:bg-secondary/80"
+              >
+                {t.cart.saveAccount}
+              </Link>
+              <Link
+                to="/"
+                className="btn-glow inline-flex min-h-11 items-center justify-center rounded-full bg-primary px-5 text-center text-sm font-bold text-primary-foreground"
+              >
+                {t.cart.backHome}
+              </Link>
+            </div>
           </div>
         </Card>
       </div>

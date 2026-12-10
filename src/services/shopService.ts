@@ -837,10 +837,14 @@ export async function createCustomerOrder(
       status: OrderStatus;
     };
 
-    // Déclenche optionnellement l'Edge Function si déployée (sinon les email_logs sont déjà en base)
-    supabase.functions
-      .invoke("send-order-emails", { body: { orderId: result.order_id } })
-      .catch(() => {});
+    // Déclenche l'Edge Function d'envoi automatique (non bloquant pour la confirmation client)
+    try {
+      await supabase.functions.invoke("send-order-emails", {
+        body: { orderId: result.order_id },
+      });
+    } catch {
+      // Les email_logs restent tracés en base en cas d'indisponibilité temporaire
+    }
 
     return {
       orderId: result.order_id,
