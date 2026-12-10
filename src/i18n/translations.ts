@@ -54,6 +54,7 @@ export interface TranslationDictionary {
     trackOrder: string;
     faq: string;
     gallery: string;
+    contact: string;
     account: string;
     cart: string;
     orderNow: string;
@@ -297,6 +298,50 @@ export interface TranslationDictionary {
     copyright: string;
     deliveryFooterNote: string;
   };
+  contact: {
+    seoTitle: string;
+    seoDescription: string;
+    eyebrow: string;
+    title: string;
+    subtitle: string;
+    infoTitle: string;
+    infoSubtitle: string;
+    phoneLabel: string;
+    phoneHours: string;
+    emailLabel: string;
+    emailDelay: string;
+    addressLabel: string;
+    deliveryZoneLabel: string;
+    deliveryZoneValue: string;
+    scheduleLabel: string;
+    scheduleValue: string;
+    quickLinksTitle: string;
+    quickTrack: string;
+    quickFaq: string;
+    formTitle: string;
+    formSubtitle: string;
+    fieldName: string;
+    placeholderName: string;
+    fieldEmail: string;
+    fieldPhone: string;
+    fieldOrderNumber: string;
+    fieldSubject: string;
+    subjectAdvice: string;
+    subjectOrder: string;
+    subjectQuote: string;
+    subjectDelivery: string;
+    subjectOther: string;
+    fieldMessage: string;
+    placeholderMessage: string;
+    submitBtn: string;
+    errName: string;
+    errEmail: string;
+    errMessage: string;
+    sentTitle: string;
+    sentDesc: string;
+    sendAnother: string;
+    toastSuccess: string;
+  };
 }
 
 const fr: TranslationDictionary = {
@@ -316,6 +361,7 @@ const fr: TranslationDictionary = {
     trackOrder: "Suivi de commande",
     faq: "FAQ",
     gallery: "Galerie",
+    contact: "Contact",
     account: "Compte",
     cart: "Panier",
     orderNow: "Commander",
@@ -661,6 +707,54 @@ const fr: TranslationDictionary = {
     copyright: "Bois Premium — Tous droits réservés.",
     deliveryFooterNote: "Livraison offerte en France, Belgique, Allemagne et Norvège.",
   },
+  contact: {
+    seoTitle: "Contact & Devis bois de chauffage",
+    seoDescription:
+      "Contactez l'équipe Bois Premium pour vos questions sur nos palettes de bois de chauffage, bois compressé, livraisons gratuites et suivi de commande.",
+    eyebrow: "Service client & conseils bois",
+    title: "Contactez Bois Premium",
+    subtitle:
+      "Une question sur nos essences, le choix entre bûches fendues et bois compressé, ou le suivi de votre livraison gratuite ? Notre équipe vous répond rapidement.",
+    infoTitle: "Nos coordonnées",
+    infoSubtitle: "Conseillers spécialisés en bois de chauffage et bois densifié",
+    phoneLabel: "Téléphone",
+    phoneHours: "Lun – Ven : 8h30 – 18h30 • Sam : 9h00 – 13h00",
+    emailLabel: "Email commandes & SAV",
+    emailDelay: "Réponse moyenne sous 24 h ouvrées",
+    addressLabel: "Plateforme logistique",
+    deliveryZoneLabel: "Zones desservies (Livraison offerte)",
+    deliveryZoneValue:
+      "France, Belgique, Allemagne et Norvège — expédition sous 48 h ouvrées sur rendez-vous (3 à 5 jours ouvrés).",
+    scheduleLabel: "Préparation & expéditions",
+    scheduleValue: "Du lundi au samedi, palettes filmées et protégées contre l'humidité.",
+    quickLinksTitle: "Accès rapides",
+    quickTrack: "Suivre ma commande en ligne",
+    quickFaq: "Consulter la FAQ",
+    formTitle: "Envoyer un message",
+    formSubtitle: "Précisez votre besoin ou votre numéro de commande pour un traitement prioritaire.",
+    fieldName: "Nom complet",
+    placeholderName: "Jean Dupont",
+    fieldEmail: "Adresse email",
+    fieldPhone: "Téléphone (optionnel)",
+    fieldOrderNumber: "N° de commande (optionnel)",
+    fieldSubject: "Sujet de votre demande",
+    subjectAdvice: "Conseil choix bois de chauffage / bois compressé",
+    subjectOrder: "Suivi ou modification de commande",
+    subjectQuote: "Demande de devis multi-palettes",
+    subjectDelivery: "Rendez-vous & accès livraison",
+    subjectOther: "Autre demande",
+    fieldMessage: "Votre message",
+    placeholderMessage: "Indiquez la longueur souhaitée, votre code postal ou votre question...",
+    submitBtn: "Envoyer le message",
+    errName: "Veuillez saisir votre nom complet.",
+    errEmail: "Veuillez saisir une adresse email valide.",
+    errMessage: "Veuillez détailler votre message (10 caractères minimum).",
+    sentTitle: "Message envoyé avec succès",
+    sentDesc:
+      "Merci pour votre message. Un conseiller Bois Premium vous répondra par email dans les plus brefs délais.",
+    sendAnother: "Envoyer un autre message",
+    toastSuccess: "Votre message a bien été envoyé !",
+  },
 };
 
 const de: TranslationDictionary = {
@@ -680,6 +774,7 @@ const de: TranslationDictionary = {
     trackOrder: "Sendungsverfolgung",
     faq: "FAQ",
     gallery: "Galerie",
+    contact: "Kontakt",
     account: "Konto",
     cart: "Warenkorb",
     orderNow: "Bestellen",
@@ -1021,6 +1116,54 @@ const de: TranslationDictionary = {
     copyright: "Bois Premium — Alle Rechte vorbehalten.",
     deliveryFooterNote: "Kostenlose Lieferung nach Frankreich, Belgien, Deutschland und Norwegen.",
   },
+  contact: {
+    seoTitle: "Kontakt & Brennholz-Beratung",
+    seoDescription:
+      "Kontaktieren Sie Bois Premium für Fragen zu Brennholzpaletten, Holzbriketts, kostenloser Lieferung und Bestellstatus.",
+    eyebrow: "Kundenservice & Holzberatung",
+    title: "Kontaktieren Sie Bois Premium",
+    subtitle:
+      "Fragen zu unseren Holzarten, zur Wahl zwischen Scheitholz und Holzbriketts oder zu Ihrer kostenlosen Lieferung? Unser Team antwortet Ihnen schnell.",
+    infoTitle: "Unsere Kontaktdaten",
+    infoSubtitle: "Spezialisierte Berater für Brennholz und Holzbriketts",
+    phoneLabel: "Telefon",
+    phoneHours: "Mo – Fr: 08:30 – 18:30 • Sa: 09:00 – 13:00",
+    emailLabel: "E-Mail Bestellungen & Service",
+    emailDelay: "Durchschnittliche Antwort innerhalb von 24 Werkstunden",
+    addressLabel: "Logistikzentrum",
+    deliveryZoneLabel: "Liefergebiete (Gratis Versand)",
+    deliveryZoneValue:
+      "Deutschland, Frankreich, Belgien und Norwegen — Versand innerhalb von 48 Werkstunden mit Terminlieferung (3–5 Werktage).",
+    scheduleLabel: "Vorbereitung & Versand",
+    scheduleValue: "Montag bis Samstag, wettergeschützt auf Paletten verpackt.",
+    quickLinksTitle: "Schnellzugriff",
+    quickTrack: "Meine Bestellung verfolgen",
+    quickFaq: "Häufige Fragen (FAQ)",
+    formTitle: "Nachricht senden",
+    formSubtitle: "Geben Sie Ihr Anliegen oder Ihre Bestellnummer für eine schnelle Bearbeitung an.",
+    fieldName: "Vollständiger Name",
+    placeholderName: "Max Mustermann",
+    fieldEmail: "E-Mail-Adresse",
+    fieldPhone: "Telefon (optional)",
+    fieldOrderNumber: "Bestellnummer (optional)",
+    fieldSubject: "Betreff Ihrer Anfrage",
+    subjectAdvice: "Beratung Brennholz / Holzbriketts",
+    subjectOrder: "Bestellstatus oder Änderung",
+    subjectQuote: "Angebot für mehrere Paletten",
+    subjectDelivery: "Liefertermin & Zufahrt",
+    subjectOther: "Sonstiges Anliegen",
+    fieldMessage: "Ihre Nachricht",
+    placeholderMessage: "Nennen Sie die gewünschte Scheitlänge, Ihre PLZ oder Ihre Frage...",
+    submitBtn: "Nachricht senden",
+    errName: "Bitte geben Sie Ihren vollständigen Namen an.",
+    errEmail: "Bitte geben Sie eine gültige E-Mail-Adresse ein.",
+    errMessage: "Bitte beschreiben Sie Ihr Anliegen (mind. 10 Zeichen).",
+    sentTitle: "Nachricht erfolgreich gesendet",
+    sentDesc:
+      "Vielen Dank für Ihre Nachricht. Ein Berater von Bois Premium wird Ihnen schnellstmöglich per E-Mail antworten.",
+    sendAnother: "Weitere Nachricht senden",
+    toastSuccess: "Ihre Nachricht wurde gesendet!",
+  },
 };
 
 const nb: TranslationDictionary = {
@@ -1040,6 +1183,7 @@ const nb: TranslationDictionary = {
     trackOrder: "Spor bestilling",
     faq: "FAQ",
     gallery: "Galleri",
+    contact: "Kontakt",
     account: "Konto",
     cart: "Handlekurv",
     orderNow: "Bestill",
@@ -1378,6 +1522,54 @@ const nb: TranslationDictionary = {
     manageCookies: "Administrer cookies",
     copyright: "Bois Premium — Alle rettigheter forbeholdt.",
     deliveryFooterNote: "Gratis levering i Norge, Frankrike, Belgia og Tyskland.",
+  },
+  contact: {
+    seoTitle: "Kontakt & Vedsupport",
+    seoDescription:
+      "Kontakt Bois Premium for spørsmål om vedpaller, komprimert ved, gratis levering og ordresporing.",
+    eyebrow: "Kundeservice & Rådgivning",
+    title: "Kontakt Bois Premium",
+    subtitle:
+      "Spørsmål om tresorter, valg mellom kløyvd ved og briketter, eller gratis levering? Vårt team hjelper deg raskt.",
+    infoTitle: "Kontaktinformasjon",
+    infoSubtitle: "Rådgivere spesialisert på ovnstørket ved og briketter",
+    phoneLabel: "Telefon",
+    phoneHours: "Man – Fre: 08:30 – 18:30 • Lør: 09:00 – 13:00",
+    emailLabel: "E-post bestillinger & support",
+    emailDelay: "Gjennomsnittlig svartid innen 24 virketimer",
+    addressLabel: "Logistikksenter",
+    deliveryZoneLabel: "Leveringsområder (Gratis frakt)",
+    deliveryZoneValue:
+      "Norge, Frankrike, Belgia og Tyskland — sendes innen 48 virketimer med avtalt levering (3–5 virkedager).",
+    scheduleLabel: "Klargjøring & utsending",
+    scheduleValue: "Mandag til lørdag, pakket på pall og beskyttet mot fuktighet.",
+    quickLinksTitle: "Hurtiglenker",
+    quickTrack: "Spor min bestilling",
+    quickFaq: "Se ofte stilte spørsmål (FAQ)",
+    formTitle: "Send en melding",
+    formSubtitle: "Oppgi hva saken gjelder eller ordrenummeret ditt for rask oppfølging.",
+    fieldName: "Fullt navn",
+    placeholderName: "Ola Nordmann",
+    fieldEmail: "E-postadresse",
+    fieldPhone: "Telefon (valgfritt)",
+    fieldOrderNumber: "Ordrenummer (valgfritt)",
+    fieldSubject: "Emne for henvendelsen",
+    subjectAdvice: "Råd om ved eller briketter",
+    subjectOrder: "Ordresporing eller endring",
+    subjectQuote: "Tilbud på flere paller",
+    subjectDelivery: "Leveringsavtale og adkomst",
+    subjectOther: "Annen henvendelse",
+    fieldMessage: "Din melding",
+    placeholderMessage: "Oppgi ønsket lengde, postnummer eller spørsmålet ditt...",
+    submitBtn: "Send melding",
+    errName: "Vennligst oppgi fullt navn.",
+    errEmail: "Vennligst oppgi en gyldig e-postadresse.",
+    errMessage: "Vennligst skriv en melding på minst 10 tegn.",
+    sentTitle: "Melding sendt",
+    sentDesc:
+      "Takk for henvendelsen. En rådgiver fra Bois Premium svarer deg på e-post så snart som mulig.",
+    sendAnother: "Send en ny melding",
+    toastSuccess: "Meldingen din er sendt!",
   },
 };
 

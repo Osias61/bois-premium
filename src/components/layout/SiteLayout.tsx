@@ -7,8 +7,8 @@ import {
   Cookie,
   Flame,
   Globe,
-  HelpCircle,
   Layers,
+  Mail,
   Menu,
   Package,
   ShoppingBag,
@@ -102,8 +102,8 @@ export function SiteLayout({ children }: { children: ReactNode }) {
 
   const secondaryNavLinks = [
     { to: "/suivi-commande", label: t.nav.trackOrder, icon: Package },
-    { to: "/faq", label: t.nav.faq, icon: HelpCircle },
     { to: "/galerie", label: t.nav.gallery, icon: Camera },
+    { to: "/contact", label: t.nav.contact, icon: Mail },
   ];
 
   return (
@@ -140,7 +140,7 @@ export function SiteLayout({ children }: { children: ReactNode }) {
               </div>
             </Link>
 
-            {/* Navigation desktop — Catalogue (déroulant 2 catégories) + Suivi + FAQ + Galerie */}
+            {/* Navigation desktop — Catalogue + Suivi + Galerie + Contact */}
             <div className="hidden items-center gap-1 lg:flex">
               <div ref={dropdownRef} className="relative">
                 <button
@@ -242,8 +242,54 @@ export function SiteLayout({ children }: { children: ReactNode }) {
               })}
             </div>
 
-            {/* Langue (menu déroulant planète + drapeau) + Compte + Panier + CTA Commander + Menu mobile */}
+            {/* Compte (icône seule) + Panier + Langue + Menu mobile */}
             <div className="flex shrink-0 items-center gap-1.5 sm:gap-2">
+              <Link
+                to="/compte"
+                title={
+                  isConnected
+                    ? `${t.nav.account} (${account?.fullName || account?.email})`
+                    : t.nav.account
+                }
+                aria-label={
+                  isConnected
+                    ? `${t.nav.account} (${account?.fullName || account?.email})`
+                    : t.nav.account
+                }
+                className={cn(
+                  "relative inline-flex h-10 w-10 items-center justify-center rounded-full border shadow-xs transition-all duration-200 hover:-translate-y-0.5 active:scale-95 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring",
+                  location.pathname === "/compte"
+                    ? "border-wood bg-wood text-wood-foreground"
+                    : "border-border bg-card text-foreground hover:border-primary/50 hover:bg-secondary",
+                )}
+              >
+                <User
+                  className={cn(
+                    "h-4 w-4",
+                    location.pathname === "/compte" ? "text-amber-300" : "text-primary",
+                  )}
+                  aria-hidden="true"
+                />
+                {isConnected && (
+                  <span
+                    className="absolute top-1.5 right-1.5 h-2 w-2 rounded-full bg-accent"
+                    aria-hidden="true"
+                  />
+                )}
+              </Link>
+
+              <Link
+                to="/panier"
+                title={t.nav.cart}
+                aria-label={`${t.nav.cart} (${totalCount})`}
+                className="relative inline-flex h-10 w-10 items-center justify-center rounded-full border border-border bg-card text-foreground shadow-xs transition-all duration-200 hover:-translate-y-0.5 hover:border-primary/50 hover:bg-secondary active:scale-95 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
+              >
+                <ShoppingBag className="h-4 w-4 text-wood" aria-hidden="true" />
+                <span className="absolute -top-1 -right-1 inline-flex h-5 min-w-5 items-center justify-center rounded-full bg-accent px-1 font-mono text-[11px] font-bold text-accent-foreground tabular-nums shadow-xs">
+                  {totalCount}
+                </span>
+              </Link>
+
               <div ref={langDropdownRef} className="relative">
                 <button
                   type="button"
@@ -311,58 +357,6 @@ export function SiteLayout({ children }: { children: ReactNode }) {
                   </div>
                 )}
               </div>
-
-              <Link
-                to="/compte"
-                aria-label={
-                  isConnected
-                    ? `${t.nav.account} (${account?.fullName || account?.email})`
-                    : t.nav.account
-                }
-                className={cn(
-                  "relative inline-flex h-10 items-center gap-1.5 rounded-full border px-2.5 text-sm font-bold shadow-xs transition-all duration-200 hover:-translate-y-0.5 active:scale-95 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring sm:px-3.5",
-                  location.pathname === "/compte"
-                    ? "border-wood bg-wood text-wood-foreground"
-                    : "border-border bg-card text-foreground hover:border-primary/50 hover:bg-secondary",
-                )}
-              >
-                <User
-                  className={cn(
-                    "h-4 w-4",
-                    location.pathname === "/compte" ? "text-amber-300" : "text-primary",
-                  )}
-                  aria-hidden="true"
-                />
-                <span className="hidden xl:inline max-w-20 truncate">
-                  {isConnected && account?.fullName
-                    ? account.fullName.split(" ")[0]
-                    : t.nav.account}
-                </span>
-                {isConnected && (
-                  <span
-                    className="h-2 w-2 rounded-full bg-accent"
-                    aria-hidden="true"
-                  />
-                )}
-              </Link>
-
-              <Link
-                to="/panier"
-                aria-label={`${t.nav.cart} (${totalCount})`}
-                className="relative inline-flex h-10 w-10 items-center justify-center rounded-full border border-border bg-card text-foreground shadow-xs transition-all duration-200 hover:-translate-y-0.5 hover:border-primary/50 hover:bg-secondary active:scale-95 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
-              >
-                <ShoppingBag className="h-4 w-4 text-wood" aria-hidden="true" />
-                <span className="absolute -top-1 -right-1 inline-flex h-5 min-w-5 items-center justify-center rounded-full bg-accent px-1 font-mono text-[11px] font-bold text-accent-foreground tabular-nums shadow-xs">
-                  {totalCount}
-                </span>
-              </Link>
-
-              <a
-                href={isHome ? "#catalogue" : "/#catalogue"}
-                className="hidden sm:inline-flex items-center justify-center rounded-full bg-primary px-4 py-2.5 text-sm font-bold text-primary-foreground btn-glow active:scale-95 xl:px-5 xl:text-[15px]"
-              >
-                {t.nav.orderNow}
-              </a>
 
               <button
                 type="button"
@@ -564,6 +558,11 @@ export function SiteLayout({ children }: { children: ReactNode }) {
                 <li>
                   <Link to="/galerie" className="transition-colors hover:text-primary">
                     {t.nav.gallery}
+                  </Link>
+                </li>
+                <li>
+                  <Link to="/contact" className="transition-colors hover:text-primary">
+                    {t.nav.contact}
                   </Link>
                 </li>
                 <li>

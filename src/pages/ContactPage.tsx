@@ -1,0 +1,346 @@
+import { useState, type FormEvent } from "react";
+import { Link } from "react-router-dom";
+import {
+  CheckCircle2,
+  Clock,
+  HelpCircle,
+  Mail,
+  MapPin,
+  Package,
+  Phone,
+  Send,
+  Truck,
+} from "lucide-react";
+import { SiteLayout } from "@/components/layout/SiteLayout";
+import { SeoHead } from "@/components/seo/SeoHead";
+import { Badge } from "@/components/ui/Badge";
+import { Button } from "@/components/ui/Button";
+import { Card } from "@/components/ui/Card";
+import { FormField, Input, Textarea } from "@/components/ui/Input";
+import { useCustomerAccount } from "@/context/CustomerAccountContext";
+import { useLanguage } from "@/context/LanguageContext";
+import { useToast } from "@/context/ToastContext";
+
+interface ContactFormValues {
+  fullName: string;
+  email: string;
+  phone: string;
+  subject: string;
+  orderNumber: string;
+  message: string;
+}
+
+type ContactErrors = Partial<Record<keyof ContactFormValues, string>>;
+
+export function ContactPage() {
+  const { account } = useCustomerAccount();
+  const { t } = useLanguage();
+  const { showToast } = useToast();
+
+  const [values, setValues] = useState<ContactFormValues>({
+    fullName: account?.fullName ?? "",
+    email: account?.email ?? "",
+    phone: "",
+    subject: "advice",
+    orderNumber: "",
+    message: "",
+  });
+  const [errors, setErrors] = useState<ContactErrors>({});
+  const [isSubmitting, setIsSubmitting] = useState(false);
+  const [isSent, setIsSent] = useState(false);
+
+  const handleChange = (field: keyof ContactFormValues, value: string) => {
+    setValues((prev) => ({ ...prev, [field]: value }));
+    if (errors[field]) {
+      setErrors((prev) => ({ ...prev, [field]: undefined }));
+    }
+  };
+
+  const validate = (): ContactErrors => {
+    const next: ContactErrors = {};
+    if (values.fullName.trim().length < 2) {
+      next.fullName = t.contact.errName;
+    }
+    if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(values.email.trim())) {
+      next.email = t.contact.errEmail;
+    }
+    if (values.message.trim().length < 10) {
+      next.message = t.contact.errMessage;
+    }
+    return next;
+  };
+
+  const handleSubmit = (e: FormEvent) => {
+    e.preventDefault();
+    const validationErrors = validate();
+    if (Object.keys(validationErrors).length > 0) {
+      setErrors(validationErrors);
+      return;
+    }
+
+    setIsSubmitting(true);
+    window.setTimeout(() => {
+      setIsSubmitting(false);
+      setIsSent(true);
+      showToast(t.contact.toastSuccess);
+    }, 300);
+  };
+
+  const handleReset = () => {
+    setValues((prev) => ({
+      ...prev,
+      orderNumber: "",
+      message: "",
+    }));
+    setIsSent(false);
+  };
+
+  return (
+    <SiteLayout>
+      <SeoHead
+        title={`${t.contact.seoTitle} — Bois Premium`}
+        description={t.contact.seoDescription}
+        canonicalPath="/contact"
+      />
+
+      <div className="mx-auto max-w-6xl px-4 py-8 sm:px-6 sm:py-12">
+        <div className="max-w-3xl">
+          <Badge variant="secondary">{t.contact.eyebrow}</Badge>
+          <h1 className="mt-3 font-serif text-3xl font-extrabold tracking-tight text-wood sm:text-4xl">
+            {t.contact.title}
+          </h1>
+          <p className="mt-3 text-base leading-relaxed text-muted-foreground sm:text-lg">
+            {t.contact.subtitle}
+          </p>
+        </div>
+
+        <div className="mt-8 grid gap-8 lg:grid-cols-12 lg:items-start">
+          {/* Coordonnées & informations pratiques */}
+          <div className="space-y-4 lg:col-span-5">
+            <Card className="p-5 sm:p-6">
+              <h2 className="font-serif text-xl font-bold text-wood">
+                {t.contact.infoTitle}
+              </h2>
+              <p className="mt-1 text-sm text-muted-foreground">
+                {t.contact.infoSubtitle}
+              </p>
+
+              <div className="mt-5 space-y-4 text-sm">
+                <div className="flex items-start gap-3">
+                  <span className="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl bg-primary/10 text-primary">
+                    <Phone className="h-4 w-4" aria-hidden="true" />
+                  </span>
+                  <div>
+                    <p className="font-bold text-foreground">{t.contact.phoneLabel}</p>
+                    <p className="font-mono font-semibold text-primary">+33 1 86 95 42 10</p>
+                    <p className="text-xs text-muted-foreground">{t.contact.phoneHours}</p>
+                  </div>
+                </div>
+
+                <div className="flex items-start gap-3">
+                  <span className="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl bg-primary/10 text-primary">
+                    <Mail className="h-4 w-4" aria-hidden="true" />
+                  </span>
+                  <div>
+                    <p className="font-bold text-foreground">{t.contact.emailLabel}</p>
+                    <a
+                      href="mailto:commandes@bois-premium.fr"
+                      className="font-mono font-semibold text-primary hover:underline"
+                    >
+                      commandes@bois-premium.fr
+                    </a>
+                    <p className="text-xs text-muted-foreground">{t.contact.emailDelay}</p>
+                  </div>
+                </div>
+
+                <div className="flex items-start gap-3">
+                  <span className="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl bg-primary/10 text-primary">
+                    <MapPin className="h-4 w-4" aria-hidden="true" />
+                  </span>
+                  <div>
+                    <p className="font-bold text-foreground">{t.contact.addressLabel}</p>
+                    <p className="text-muted-foreground">
+                      Zone Logistique des Chênes, 14 Allée Forestière
+                    </p>
+                    <p className="text-muted-foreground">69100 Villeurbanne — France</p>
+                  </div>
+                </div>
+
+                <div className="flex items-start gap-3">
+                  <span className="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl bg-accent/15 text-accent">
+                    <Truck className="h-4 w-4" aria-hidden="true" />
+                  </span>
+                  <div>
+                    <p className="font-bold text-foreground">{t.contact.deliveryZoneLabel}</p>
+                    <p className="text-muted-foreground">{t.contact.deliveryZoneValue}</p>
+                  </div>
+                </div>
+
+                <div className="flex items-start gap-3">
+                  <span className="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl bg-secondary text-wood">
+                    <Clock className="h-4 w-4" aria-hidden="true" />
+                  </span>
+                  <div>
+                    <p className="font-bold text-foreground">{t.contact.scheduleLabel}</p>
+                    <p className="text-muted-foreground">{t.contact.scheduleValue}</p>
+                  </div>
+                </div>
+              </div>
+            </Card>
+
+            <Card className="bg-secondary/50 p-5">
+              <h3 className="text-sm font-bold uppercase tracking-wide text-wood">
+                {t.contact.quickLinksTitle}
+              </h3>
+              <div className="mt-3 grid gap-2.5 sm:grid-cols-2 lg:grid-cols-1">
+                <Link
+                  to="/suivi-commande"
+                  className="flex items-center gap-2.5 rounded-xl border border-border bg-card px-3.5 py-2.5 text-sm font-semibold text-foreground transition-colors hover:border-primary/50 hover:text-primary"
+                >
+                  <Package className="h-4 w-4 shrink-0 text-primary" aria-hidden="true" />
+                  {t.contact.quickTrack}
+                </Link>
+                <Link
+                  to="/faq"
+                  className="flex items-center gap-2.5 rounded-xl border border-border bg-card px-3.5 py-2.5 text-sm font-semibold text-foreground transition-colors hover:border-primary/50 hover:text-primary"
+                >
+                  <HelpCircle className="h-4 w-4 shrink-0 text-primary" aria-hidden="true" />
+                  {t.contact.quickFaq}
+                </Link>
+              </div>
+            </Card>
+          </div>
+
+          {/* Formulaire de contact */}
+          <div className="lg:col-span-7">
+            <Card className="p-5 sm:p-8">
+              <h2 className="font-serif text-xl font-bold text-wood sm:text-2xl">
+                {t.contact.formTitle}
+              </h2>
+              <p className="mt-1 text-sm text-muted-foreground">
+                {t.contact.formSubtitle}
+              </p>
+
+              {isSent ? (
+                <div className="mt-6 rounded-2xl border border-accent/40 bg-accent/10 p-6 text-center">
+                  <CheckCircle2
+                    className="mx-auto h-10 w-10 text-accent"
+                    aria-hidden="true"
+                  />
+                  <h3 className="mt-3 font-serif text-xl font-bold text-foreground">
+                    {t.contact.sentTitle}
+                  </h3>
+                  <p className="mt-2 text-sm leading-relaxed text-muted-foreground">
+                    {t.contact.sentDesc}
+                  </p>
+                  <Button
+                    type="button"
+                    variant="outline"
+                    onClick={handleReset}
+                    className="mt-5"
+                  >
+                    {t.contact.sendAnother}
+                  </Button>
+                </div>
+              ) : (
+                <form onSubmit={handleSubmit} noValidate className="mt-6 space-y-4">
+                  <div className="grid gap-4 sm:grid-cols-2">
+                    <FormField
+                      id="contact-name"
+                      label={t.contact.fieldName}
+                      required
+                      error={errors.fullName}
+                    >
+                      <Input
+                        id="contact-name"
+                        value={values.fullName}
+                        onChange={(e) => handleChange("fullName", e.target.value)}
+                        placeholder={t.contact.placeholderName}
+                      />
+                    </FormField>
+
+                    <FormField
+                      id="contact-email"
+                      label={t.contact.fieldEmail}
+                      required
+                      error={errors.email}
+                    >
+                      <Input
+                        id="contact-email"
+                        type="email"
+                        value={values.email}
+                        onChange={(e) => handleChange("email", e.target.value)}
+                        placeholder="nom@exemple.fr"
+                      />
+                    </FormField>
+                  </div>
+
+                  <div className="grid gap-4 sm:grid-cols-2">
+                    <FormField id="contact-phone" label={t.contact.fieldPhone}>
+                      <Input
+                        id="contact-phone"
+                        type="tel"
+                        value={values.phone}
+                        onChange={(e) => handleChange("phone", e.target.value)}
+                        placeholder="+33 6 12 34 56 78"
+                      />
+                    </FormField>
+
+                    <FormField id="contact-order" label={t.contact.fieldOrderNumber}>
+                      <Input
+                        id="contact-order"
+                        value={values.orderNumber}
+                        onChange={(e) => handleChange("orderNumber", e.target.value)}
+                        placeholder="BP-20261209-XXXXX"
+                      />
+                    </FormField>
+                  </div>
+
+                  <FormField id="contact-subject" label={t.contact.fieldSubject} required>
+                    <select
+                      id="contact-subject"
+                      value={values.subject}
+                      onChange={(e) => handleChange("subject", e.target.value)}
+                      className="flex h-11 w-full rounded-lg border border-input bg-card px-3 py-2 text-sm text-foreground ring-offset-background focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
+                    >
+                      <option value="advice">{t.contact.subjectAdvice}</option>
+                      <option value="order">{t.contact.subjectOrder}</option>
+                      <option value="quote">{t.contact.subjectQuote}</option>
+                      <option value="delivery">{t.contact.subjectDelivery}</option>
+                      <option value="other">{t.contact.subjectOther}</option>
+                    </select>
+                  </FormField>
+
+                  <FormField
+                    id="contact-message"
+                    label={t.contact.fieldMessage}
+                    required
+                    error={errors.message}
+                  >
+                    <Textarea
+                      id="contact-message"
+                      rows={5}
+                      value={values.message}
+                      onChange={(e) => handleChange("message", e.target.value)}
+                      placeholder={t.contact.placeholderMessage}
+                    />
+                  </FormField>
+
+                  <Button
+                    type="submit"
+                    size="lg"
+                    isLoading={isSubmitting}
+                    className="w-full sm:w-auto"
+                  >
+                    <Send className="h-4 w-4" aria-hidden="true" />
+                    {t.contact.submitBtn}
+                  </Button>
+                </form>
+              )}
+            </Card>
+          </div>
+        </div>
+      </div>
+    </SiteLayout>
+  );
+}

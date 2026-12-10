@@ -32,6 +32,9 @@ const TrackOrderPage = lazy(() =>
 const FaqPage = lazy(() =>
   import("@/pages/FaqPage").then((m) => ({ default: m.FaqPage })),
 );
+const ContactPage = lazy(() =>
+  import("@/pages/ContactPage").then((m) => ({ default: m.ContactPage })),
+);
 const AccountPage = lazy(() =>
   import("@/pages/AccountPage").then((m) => ({ default: m.AccountPage })),
 );
@@ -73,6 +76,7 @@ export function App() {
       void import("@/pages/GalleryPage");
       void import("@/pages/TrackOrderPage");
       void import("@/pages/FaqPage");
+      void import("@/pages/ContactPage");
     };
     const w = window as Window & {
       requestIdleCallback?: (cb: () => void, opts?: { timeout: number }) => number;
@@ -108,6 +112,7 @@ export function App() {
                       <Route path="/galerie" element={<GalleryPage />} />
                       <Route path="/suivi-commande" element={<TrackOrderPage />} />
                       <Route path="/faq" element={<FaqPage />} />
+                      <Route path="/contact" element={<ContactPage />} />
                       <Route path="/compte" element={<AccountPage />} />
 
                       <Route
