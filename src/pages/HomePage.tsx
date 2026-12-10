@@ -437,38 +437,19 @@ export function HomePage() {
       {/* 3. FORMATS ET ESSENCES POUR CHAQUE FOYER */}
       <section id="catalogue" className="bg-background py-12 sm:py-16 lg:py-24">
         <div className="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
-          <div className="mb-6 flex flex-col justify-between gap-5 sm:mb-8 lg:flex-row lg:items-end">
+          <div className="mb-6 flex flex-col items-center justify-between gap-4 text-center sm:mb-8 md:flex-row md:items-end md:text-left">
             <div className="max-w-2xl">
-              <h2 className="font-serif text-3xl font-extrabold tracking-tight text-wood sm:text-4xl">
+              <h2 className="font-serif text-2xl font-extrabold tracking-tight text-wood sm:text-4xl">
                 {t.catalog.title}
               </h2>
-              <p className="mt-2.5 text-base leading-relaxed text-muted-foreground sm:text-lg">
+              <p className="mt-2 text-sm leading-relaxed text-muted-foreground sm:mt-2.5 sm:text-lg">
                 {t.catalog.subtitle}
               </p>
             </div>
 
-            <div className="flex flex-wrap items-center gap-2.5">
-              <Link
-                to="/catalogue/bois-chauffage"
-                className="inline-flex min-h-[42px] items-center gap-1.5 rounded-full border border-border bg-card px-4 py-2 text-sm font-bold text-wood transition-colors hover:border-primary/40 hover:bg-secondary"
-              >
-                {t.nav.firewood}
-                <ArrowRight className="h-4 w-4 text-primary" aria-hidden="true" />
-              </Link>
-              <Link
-                to="/catalogue/bois-compresse"
-                className="inline-flex min-h-[42px] items-center gap-1.5 rounded-full border border-primary/40 bg-secondary px-4 py-2 text-sm font-bold text-wood transition-colors hover:bg-primary hover:text-primary-foreground"
-              >
-                {t.nav.compressedWood}
-                <ArrowRight className="h-4 w-4" aria-hidden="true" />
-              </Link>
-            </div>
-          </div>
-
-          {/* Onglets principaux par catégorie (Bois de chauffage vs Bois compressé) */}
-          <div className="mb-5 flex flex-wrap items-center justify-between gap-3">
+            {/* Barre segmentée unique (zéro doublon avec les filtres) */}
             <div
-              className="flex flex-wrap items-center gap-2"
+              className="flex w-full items-center gap-1 overflow-x-auto rounded-2xl border border-border/85 bg-secondary/70 p-1 [scrollbar-width:none] [&::-webkit-scrollbar]:hidden md:w-auto"
               role="group"
               aria-label={t.catalog.allCategories}
             >
@@ -492,10 +473,10 @@ export function HomePage() {
                       setSelectedRange("all");
                     }}
                     className={cn(
-                      "min-h-[42px] rounded-full px-4 py-2 text-xs font-bold transition-all duration-200 sm:text-sm",
+                      "min-h-[38px] flex-1 whitespace-nowrap rounded-xl px-3 py-2 text-xs font-bold transition-all duration-200 sm:flex-none sm:px-4 sm:text-sm",
                       active
                         ? "bg-wood text-wood-foreground shadow-sm"
-                        : "border border-border bg-card text-foreground hover:border-primary/40 hover:bg-secondary",
+                        : "text-foreground/80 hover:bg-card/80 hover:text-wood",
                     )}
                   >
                     {cat.label}
@@ -503,80 +484,81 @@ export function HomePage() {
                 );
               })}
             </div>
-
-            {selectedCategory === "firewood" && (
-              <div
-                className="flex flex-wrap items-center gap-2"
-                role="group"
-                aria-label={t.catalog.allFormats}
-              >
-                {[
-                  { key: "all", label: t.catalog.allFormats },
-                  { key: "melange", label: t.catalog.hardwoodMix },
-                  { key: "hetre", label: t.catalog.pureBeech },
-                ].map((chip) => {
-                  const active = selectedEssence === chip.key;
-                  return (
-                    <button
-                      key={chip.key}
-                      type="button"
-                      aria-pressed={active}
-                      onClick={() => setSelectedEssence(chip.key)}
-                      className={cn(
-                        "min-h-[38px] rounded-full px-3.5 py-1.5 text-xs font-bold transition-all duration-200",
-                        active
-                          ? "btn-glow bg-primary text-primary-foreground"
-                          : "border border-border bg-card text-foreground hover:border-primary/40 hover:bg-secondary",
-                      )}
-                    >
-                      {chip.label}
-                    </button>
-                  );
-                })}
-              </div>
-            )}
-
-            {selectedCategory === "compressed" && (
-              <div
-                className="flex flex-wrap items-center gap-2"
-                role="group"
-                aria-label={t.catalog.rangeAll}
-              >
-                {(
-                  [
-                    { key: "all", label: t.catalog.rangeAll },
-                    { key: "day_premium", label: t.catalog.rangeDayPremium },
-                    { key: "day_comfort", label: t.catalog.rangeDayComfort },
-                    { key: "oak_briquette", label: t.catalog.rangeOakBriquette },
-                    { key: "night_long_burn", label: t.catalog.rangeNight },
-                  ] as { key: CompressedWoodRange | "all"; label: string }[]
-                ).map((chip) => {
-                  const active = selectedRange === chip.key;
-                  return (
-                    <button
-                      key={chip.key}
-                      type="button"
-                      aria-pressed={active}
-                      onClick={() => setSelectedRange(chip.key)}
-                      className={cn(
-                        "min-h-[38px] rounded-full px-3.5 py-1.5 text-xs font-bold transition-all duration-200",
-                        active
-                          ? "btn-glow bg-primary text-primary-foreground"
-                          : "border border-border bg-card text-foreground hover:border-primary/40 hover:bg-secondary",
-                      )}
-                    >
-                      {chip.label}
-                    </button>
-                  );
-                })}
-              </div>
-            )}
           </div>
 
-          <div className="mb-7 grid gap-3 rounded-2xl border border-border bg-card p-3.5 shadow-xs sm:mb-8 sm:grid-cols-12 sm:p-4">
+          {/* Sous-filtres contextuels selon la catégorie sélectionnée */}
+          {selectedCategory === "firewood" && (
+            <div
+              className="mb-4 flex flex-wrap items-center justify-center gap-2 md:justify-start"
+              role="group"
+              aria-label={t.catalog.allFormats}
+            >
+              {[
+                { key: "all", label: t.catalog.allFormats },
+                { key: "melange", label: t.catalog.hardwoodMix },
+                { key: "hetre", label: t.catalog.pureBeech },
+              ].map((chip) => {
+                const active = selectedEssence === chip.key;
+                return (
+                  <button
+                    key={chip.key}
+                    type="button"
+                    aria-pressed={active}
+                    onClick={() => setSelectedEssence(chip.key)}
+                    className={cn(
+                      "min-h-[36px] rounded-full px-3.5 py-1.5 text-xs font-bold transition-all duration-200",
+                      active
+                        ? "btn-glow bg-primary text-primary-foreground"
+                        : "border border-border bg-card text-foreground hover:border-primary/40 hover:bg-secondary",
+                    )}
+                  >
+                    {chip.label}
+                  </button>
+                );
+              })}
+            </div>
+          )}
+
+          {selectedCategory === "compressed" && (
+            <div
+              className="mb-4 flex flex-wrap items-center justify-center gap-2 md:justify-start"
+              role="group"
+              aria-label={t.catalog.rangeAll}
+            >
+              {(
+                [
+                  { key: "all", label: t.catalog.rangeAll },
+                  { key: "day_premium", label: t.catalog.rangeDayPremium },
+                  { key: "day_comfort", label: t.catalog.rangeDayComfort },
+                  { key: "oak_briquette", label: t.catalog.rangeOakBriquette },
+                  { key: "night_long_burn", label: t.catalog.rangeNight },
+                ] as { key: CompressedWoodRange | "all"; label: string }[]
+              ).map((chip) => {
+                const active = selectedRange === chip.key;
+                return (
+                  <button
+                    key={chip.key}
+                    type="button"
+                    aria-pressed={active}
+                    onClick={() => setSelectedRange(chip.key)}
+                    className={cn(
+                      "min-h-[36px] rounded-full px-3.5 py-1.5 text-xs font-bold transition-all duration-200",
+                      active
+                        ? "btn-glow bg-primary text-primary-foreground"
+                        : "border border-border bg-card text-foreground hover:border-primary/40 hover:bg-secondary",
+                    )}
+                  >
+                    {chip.label}
+                  </button>
+                );
+              })}
+            </div>
+          )}
+
+          <div className="mb-6 grid grid-cols-12 gap-2.5 rounded-2xl border border-border bg-card p-3 shadow-xs sm:mb-8 sm:gap-3 sm:p-4">
             <div
               className={cn(
-                "relative",
+                "relative col-span-12",
                 selectedCategory === "compressed" ? "sm:col-span-10" : "sm:col-span-6",
               )}
             >
@@ -595,7 +577,7 @@ export function HomePage() {
             </div>
 
             {selectedCategory !== "compressed" && (
-              <div className="sm:col-span-4">
+              <div className="col-span-7 sm:col-span-4">
                 <select
                   value={selectedLength}
                   onChange={(e) => {
@@ -603,7 +585,7 @@ export function HomePage() {
                     setSelectedLength(e.target.value);
                   }}
                   aria-label={t.catalog.allLengths}
-                  className="h-11 w-full rounded-lg border border-input bg-card px-3 text-sm font-medium text-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
+                  className="h-11 w-full rounded-lg border border-input bg-card px-3 text-xs font-medium text-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring sm:text-sm"
                 >
                   <option value="all">{t.catalog.allLengths}</option>
                   {lengthOptions.map((len) => (
@@ -615,12 +597,16 @@ export function HomePage() {
               </div>
             )}
 
-            <div className="sm:col-span-2">
+            <div
+              className={cn(
+                selectedCategory === "compressed" ? "col-span-12 sm:col-span-2" : "col-span-5 sm:col-span-2",
+              )}
+            >
               <Button
                 type="button"
                 variant="outline"
                 onClick={resetFilters}
-                className="w-full"
+                className="h-11 w-full text-xs sm:text-sm"
               >
                 {t.catalog.reset}
               </Button>
@@ -663,10 +649,28 @@ export function HomePage() {
               ))}
             </div>
           )}
+
+          {/* Liens discrets vers les pages catalogue dédiées */}
+          <div className="mt-8 flex flex-wrap items-center justify-center gap-2.5 border-t border-border/70 pt-6">
+            <Link
+              to="/catalogue/bois-chauffage"
+              className="inline-flex min-h-[40px] items-center gap-1.5 rounded-full border border-border bg-card px-4 py-2 text-xs font-bold text-wood transition-colors hover:border-primary/40 hover:bg-secondary sm:text-sm"
+            >
+              {t.nav.firewood}
+              <ArrowRight className="h-3.5 w-3.5 text-primary sm:h-4 sm:w-4" aria-hidden="true" />
+            </Link>
+            <Link
+              to="/catalogue/bois-compresse"
+              className="inline-flex min-h-[40px] items-center gap-1.5 rounded-full border border-primary/35 bg-secondary px-4 py-2 text-xs font-bold text-wood transition-colors hover:bg-primary hover:text-primary-foreground sm:text-sm"
+            >
+              {t.nav.compressedWood}
+              <ArrowRight className="h-3.5 w-3.5 sm:h-4 sm:w-4" aria-hidden="true" />
+            </Link>
+          </div>
         </div>
       </section>
 
-      {/* 4. LA QUALITÉ AVANT TOUT — Des feuillus durs, rien d'autre */}
+      {/* 4. LA QUALITÉ AVANT TOUT — Carrousel mobile compact + grille structurée desktop */}
       <section className="relative overflow-hidden border-t border-border bg-gradient-to-b from-secondary/75 to-secondary/35 py-12 sm:py-16 lg:py-24">
         <div
           aria-hidden="true"
@@ -679,61 +683,66 @@ export function HomePage() {
               <Sparkles className="h-3.5 w-3.5" aria-hidden="true" />
               {t.qualitySection.eyebrow}
             </span>
-            <h2 className="mt-4 font-serif text-3xl font-extrabold tracking-tight text-wood sm:text-4xl">
+            <h2 className="mt-4 font-serif text-2xl font-extrabold tracking-tight text-wood sm:text-4xl">
               {t.qualitySection.title}
             </h2>
-            <p className="mt-3 text-base leading-relaxed text-muted-foreground sm:text-lg">
+            <p className="mt-2.5 text-sm leading-relaxed text-muted-foreground sm:mt-3 sm:text-lg">
               {t.qualitySection.subtitle}
             </p>
           </div>
 
-          <div className="mt-10 grid grid-cols-1 gap-5 md:mt-12 md:grid-cols-3 md:gap-7">
+          <div className="-mx-4 mt-8 flex snap-x snap-mandatory gap-4 overflow-x-auto px-4 pb-2 [scrollbar-width:none] [&::-webkit-scrollbar]:hidden md:mx-0 md:mt-12 md:grid md:grid-cols-3 md:gap-7 md:overflow-visible md:px-0 md:pb-0">
             {t.qualitySection.items.map((essence, idx) => {
               const Icon = idx === 0 ? Disc : idx === 1 ? Flame : Zap;
-              const accentClass =
-                idx === 0
-                  ? "border-primary/25"
-                  : idx === 1
-                    ? "border-primary/60"
-                    : "border-accent/40";
+              const iconToneClass =
+                idx === 1
+                  ? "bg-primary text-primary-foreground border-primary/40"
+                  : idx === 2
+                    ? "bg-accent text-accent-foreground border-accent/40"
+                    : "bg-wood text-amber-200 border-wood";
               return (
-                <TiltCard3D key={essence.name}>
-                  <article
-                    className={cn(
-                      "group relative flex h-full flex-col justify-between overflow-hidden rounded-2xl border bg-card/95 p-6 shadow-md transition-all duration-300 hover:border-primary/70 hover:shadow-[0_22px_45px_-14px_rgba(158,95,28,0.28)] sm:p-7",
-                      accentClass,
-                    )}
-                  >
-                    <div
-                      aria-hidden="true"
-                      className="pointer-events-none absolute -top-10 -right-10 h-28 w-28 rounded-full bg-primary/10 blur-2xl transition-opacity duration-300 group-hover:bg-amber-400/20"
-                    />
+                <div
+                  key={essence.name}
+                  className="w-[80vw] max-w-[320px] shrink-0 snap-center md:w-auto md:max-w-none md:shrink"
+                >
+                  <TiltCard3D>
+                    <article
+                      className={cn(
+                        "group relative flex h-full flex-col justify-between overflow-hidden rounded-2xl border bg-card/95 p-5 shadow-sm transition-all duration-300 hover:border-primary/60 hover:shadow-[0_20px_40px_-14px_rgba(158,95,28,0.22)] sm:p-6",
+                        idx === 1 ? "border-primary/45" : "border-border",
+                      )}
+                    >
+                      <div>
+                        <div className="flex items-center justify-between gap-3">
+                          <span
+                            className={cn(
+                              "inline-flex h-10 w-10 items-center justify-center rounded-xl border shadow-xs transition-transform duration-300 group-hover:scale-105 sm:h-11 sm:w-11",
+                              iconToneClass,
+                            )}
+                          >
+                            <Icon className="h-5 w-5" aria-hidden="true" />
+                          </span>
+                          <span className="rounded-full bg-secondary px-2.5 py-1 text-[11px] font-bold text-wood">
+                            {essence.badge}
+                          </span>
+                        </div>
 
-                    <div>
-                      <div className="flex items-center justify-between gap-3">
-                        <span className="inline-flex h-12 w-12 items-center justify-center rounded-2xl border border-primary/20 bg-secondary/75 text-primary shadow-xs transition-all duration-300 group-hover:scale-110 group-hover:bg-primary group-hover:text-white group-hover:shadow-[0_0_20px_rgba(217,119,6,0.45)]">
-                          <Icon className="h-5 w-5" aria-hidden="true" />
-                        </span>
-                        <span className="rounded-full bg-secondary px-3 py-1 text-[11px] font-bold text-wood">
-                          {essence.badge}
-                        </span>
+                        <h3 className="mt-4 font-serif text-lg font-bold text-wood sm:text-xl">
+                          {essence.name}
+                        </h3>
+                        <p className="mt-2 text-sm leading-relaxed text-muted-foreground sm:text-[15px]">
+                          {essence.desc}
+                        </p>
                       </div>
 
-                      <h3 className="mt-5 font-serif text-xl font-bold text-wood sm:text-2xl">
-                        {essence.name}
-                      </h3>
-                      <p className="mt-2.5 text-[15px] leading-relaxed text-muted-foreground sm:text-base">
-                        {essence.desc}
-                      </p>
-                    </div>
-
-                    <div className="mt-6 border-t border-border/80 pt-4">
-                      <p className="text-xs font-bold tracking-wide text-primary">
-                        {essence.footer}
-                      </p>
-                    </div>
-                  </article>
-                </TiltCard3D>
+                      <div className="mt-5 border-t border-border/80 pt-3.5">
+                        <p className="text-xs font-bold tracking-wide text-primary">
+                          {essence.footer}
+                        </p>
+                      </div>
+                    </article>
+                  </TiltCard3D>
+                </div>
               );
             })}
           </div>
