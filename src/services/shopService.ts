@@ -9,6 +9,9 @@ import { resolveProductImageUrl } from "@/lib/utils";
 import type {
   CartItem,
   CompressedWoodRange,
+  ContactIconType,
+  ContactInfoInput,
+  ContactInfoItem,
   EmailLog,
   Order,
   OrderCustomerDetails,
@@ -25,6 +28,7 @@ const LOCAL_PRODUCTS_KEY = "bois_premium_products_v1";
 const LOCAL_COMPRESSED_KEY = "bois_premium_compressed_products_v3";
 const LOCAL_ORDERS_KEY = "bois_premium_orders_v1";
 const LOCAL_EMAILS_KEY = "bois_premium_emails_v1";
+const LOCAL_CONTACT_KEY = "bois_premium_contact_info_v1";
 const MERCHANT_EMAIL = "commandes@bois-premium.fr";
 
 let compressedTableMissing = false;
@@ -1170,4 +1174,279 @@ export async function trackCustomerOrder(
       subtotalCents: item.subtotalCents,
     })),
   };
+}
+
+// =============================================================================
+// Coordonnées de contact (page Contact + administration)
+// =============================================================================
+
+const CONTACT_NOW = "2026-12-10T01:00:00.000Z";
+
+export const INITIAL_CONTACT_INFO_ITEMS: ContactInfoItem[] = [
+  {
+    id: "33333333-3333-4333-8333-333333333301",
+    iconType: "phone",
+    title: "Téléphone",
+    value: "+33 1 86 95 42 10",
+    subtitle: "Lun – Ven : 8h30 – 18h30 • Sam : 9h00 – 13h00",
+    href: "tel:+33186954210",
+    sortOrder: 1,
+    isActive: true,
+    createdAt: CONTACT_NOW,
+    updatedAt: CONTACT_NOW,
+  },
+  {
+    id: "33333333-3333-4333-8333-333333333302",
+    iconType: "email",
+    title: "Email commandes & SAV",
+    value: "commandes@bois-premium.fr",
+    subtitle: "Réponse moyenne sous 24 h ouvrées",
+    href: "mailto:commandes@bois-premium.fr",
+    sortOrder: 2,
+    isActive: true,
+    createdAt: CONTACT_NOW,
+    updatedAt: CONTACT_NOW,
+  },
+  {
+    id: "33333333-3333-4333-8333-333333333303",
+    iconType: "address",
+    title: "Plateforme logistique",
+    value: "Zone Logistique des Chênes, 14 Allée Forestière",
+    subtitle: "69100 Villeurbanne — France",
+    href: null,
+    sortOrder: 3,
+    isActive: true,
+    createdAt: CONTACT_NOW,
+    updatedAt: CONTACT_NOW,
+  },
+  {
+    id: "33333333-3333-4333-8333-333333333304",
+    iconType: "delivery",
+    title: "Zones desservies (Livraison offerte)",
+    value: "France, Belgique, Allemagne et Norvège",
+    subtitle: "Expédition sous 48 h ouvrées sur rendez-vous (3 à 5 jours ouvrés).",
+    href: null,
+    sortOrder: 4,
+    isActive: true,
+    createdAt: CONTACT_NOW,
+    updatedAt: CONTACT_NOW,
+  },
+  {
+    id: "33333333-3333-4333-8333-333333333305",
+    iconType: "hours",
+    title: "Préparation & expéditions",
+    value: "Du lundi au samedi",
+    subtitle: "Palettes filmées et protégées contre l'humidité.",
+    href: null,
+    sortOrder: 5,
+    isActive: true,
+    createdAt: CONTACT_NOW,
+    updatedAt: CONTACT_NOW,
+  },
+];
+
+interface DbContactInfoRow {
+  id: string;
+  icon_type: ContactIconType;
+  title: string;
+  value: string;
+  subtitle: string | null;
+  href: string | null;
+  sort_order: number;
+  is_active: boolean;
+  created_at: string;
+  updated_at: string;
+}
+
+function mapDbContactInfo(row: DbContactInfoRow): ContactInfoItem {
+  return {
+    id: row.id,
+    iconType: row.icon_type,
+    title: row.title,
+    value: row.value,
+    subtitle: row.subtitle,
+    href: row.href,
+    sortOrder: row.sort_order,
+    isActive: row.is_active,
+    createdAt: row.created_at,
+    updatedAt: row.updated_at,
+  };
+}
+
+function getLocalContactInfo(): ContactInfoItem[] {
+  const raw = localStorage.getItem(LOCAL_CONTACT_KEY);
+  if (!raw) {
+    localStorage.setItem(LOCAL_CONTACT_KEY, JSON.stringify(INITIAL_CONTACT_INFO_ITEMS));
+    return INITIAL_CONTACT_INFO_ITEMS;
+  }
+  try {
+    const parsed = JSON.parse(raw) as ContactInfoItem[];
+    return Array.isArray(parsed) ? parsed : INITIAL_CONTACT_INFO_ITEMS;
+  } catch {
+    return INITIAL_CONTACT_INFO_ITEMS;
+  }
+}
+
+function saveLocalContactInfo(items: ContactInfoItem[]): void {
+  localStorage.setItem(LOCAL_CONTACT_KEY, JSON.stringify(items));
+}
+
+let contactCache: { data: ContactInfoItem[]; fetchedAt: number } | null = null;
+let contactInflight: Promise<ContactInfoItem[]> | null = null;
+
+export function invalidateContactCache(): void {
+  contactCache = null;
+}
+
+export async function fetchPublicContactInfo(): Promise<ContactInfoItem[]> {
+  if (contactCache && Date.now() - contactCache.fetchedAt < CATALOG_CACHE_TTL_MS) {
+    return contactCache.data;
+  }
+  if (contactInflight) {
+    return contactInflight;
+  }
+
+  contactInflight = (async () => {
+    try {
+      if (isSupabaseConfigured && supabase) {
+        const { data, error } = await supabase
+          .from("contact_info_items")
+          .select("*")
+          .eq("is_active", true)
+          .order("sort_order", { ascending: true })
+          .order("created_at", { ascending: true });
+
+        if (error) {
+          if (isMissingRelationError(error)) {
+            const local = getLocalContactInfo()
+              .filter((c) => c.isActive)
+              .sort((a, b) => a.sortOrder - b.sortOrder);
+            contactCache = { data: local, fetchedAt: Date.now() };
+            return local;
+          }
+          throw new Error("Impossible de charger les coordonnées.");
+        }
+        const mapped = (data as DbContactInfoRow[]).map(mapDbContactInfo);
+        contactCache = { data: mapped, fetchedAt: Date.now() };
+        return mapped;
+      }
+
+      const local = getLocalContactInfo()
+        .filter((c) => c.isActive)
+        .sort((a, b) => a.sortOrder - b.sortOrder);
+      contactCache = { data: local, fetchedAt: Date.now() };
+      return local;
+    } finally {
+      contactInflight = null;
+    }
+  })();
+
+  return contactInflight;
+}
+
+export async function fetchAllContactInfoAdmin(): Promise<ContactInfoItem[]> {
+  if (isSupabaseConfigured && supabase) {
+    const { data, error } = await supabase
+      .from("contact_info_items")
+      .select("*")
+      .order("sort_order", { ascending: true })
+      .order("created_at", { ascending: true });
+
+    if (error) {
+      if (isMissingRelationError(error)) {
+        return [...getLocalContactInfo()].sort((a, b) => a.sortOrder - b.sortOrder);
+      }
+      throw new Error("Impossible de charger les coordonnées.");
+    }
+    return (data as DbContactInfoRow[]).map(mapDbContactInfo);
+  }
+
+  return [...getLocalContactInfo()].sort((a, b) => a.sortOrder - b.sortOrder);
+}
+
+export async function saveContactInfoAdmin(
+  input: ContactInfoInput,
+  id?: string,
+): Promise<ContactInfoItem> {
+  invalidateContactCache();
+  const payload = {
+    icon_type: input.iconType,
+    title: input.title.trim(),
+    value: input.value.trim(),
+    subtitle: input.subtitle?.trim() || null,
+    href: input.href?.trim() || null,
+    sort_order: Number.isFinite(input.sortOrder) ? input.sortOrder : 0,
+    is_active: input.isActive,
+  };
+
+  if (isSupabaseConfigured && supabase) {
+    if (id) {
+      const { data, error } = await supabase
+        .from("contact_info_items")
+        .update(payload)
+        .eq("id", id)
+        .select("*")
+        .single();
+      if (error || !data) {
+        throw new Error(error?.message || "Impossible de mettre à jour la coordonnée.");
+      }
+      return mapDbContactInfo(data as DbContactInfoRow);
+    }
+
+    const { data, error } = await supabase
+      .from("contact_info_items")
+      .insert(payload)
+      .select("*")
+      .single();
+    if (error || !data) {
+      throw new Error(error?.message || "Impossible d'ajouter la coordonnée.");
+    }
+    return mapDbContactInfo(data as DbContactInfoRow);
+  }
+
+  const now = new Date().toISOString();
+  const items = getLocalContactInfo();
+  if (id) {
+    const updatedItem: ContactInfoItem = {
+      id,
+      iconType: input.iconType,
+      title: payload.title,
+      value: payload.value,
+      subtitle: payload.subtitle,
+      href: payload.href,
+      sortOrder: payload.sort_order,
+      isActive: payload.is_active,
+      createdAt: items.find((i) => i.id === id)?.createdAt ?? now,
+      updatedAt: now,
+    };
+    saveLocalContactInfo(items.map((i) => (i.id === id ? updatedItem : i)));
+    return updatedItem;
+  }
+
+  const created: ContactInfoItem = {
+    id: crypto.randomUUID(),
+    iconType: input.iconType,
+    title: payload.title,
+    value: payload.value,
+    subtitle: payload.subtitle,
+    href: payload.href,
+    sortOrder: payload.sort_order,
+    isActive: payload.is_active,
+    createdAt: now,
+    updatedAt: now,
+  };
+  saveLocalContactInfo([...items, created]);
+  return created;
+}
+
+export async function deleteContactInfoAdmin(id: string): Promise<void> {
+  invalidateContactCache();
+  if (isSupabaseConfigured && supabase) {
+    const { error } = await supabase.from("contact_info_items").delete().eq("id", id);
+    if (error) {
+      throw new Error("Impossible de supprimer cette coordonnée.");
+    }
+    return;
+  }
+  saveLocalContactInfo(getLocalContactInfo().filter((i) => i.id !== id));
 }

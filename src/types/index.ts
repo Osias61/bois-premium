@@ -158,3 +158,26 @@ export interface TrackedOrder {
     subtotalCents: number;
   }[];
 }
+
+export type ContactIconType =
+  | "phone"
+  | "email"
+  | "address"
+  | "delivery"
+  | "hours"
+  | "other";
+
+export interface ContactInfoItem {
+  id: string;
+  iconType: ContactIconType;
+  title: string;
+  value: string;
+  subtitle: string | null;
+  href: string | null;
+  sortOrder: number;
+  isActive: boolean;
+  createdAt: string;
+  updatedAt: string;
+}
+
+export type ContactInfoInput = Omit<ContactInfoItem, "id" | "createdAt" | "updatedAt">;

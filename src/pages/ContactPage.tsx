@@ -1,9 +1,10 @@
-import { useState, type FormEvent } from "react";
+import { useEffect, useState, type FormEvent } from "react";
 import { Link } from "react-router-dom";
 import {
   CheckCircle2,
   Clock,
   HelpCircle,
+  Info,
   Mail,
   MapPin,
   Package,
@@ -15,11 +16,16 @@ import { SiteLayout } from "@/components/layout/SiteLayout";
 import { SeoHead } from "@/components/seo/SeoHead";
 import { Badge } from "@/components/ui/Badge";
 import { Button } from "@/components/ui/Button";
-import { Card } from "@/components/ui/Card";
+import { Card, Skeleton } from "@/components/ui/Card";
 import { FormField, Input, Textarea } from "@/components/ui/Input";
 import { useCustomerAccount } from "@/context/CustomerAccountContext";
 import { useLanguage } from "@/context/LanguageContext";
 import { useToast } from "@/context/ToastContext";
+import {
+  fetchPublicContactInfo,
+  INITIAL_CONTACT_INFO_ITEMS,
+} from "@/services/shopService";
+import type { ContactIconType, ContactInfoItem } from "@/types";
 
 interface ContactFormValues {
   fullName: string;
@@ -32,10 +38,24 @@ interface ContactFormValues {
 
 type ContactErrors = Partial<Record<keyof ContactFormValues, string>>;
 
+const CONTACT_ICON_MAP: Record<ContactIconType, typeof Phone> = {
+  phone: Phone,
+  email: Mail,
+  address: MapPin,
+  delivery: Truck,
+  hours: Clock,
+  other: Info,
+};
+
 export function ContactPage() {
   const { account } = useCustomerAccount();
   const { t } = useLanguage();
   const { showToast } = useToast();
+
+  const [contactItems, setContactItems] = useState<ContactInfoItem[]>(
+    INITIAL_CONTACT_INFO_ITEMS,
+  );
+  const [loadingInfo, setLoadingInfo] = useState(true);
 
   const [values, setValues] = useState<ContactFormValues>({
     fullName: account?.fullName ?? "",
@@ -48,6 +68,23 @@ export function ContactPage() {
   const [errors, setErrors] = useState<ContactErrors>({});
   const [isSubmitting, setIsSubmitting] = useState(false);
   const [isSent, setIsSent] = useState(false);
+
+  useEffect(() => {
+    let mounted = true;
+    fetchPublicContactInfo()
+      .then((data) => {
+        if (mounted && data.length > 0) {
+          setContactItems(data);
+        }
+      })
+      .catch(() => {})
+      .finally(() => {
+        if (mounted) setLoadingInfo(false);
+      });
+    return () => {
+      mounted = false;
+    };
+  }, []);
 
   const handleChange = (field: keyof ContactFormValues, value: string) => {
     setValues((prev) => ({ ...prev, [field]: value }));
@@ -115,7 +152,7 @@ export function ContactPage() {
         </div>
 
         <div className="mt-8 grid gap-8 lg:grid-cols-12 lg:items-start">
-          {/* Coordonnées & informations pratiques */}
+          {/* Coordonnées dynamiques éditables depuis l'espace admin */}
           <div className="space-y-4 lg:col-span-5">
             <Card className="p-5 sm:p-6">
               <h2 className="font-serif text-xl font-bold text-wood">
@@ -125,67 +162,53 @@ export function ContactPage() {
                 {t.contact.infoSubtitle}
               </p>
 
-              <div className="mt-5 space-y-4 text-sm">
-                <div className="flex items-start gap-3">
-                  <span className="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl bg-primary/10 text-primary">
-                    <Phone className="h-4 w-4" aria-hidden="true" />
-                  </span>
-                  <div>
-                    <p className="font-bold text-foreground">{t.contact.phoneLabel}</p>
-                    <p className="font-mono font-semibold text-primary">+33 1 86 95 42 10</p>
-                    <p className="text-xs text-muted-foreground">{t.contact.phoneHours}</p>
-                  </div>
+              {loadingInfo && contactItems.length === 0 ? (
+                <div className="mt-5 space-y-3">
+                  <Skeleton className="h-14 w-full" />
+                  <Skeleton className="h-14 w-full" />
+                  <Skeleton className="h-14 w-full" />
                 </div>
+              ) : (
+                <div className="mt-5 space-y-4 text-sm">
+                  {contactItems.map((item) => {
+                    const Icon = CONTACT_ICON_MAP[item.iconType] ?? Info;
+                    const badgeStyle =
+                      item.iconType === "delivery"
+                        ? "bg-accent/15 text-accent"
+                        : item.iconType === "hours"
+                          ? "bg-secondary text-wood"
+                          : "bg-primary/10 text-primary";
 
-                <div className="flex items-start gap-3">
-                  <span className="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl bg-primary/10 text-primary">
-                    <Mail className="h-4 w-4" aria-hidden="true" />
-                  </span>
-                  <div>
-                    <p className="font-bold text-foreground">{t.contact.emailLabel}</p>
-                    <a
-                      href="mailto:commandes@bois-premium.fr"
-                      className="font-mono font-semibold text-primary hover:underline"
-                    >
-                      commandes@bois-premium.fr
-                    </a>
-                    <p className="text-xs text-muted-foreground">{t.contact.emailDelay}</p>
-                  </div>
+                    return (
+                      <div key={item.id} className="flex items-start gap-3">
+                        <span
+                          className={`flex h-10 w-10 shrink-0 items-center justify-center rounded-xl ${badgeStyle}`}
+                        >
+                          <Icon className="h-4 w-4" aria-hidden="true" />
+                        </span>
+                        <div className="min-w-0">
+                          <p className="font-bold text-foreground">{item.title}</p>
+                          {item.href ? (
+                            <a
+                              href={item.href}
+                              className="font-mono font-semibold text-primary hover:underline break-all"
+                            >
+                              {item.value}
+                            </a>
+                          ) : (
+                            <p className="text-muted-foreground">{item.value}</p>
+                          )}
+                          {item.subtitle && (
+                            <p className="mt-0.5 text-xs text-muted-foreground">
+                              {item.subtitle}
+                            </p>
+                          )}
+                        </div>
+                      </div>
+                    );
+                  })}
                 </div>
-
-                <div className="flex items-start gap-3">
-                  <span className="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl bg-primary/10 text-primary">
-                    <MapPin className="h-4 w-4" aria-hidden="true" />
-                  </span>
-                  <div>
-                    <p className="font-bold text-foreground">{t.contact.addressLabel}</p>
-                    <p className="text-muted-foreground">
-                      Zone Logistique des Chênes, 14 Allée Forestière
-                    </p>
-                    <p className="text-muted-foreground">69100 Villeurbanne — France</p>
-                  </div>
-                </div>
-
-                <div className="flex items-start gap-3">
-                  <span className="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl bg-accent/15 text-accent">
-                    <Truck className="h-4 w-4" aria-hidden="true" />
-                  </span>
-                  <div>
-                    <p className="font-bold text-foreground">{t.contact.deliveryZoneLabel}</p>
-                    <p className="text-muted-foreground">{t.contact.deliveryZoneValue}</p>
-                  </div>
-                </div>
-
-                <div className="flex items-start gap-3">
-                  <span className="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl bg-secondary text-wood">
-                    <Clock className="h-4 w-4" aria-hidden="true" />
-                  </span>
-                  <div>
-                    <p className="font-bold text-foreground">{t.contact.scheduleLabel}</p>
-                    <p className="text-muted-foreground">{t.contact.scheduleValue}</p>
-                  </div>
-                </div>
-              </div>
+              )}
             </Card>
 
             <Card className="bg-secondary/50 p-5">
@@ -211,7 +234,7 @@ export function ContactPage() {
             </Card>
           </div>
 
-          {/* Formulaire de contact */}
+          {/* Formulaire de contact (prêt pour raccordement mailing) */}
           <div className="lg:col-span-7">
             <Card className="p-5 sm:p-8">
               <h2 className="font-serif text-xl font-bold text-wood sm:text-2xl">

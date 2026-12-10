@@ -1,5 +1,5 @@
 import { lazy, Suspense, useEffect } from "react";
-import { BrowserRouter, Navigate, Route, Routes } from "react-router-dom";
+import { BrowserRouter, Navigate, Outlet, Route, Routes } from "react-router-dom";
 import { AuthProvider } from "@/context/AuthContext";
 import { CartProvider } from "@/context/CartContext";
 import { CookieConsentProvider } from "@/context/CookieConsentContext";
@@ -7,6 +7,7 @@ import { CustomerAccountProvider } from "@/context/CustomerAccountContext";
 import { LanguageProvider } from "@/context/LanguageContext";
 import { ToastProvider } from "@/context/ToastContext";
 import { CookieBanner } from "@/components/features/CookieBanner";
+import { SiteLayout } from "@/components/layout/SiteLayout";
 import { HomePage } from "@/pages/HomePage";
 
 const CategoryCatalogPage = lazy(() =>
@@ -35,6 +36,9 @@ const FaqPage = lazy(() =>
 const ContactPage = lazy(() =>
   import("@/pages/ContactPage").then((m) => ({ default: m.ContactPage })),
 );
+const AboutPage = lazy(() =>
+  import("@/pages/AboutPage").then((m) => ({ default: m.AboutPage })),
+);
 const AccountPage = lazy(() =>
   import("@/pages/AccountPage").then((m) => ({ default: m.AccountPage })),
 );
@@ -53,22 +57,34 @@ const AdminOrdersPage = lazy(() =>
 const AdminEmailsPage = lazy(() =>
   import("@/pages/admin/AdminEmailsPage").then((m) => ({ default: m.AdminEmailsPage })),
 );
+const AdminContactPage = lazy(() =>
+  import("@/pages/admin/AdminContactPage").then((m) => ({ default: m.AdminContactPage })),
+);
 
 function RouteLoadingFallback() {
   return (
     <div
       role="status"
       aria-label="Chargement"
-      className="flex min-h-screen items-center justify-center bg-background"
+      className="flex min-h-[60vh] items-center justify-center bg-background"
     >
-      <div className="h-9 w-9 animate-spin rounded-full border-[3px] border-primary/25 border-t-primary" />
+      <div className="h-8 w-8 animate-spin rounded-full border-[3px] border-primary/25 border-t-primary" />
     </div>
+  );
+}
+
+function PublicShell() {
+  return (
+    <SiteLayout shellRoot>
+      <Suspense fallback={<RouteLoadingFallback />}>
+        <Outlet />
+      </Suspense>
+    </SiteLayout>
   );
 }
 
 export function App() {
   useEffect(() => {
-    // Préchargement en arrière-plan des pages principales pour des transitions instantanées
     const prefetch = () => {
       void import("@/pages/CategoryCatalogPage");
       void import("@/pages/ProductDetailPage");
@@ -77,16 +93,17 @@ export function App() {
       void import("@/pages/TrackOrderPage");
       void import("@/pages/FaqPage");
       void import("@/pages/ContactPage");
+      void import("@/pages/AboutPage");
     };
     const w = window as Window & {
       requestIdleCallback?: (cb: () => void, opts?: { timeout: number }) => number;
       cancelIdleCallback?: (id: number) => void;
     };
     if (typeof w.requestIdleCallback === "function") {
-      const id = w.requestIdleCallback(prefetch, { timeout: 1500 });
+      const id = w.requestIdleCallback(prefetch, { timeout: 1200 });
       return () => w.cancelIdleCallback?.(id);
     }
-    const timer = window.setTimeout(prefetch, 600);
+    const timer = window.setTimeout(prefetch, 400);
     return () => window.clearTimeout(timer);
   }, []);
 
@@ -98,8 +115,8 @@ export function App() {
             <AuthProvider>
               <CustomerAccountProvider>
                 <CartProvider>
-                  <Suspense fallback={<RouteLoadingFallback />}>
-                    <Routes>
+                  <Routes>
+                    <Route element={<PublicShell />}>
                       <Route path="/" element={<HomePage />} />
                       <Route
                         path="/catalogue"
@@ -113,6 +130,7 @@ export function App() {
                       <Route path="/suivi-commande" element={<TrackOrderPage />} />
                       <Route path="/faq" element={<FaqPage />} />
                       <Route path="/contact" element={<ContactPage />} />
+                      <Route path="/a-propos" element={<AboutPage />} />
                       <Route path="/compte" element={<AccountPage />} />
 
                       <Route
@@ -133,15 +151,51 @@ export function App() {
                         path="/politique-cookies"
                         element={<LegalPage slug="politique-cookies" />}
                       />
+                    </Route>
 
-                      <Route path="/admin/login" element={<AdminLoginPage />} />
-                      <Route path="/admin" element={<AdminProductsPage />} />
-                      <Route path="/admin/commandes" element={<AdminOrdersPage />} />
-                      <Route path="/admin/emails" element={<AdminEmailsPage />} />
+                    <Route
+                      path="/admin/login"
+                      element={
+                        <Suspense fallback={<RouteLoadingFallback />}>
+                          <AdminLoginPage />
+                        </Suspense>
+                      }
+                    />
+                    <Route
+                      path="/admin"
+                      element={
+                        <Suspense fallback={<RouteLoadingFallback />}>
+                          <AdminProductsPage />
+                        </Suspense>
+                      }
+                    />
+                    <Route
+                      path="/admin/commandes"
+                      element={
+                        <Suspense fallback={<RouteLoadingFallback />}>
+                          <AdminOrdersPage />
+                        </Suspense>
+                      }
+                    />
+                    <Route
+                      path="/admin/emails"
+                      element={
+                        <Suspense fallback={<RouteLoadingFallback />}>
+                          <AdminEmailsPage />
+                        </Suspense>
+                      }
+                    />
+                    <Route
+                      path="/admin/contact"
+                      element={
+                        <Suspense fallback={<RouteLoadingFallback />}>
+                          <AdminContactPage />
+                        </Suspense>
+                      }
+                    />
 
-                      <Route path="*" element={<Navigate to="/" replace />} />
-                    </Routes>
-                  </Suspense>
+                    <Route path="*" element={<Navigate to="/" replace />} />
+                  </Routes>
                   <CookieBanner />
                 </CartProvider>
               </CustomerAccountProvider>

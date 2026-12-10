@@ -1,4 +1,4 @@
-import { useEffect, useRef, useState, type ReactNode } from "react";
+import { createContext, useContext, useEffect, useRef, useState, type ReactNode } from "react";
 import { Link, useLocation } from "react-router-dom";
 import {
   Camera,
@@ -7,6 +7,7 @@ import {
   Cookie,
   Flame,
   Globe,
+  Info,
   Layers,
   Mail,
   Menu,
@@ -23,9 +24,31 @@ import { useCustomerAccount } from "@/context/CustomerAccountContext";
 import { useLanguage } from "@/context/LanguageContext";
 import { LEGAL_LINKS_LIST } from "@/data/legalDocuments";
 import { SUPPORTED_LANGUAGES } from "@/i18n/translations";
+import { prefetchRoute } from "@/lib/routePrefetch";
 import { cn } from "@/lib/utils";
 
-export function SiteLayout({ children }: { children: ReactNode }) {
+const SiteShellContext = createContext(false);
+
+export function SiteLayout({
+  children,
+  shellRoot = false,
+}: {
+  children: ReactNode;
+  shellRoot?: boolean;
+}) {
+  const insideShell = useContext(SiteShellContext);
+  if (insideShell && !shellRoot) {
+    return <>{children}</>;
+  }
+
+  return (
+    <SiteShellContext.Provider value={true}>
+      <SiteLayoutInner>{children}</SiteLayoutInner>
+    </SiteShellContext.Provider>
+  );
+}
+
+function SiteLayoutInner({ children }: { children: ReactNode }) {
   const { totalCount } = useCart();
   const { openSettings } = useCookieConsent();
   const { isConnected, account } = useCustomerAccount();
@@ -189,6 +212,8 @@ export function SiteLayout({ children }: { children: ReactNode }) {
                           key={cat.to}
                           to={cat.to}
                           role="menuitem"
+                          onMouseEnter={() => prefetchRoute(cat.to)}
+                          onFocus={() => prefetchRoute(cat.to)}
                           onClick={() => setCatalogDropdownOpen(false)}
                           className={cn(
                             "flex items-start gap-3 rounded-xl px-3.5 py-3 transition-colors",
@@ -222,6 +247,8 @@ export function SiteLayout({ children }: { children: ReactNode }) {
                   <Link
                     key={link.to}
                     to={link.to}
+                    onMouseEnter={() => prefetchRoute(link.to)}
+                    onFocus={() => prefetchRoute(link.to)}
                     className={cn(
                       "inline-flex items-center gap-1.5 whitespace-nowrap rounded-full px-3.5 py-2.5 text-sm font-bold transition-all duration-200 xl:px-4 xl:text-[15.5px]",
                       isActive
@@ -246,6 +273,8 @@ export function SiteLayout({ children }: { children: ReactNode }) {
             <div className="flex shrink-0 items-center gap-1.5 sm:gap-2">
               <Link
                 to="/compte"
+                onMouseEnter={() => prefetchRoute("/compte")}
+                onFocus={() => prefetchRoute("/compte")}
                 title={
                   isConnected
                     ? `${t.nav.account} (${account?.fullName || account?.email})`
@@ -280,6 +309,8 @@ export function SiteLayout({ children }: { children: ReactNode }) {
 
               <Link
                 to="/panier"
+                onMouseEnter={() => prefetchRoute("/panier")}
+                onFocus={() => prefetchRoute("/panier")}
                 title={t.nav.cart}
                 aria-label={`${t.nav.cart} (${totalCount})`}
                 className="relative inline-flex h-10 w-10 items-center justify-center rounded-full border border-border bg-card text-foreground shadow-xs transition-all duration-200 hover:-translate-y-0.5 hover:border-primary/50 hover:bg-secondary active:scale-95 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
@@ -466,6 +497,26 @@ export function SiteLayout({ children }: { children: ReactNode }) {
               })}
 
               <Link
+                to="/a-propos"
+                onClick={() => setMobileMenuOpen(false)}
+                className={cn(
+                  "inline-flex min-h-[44px] items-center gap-2.5 rounded-xl px-3.5 py-2 text-sm font-bold transition-colors",
+                  location.pathname === "/a-propos"
+                    ? "bg-wood text-wood-foreground"
+                    : "text-foreground hover:bg-secondary",
+                )}
+              >
+                <Info
+                  className={cn(
+                    "h-4 w-4",
+                    location.pathname === "/a-propos" ? "text-amber-300" : "text-primary",
+                  )}
+                  aria-hidden="true"
+                />
+                {t.nav.about}
+              </Link>
+
+              <Link
                 to="/compte"
                 onClick={() => setMobileMenuOpen(false)}
                 className="inline-flex min-h-[44px] items-center gap-2.5 rounded-xl px-3.5 py-2 text-sm font-semibold text-foreground hover:bg-secondary"
@@ -481,14 +532,6 @@ export function SiteLayout({ children }: { children: ReactNode }) {
               >
                 <ShoppingBag className="h-4 w-4" aria-hidden="true" />
                 {t.nav.cart} ({totalCount})
-              </Link>
-
-              <Link
-                to="/admin"
-                onClick={() => setMobileMenuOpen(false)}
-                className="rounded-xl px-3.5 py-2 text-xs font-medium text-muted-foreground hover:bg-muted"
-              >
-                {t.nav.adminLink}
               </Link>
             </div>
           )}
@@ -561,6 +604,11 @@ export function SiteLayout({ children }: { children: ReactNode }) {
                   </Link>
                 </li>
                 <li>
+                  <Link to="/a-propos" className="transition-colors hover:text-primary">
+                    {t.nav.about}
+                  </Link>
+                </li>
+                <li>
                   <Link to="/contact" className="transition-colors hover:text-primary">
                     {t.nav.contact}
                   </Link>
@@ -568,11 +616,6 @@ export function SiteLayout({ children }: { children: ReactNode }) {
                 <li>
                   <Link to="/compte" className="transition-colors hover:text-primary">
                     {t.nav.account}
-                  </Link>
-                </li>
-                <li>
-                  <Link to="/admin" className="transition-colors hover:text-primary">
-                    {t.nav.adminLink}
                   </Link>
                 </li>
               </ul>

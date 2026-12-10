@@ -54,6 +54,7 @@ export interface TranslationDictionary {
     trackOrder: string;
     faq: string;
     gallery: string;
+    about: string;
     contact: string;
     account: string;
     cart: string;
@@ -342,6 +343,40 @@ export interface TranslationDictionary {
     sendAnother: string;
     toastSuccess: string;
   };
+  about: {
+    seoTitle: string;
+    seoDescription: string;
+    heroImageAlt: string;
+    eyebrow: string;
+    title: string;
+    subtitle: string;
+    ctaFirewood: string;
+    ctaCompressed: string;
+    stat1Label: string;
+    stat2Label: string;
+    stat3Label: string;
+    stat4Label: string;
+    storyEyebrow: string;
+    storyTitle: string;
+    storyParagraph1: string;
+    storyParagraph2: string;
+    commitment1: string;
+    commitment2: string;
+    commitment3: string;
+    storyImageAlt: string;
+    pillarsEyebrow: string;
+    pillarsTitle: string;
+    pillar1Title: string;
+    pillar1Desc: string;
+    pillar2Title: string;
+    pillar2Desc: string;
+    pillar3Title: string;
+    pillar3Desc: string;
+    pillar4Title: string;
+    pillar4Desc: string;
+    ctaGallery: string;
+    ctaContact: string;
+  };
 }
 
 const fr: TranslationDictionary = {
@@ -361,6 +396,7 @@ const fr: TranslationDictionary = {
     trackOrder: "Suivi de commande",
     faq: "FAQ",
     gallery: "Galerie",
+    about: "À propos",
     contact: "Contact",
     account: "Compte",
     cart: "Panier",
@@ -755,6 +791,40 @@ const fr: TranslationDictionary = {
     sendAnother: "Envoyer un autre message",
     toastSuccess: "Votre message a bien été envoyé !",
   },
+  about: {
+    seoTitle: "À propos — Bois Premium",
+    seoDescription: "Découvrez Bois Premium : spécialiste du bois de chauffage séché au four et du bois compressé haute densité livré sur palette en Europe.",
+    heroImageAlt: "Bûches de bois dur soigneusement empilées et séchées",
+    eyebrow: "À propos de Bois Premium",
+    title: "Un bois de chauffage exigeant, pensé pour la chaleur durable",
+    subtitle: "Nous sélectionnons des feuillus durs français et des briquettes compressées haute performance pour offrir un allumage propre, une combustion régulière et un rendement calorifique optimal.",
+    ctaFirewood: "Découvrir le bois de chauffage",
+    ctaCompressed: "Voir le bois compressé",
+    stat1Label: "Humidité bois bûches",
+    stat2Label: "Humidité bois compressé",
+    stat3Label: "Zones livrées en Europe",
+    stat4Label: "Expédition des palettes",
+    storyEyebrow: "Notre démarche",
+    storyTitle: "De la coupe maîtrisée jusqu'à votre foyer",
+    storyParagraph1: "Chez Bois Premium, chaque palette répond à un cahier des charges simple : proposer un combustible sec, dense et prêt à l'emploi dès la réception, sans mauvaise surprise sur le volume ou le taux d'humidité.",
+    storyParagraph2: "Nos bûches de chêne, charme, hêtre et frêne sont séchées en séchoir technique sous les 20 % d'humidité, tandis que nos bûches et briquettes compressées valorisent des sciures 100 % naturelles sans colle ni additif.",
+    commitment1: "Contrôle d'humidité et sélection de feuillus durs de catégorie G1",
+    commitment2: "Palettes filmées, rangées avec soin et prêtes pour le déchargement",
+    commitment3: "Suivi de commande transparent et livraison sur rendez-vous en France, Belgique, Allemagne et Suisse",
+    storyImageAlt: "Préparation et alignement des palettes de bois de chauffage",
+    pillarsEyebrow: "Nos engagements",
+    pillarsTitle: "Pourquoi choisir Bois Premium ?",
+    pillar1Title: "Séchage maîtrisé",
+    pillar1Desc: "Des bûches séchées en étuve à moins de 20 % d'humidité pour un allumage rapide et moins d'encrassement.",
+    pillar2Title: "Rendement élevé",
+    pillar2Desc: "Essences denses et bois compressé à haut pouvoir calorifique pour prolonger la tenue des braises.",
+    pillar3Title: "Logistique soignée",
+    pillar3Desc: "Conditionnements adaptés (palettes, quarts de palette ou packs sur mesure) livrés avec prise de rendez-vous.",
+    pillar4Title: "Accompagnement direct",
+    pillar4Desc: "Une équipe joignable pour vous orienter selon votre poêle, insert, chaudière ou besoin saisonnier.",
+    ctaGallery: "Voir la galerie",
+    ctaContact: "Nous contacter",
+  },
 };
 
 const de: TranslationDictionary = {
@@ -774,6 +844,7 @@ const de: TranslationDictionary = {
     trackOrder: "Sendungsverfolgung",
     faq: "FAQ",
     gallery: "Galerie",
+    about: "Über uns",
     contact: "Kontakt",
     account: "Konto",
     cart: "Warenkorb",
@@ -1164,6 +1235,40 @@ const de: TranslationDictionary = {
     sendAnother: "Weitere Nachricht senden",
     toastSuccess: "Ihre Nachricht wurde gesendet!",
   },
+  about: {
+    seoTitle: "Über uns — Bois Premium",
+    seoDescription: "Entdecken Sie Bois Premium: Spezialist für kammergetrocknetes Brennholz und hochverdichtete Holzbriketts mit Palettenlieferung.",
+    heroImageAlt: "Sorgfältig gestapelte und getrocknete Hartholzscheite",
+    eyebrow: "Über Bois Premium",
+    title: "Hochwertiges Brennholz für langanhaltende, saubere Wärme",
+    subtitle: "Wir wählen dichte Harthölzer und leistungsstarke Pressholzbriketts für schnelles Entzünden, gleichmäßigen Abbrand und hohen Heizwert.",
+    ctaFirewood: "Brennholz entdecken",
+    ctaCompressed: "Pressholz ansehen",
+    stat1Label: "Restfeuchte Scheitholz",
+    stat2Label: "Restfeuchte Pressholz",
+    stat3Label: "Lieferländer in Europa",
+    stat4Label: "Palettenversand",
+    storyEyebrow: "Unser Anspruch",
+    storyTitle: "Vom sorgfältigen Einschnitt bis zu Ihrem Kamin",
+    storyParagraph1: "Bei Bois Premium folgt jede Palette einem klaren Standard: trockener, dichter und sofort einsatzbereiter Brennstoff ohne Überraschungen bei Volumen oder Holzfeuchte.",
+    storyParagraph2: "Unsere Scheite aus Eiche, Hainbuche, Buche und Esche werden technisch auf unter 20 % Restfeuchte getrocknet, während unsere Pressholzprodukte aus 100 % natürlichen Sägespänen ohne Bindemittel entstehen.",
+    commitment1: "Feuchtigkeitskontrolle und Auswahl dichter Harthölzer der Klasse G1",
+    commitment2: "Sauber gestapelte, sicher verpackte Paletten für eine reibungslose Entladung",
+    commitment3: "Transparente Sendungsverfolgung und Terminlieferung in Frankreich, Belgien, Deutschland und der Schweiz",
+    storyImageAlt: "Vorbereitung und Ausrichtung der Brennholzpaletten",
+    pillarsEyebrow: "Unsere Qualitätsprinzipien",
+    pillarsTitle: "Warum Bois Premium wählen?",
+    pillar1Title: "Kontrollierte Trocknung",
+    pillar1Desc: "Kammergetrocknetes Holz unter 20 % Restfeuchte für einfaches Anfeuern und weniger Ruß.",
+    pillar2Title: "Hoher Heizwert",
+    pillar2Desc: "Dichte Holzarten und verdichtete Briketts für langanhaltende Glut und konstante Wärme.",
+    pillar3Title: "Zuverlässige Logistik",
+    pillar3Desc: "Flexible Mengen (Paletten, Viertelpaletten oder individuelle Packanzahl) mit Terminabsprache.",
+    pillar4Title: "Persönliche Beratung",
+    pillar4Desc: "Direkte Unterstützung passend zu Ihrem Ofen, Kamineinsatz oder Heizbedarf.",
+    ctaGallery: "Zur Galerie",
+    ctaContact: "Kontakt aufnehmen",
+  },
 };
 
 const nb: TranslationDictionary = {
@@ -1183,6 +1288,7 @@ const nb: TranslationDictionary = {
     trackOrder: "Spor bestilling",
     faq: "FAQ",
     gallery: "Galleri",
+    about: "Om oss",
     contact: "Kontakt",
     account: "Konto",
     cart: "Handlekurv",
@@ -1570,6 +1676,40 @@ const nb: TranslationDictionary = {
       "Takk for henvendelsen. En rådgiver fra Bois Premium svarer deg på e-post så snart som mulig.",
     sendAnother: "Send en ny melding",
     toastSuccess: "Meldingen din er sendt!",
+  },
+  about: {
+    seoTitle: "Om oss — Bois Premium",
+    seoDescription: "Bli kjent med Bois Premium: spesialist på ovnstørket ved og høytettede briketter levert på pall.",
+    heroImageAlt: "Nøye stablede og tørkede vedkubber av løvtre",
+    eyebrow: "Om Bois Premium",
+    title: "Kvalitetsved utviklet for varig og ren varme",
+    subtitle: "Vi velger ut tette løvtreslag og effektive komprimerte briketter for enkel opptenning, jevn forbrenning og høy varmeeffekt.",
+    ctaFirewood: "Se vedutvalget",
+    ctaCompressed: "Se komprimert ved",
+    stat1Label: "Fuktighet i vedkubber",
+    stat2Label: "Fuktighet i komprimert ved",
+    stat3Label: "Leveringsområder",
+    stat4Label: "Utsending av paller",
+    storyEyebrow: "Vår tilnærming",
+    storyTitle: "Fra kontrollert utvalg til din peis",
+    storyParagraph1: "Hos Bois Premium oppfyller hver pall et tydelig krav: tørt, tett og bruksklart brensel ved levering, uten overraskelser på volum eller fuktighet.",
+    storyParagraph2: "Våre kubber av eik, agnbøk, bøk og ask tørkes teknisk til under 20 % fuktighet, mens våre komprimerte vedkubber og briketter lages av 100 % naturlig sagflis uten lim eller tilsetningsstoffer.",
+    commitment1: "Fuktighetskontroll og utvalg av tette løvtreslag i klasse G1",
+    commitment2: "Stramt stablede og innpakkede paller klare for enkel lossing",
+    commitment3: "Oversiktlig ordresporing og avtalt levering",
+    storyImageAlt: "Klargjøring og stabling av vedpaller",
+    pillarsEyebrow: "Våre løfter",
+    pillarsTitle: "Hvorfor velge Bois Premium?",
+    pillar1Title: "Kontrollert tørking",
+    pillar1Desc: "Ovnstørket ved under 20 % fuktighet gir rask opptenning og mindre sot.",
+    pillar2Title: "Høy brennverdi",
+    pillar2Desc: "Tette treslag og komprimerte briketter gir lang glødetid og jevn varme.",
+    pillar3Title: "Ryddig levering",
+    pillar3Desc: "Tilpassede mengder (paller, kvartpaller eller valgfritt antall pakker) levert etter avtale.",
+    pillar4Title: "Direkte oppfølging",
+    pillar4Desc: "Hjelp til å velge riktig brensel for din ovn, peisinnsats eller fyringsbehov.",
+    ctaGallery: "Se galleriet",
+    ctaContact: "Kontakt oss",
   },
 };
 
