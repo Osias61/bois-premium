@@ -56,13 +56,22 @@ function renderOrderEmailHtml(
   <body style="margin:0;padding:24px 12px;background-color:#f6f1eb;font-family:-apple-system,BlinkMacSystemFont,'Segoe UI',Roboto,sans-serif;">
     <table role="presentation" width="100%" cellspacing="0" cellpadding="0" style="max-width:600px;margin:0 auto;background:#ffffff;border-radius:16px;overflow:hidden;border:1px solid #e7ddd2;">
       <tr>
-        <td style="background:#2b1e18;padding:24px 28px;text-align:left;">
-          <div style="font-size:11px;font-weight:700;letter-spacing:0.12em;text-transform:uppercase;color:#f3c677;margin-bottom:6px;">
-            ${badgeLabel}
-          </div>
-          <div style="font-size:22px;font-weight:700;color:#fff8f3;font-family:Georgia,serif;">
-            Bois Premium
-          </div>
+        <td style="background:#2b1e18;padding:22px 28px;text-align:left;">
+          <table role="presentation" cellspacing="0" cellpadding="0">
+            <tr>
+              <td style="vertical-align:middle;padding-right:12px;">
+                <img src="https://www.bois-premium.com/logo-bois-premium.png" alt="Bois Premium" width="40" height="40" style="display:block;border-radius:10px;border:1px solid rgba(243,198,119,0.35);" />
+              </td>
+              <td style="vertical-align:middle;">
+                <div style="font-size:11px;font-weight:700;letter-spacing:0.12em;text-transform:uppercase;color:#f3c677;margin-bottom:3px;">
+                  ${badgeLabel}
+                </div>
+                <div style="font-size:21px;font-weight:700;color:#fff8f3;font-family:Georgia,serif;">
+                  Bois Premium
+                </div>
+              </td>
+            </tr>
+          </table>
         </td>
       </tr>
       <tr>
