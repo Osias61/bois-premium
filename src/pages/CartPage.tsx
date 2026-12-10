@@ -203,20 +203,34 @@ export function CartPage() {
         canonicalPath="/panier"
         noIndex
       />
-      <div className="mx-auto max-w-6xl px-4 py-6 sm:px-6 sm:py-8">
-        <div className="flex flex-wrap items-center justify-between gap-4">
+      <div className="mx-auto max-w-6xl px-4 pt-24 pb-12 sm:px-6 sm:pt-28 sm:pb-16">
+        <div className="flex flex-col gap-3 border-b border-border/70 pb-5 sm:flex-row sm:items-end sm:justify-between">
           <div>
             <Link
               to="/"
-              className="inline-flex min-h-10 items-center gap-1.5 text-sm font-medium text-muted-foreground hover:text-foreground"
+              className="inline-flex min-h-9 items-center gap-1.5 text-xs font-semibold text-muted-foreground transition-colors hover:text-wood sm:text-sm"
             >
               <ArrowLeft className="h-4 w-4" aria-hidden="true" />
               {t.cart.continueShopping}
             </Link>
-            <h1 className="mt-2 text-2xl font-bold text-foreground sm:text-3xl">
+            <h1 className="mt-1.5 font-serif text-2xl font-extrabold tracking-tight text-wood sm:text-3xl lg:text-4xl">
               {t.cart.title}
             </h1>
           </div>
+
+          {items.length > 0 && (
+            <div className="flex flex-wrap items-center gap-2 sm:justify-end">
+              <span className="inline-flex items-center gap-1.5 rounded-full border border-border bg-card px-3 py-1.5 text-xs font-bold text-wood shadow-xs">
+                <ShoppingBag className="h-3.5 w-3.5 text-primary" aria-hidden="true" />
+                {items.reduce((s, i) => s + i.quantity, 0)}{" "}
+                {t.cart.selectedItems.toLowerCase()}
+              </span>
+              <span className="inline-flex items-center gap-1.5 rounded-full border border-primary/25 bg-secondary px-3 py-1.5 text-xs font-bold text-primary">
+                <Truck className="h-3.5 w-3.5" aria-hidden="true" />
+                {t.cart.freeValue}
+              </span>
+            </div>
+          )}
         </div>
 
         {items.length === 0 ? (
@@ -228,7 +242,7 @@ export function CartPage() {
               action={
                 <Link
                   to="/"
-                  className="inline-flex h-11 items-center justify-center rounded-lg bg-primary px-5 text-sm font-semibold text-primary-foreground"
+                  className="btn-glow inline-flex h-11 items-center justify-center rounded-full bg-primary px-6 text-sm font-bold text-primary-foreground"
                 >
                   {t.cart.discoverCatalog}
                 </Link>
@@ -236,12 +250,17 @@ export function CartPage() {
             />
           </div>
         ) : (
-          <div className="mt-8 grid gap-8 lg:grid-cols-12">
+          <div className="mt-6 grid gap-6 sm:mt-8 md:grid-cols-12 lg:items-start lg:gap-8">
             {/* Liste des articles */}
-            <div className="space-y-4 lg:col-span-6">
-              <h2 className="text-lg font-semibold text-foreground">
-                {t.cart.selectedItems} ({items.reduce((s, i) => s + i.quantity, 0)})
-              </h2>
+            <div className="space-y-3.5 md:col-span-7 lg:col-span-6">
+              <div className="flex items-center justify-between">
+                <h2 className="font-serif text-lg font-bold text-wood sm:text-xl">
+                  {t.cart.selectedItems} ({items.reduce((s, i) => s + i.quantity, 0)})
+                </h2>
+                <span className="text-sm font-extrabold text-wood tabular-nums md:hidden">
+                  {formatPrice(totalCents)}
+                </span>
+              </div>
 
               <div className="space-y-3">
                 {items.map((item) => {
@@ -250,56 +269,63 @@ export function CartPage() {
                   const unitPriceCents = item.unitPriceCentsOverride ?? product.priceCents;
                   const localized = localizeProductDisplay(product, language);
                   return (
-                    <Card key={itemKey} className="p-4">
-                      <div className="flex gap-4">
-                        <img
-                          src={product.imageUrl}
-                          alt={localized.name}
-                          decoding="async"
-                          className="h-20 w-20 shrink-0 rounded-lg bg-muted object-cover"
-                        />
+                    <Card key={itemKey} className="overflow-hidden p-3.5 sm:p-4">
+                      <div className="flex items-start gap-3 sm:gap-4">
+                        <Link
+                          to={`/produit/${product.slug}`}
+                          className="shrink-0 overflow-hidden rounded-xl border border-border/70 bg-muted"
+                        >
+                          <img
+                            src={product.imageUrl}
+                            alt={localized.name}
+                            decoding="async"
+                            className="h-18 w-18 object-cover sm:h-22 sm:w-22"
+                          />
+                        </Link>
+
                         <div className="min-w-0 flex-1">
                           <div className="flex items-start justify-between gap-2">
-                            <div>
+                            <div className="min-w-0">
                               <Link
                                 to={`/produit/${product.slug}`}
-                                className="font-semibold text-foreground hover:text-primary"
+                                className="block truncate font-serif text-sm font-bold text-wood hover:text-primary sm:text-base"
                               >
                                 {localized.name}
                               </Link>
                               {item.selectedOptionLabel ? (
-                                <p className="mt-0.5 text-xs font-semibold text-primary">
+                                <span className="mt-1 inline-block rounded-full bg-secondary px-2.5 py-0.5 text-[11px] font-semibold text-primary">
                                   {localizePackagingText(item.selectedOptionLabel, language)}
                                   {item.weightKg ? ` (${item.weightKg} kg)` : ""}
+                                </span>
+                              ) : (
+                                <p className="mt-0.5 truncate text-xs text-muted-foreground">
+                                  {product.logLength}
+                                  {product.volume ? ` • ${product.volume}` : ""}
                                 </p>
-                              ) : null}
+                              )}
                             </div>
+
                             <button
                               type="button"
                               onClick={() => removeItem(itemKey)}
                               aria-label={`${validationMessages.removeLabel} ${localized.name}`}
-                              className="flex h-10 w-10 shrink-0 items-center justify-center rounded-md text-muted-foreground transition-colors hover:bg-muted hover:text-destructive"
+                              className="flex h-9 w-9 shrink-0 items-center justify-center rounded-full text-muted-foreground transition-colors hover:bg-destructive/10 hover:text-destructive"
                             >
                               <Trash2 className="h-4 w-4" aria-hidden="true" />
                             </button>
                           </div>
 
-                          <p className="mt-0.5 text-xs text-muted-foreground">
-                            {product.logLength}{" "}
-                            {product.volume ? `• ${product.volume}` : ""}
-                          </p>
-
-                          <div className="mt-3 flex flex-wrap items-center justify-between gap-3">
-                            <div className="inline-flex items-center rounded-lg border border-border bg-background">
+                          <div className="mt-3 flex items-center justify-between gap-2 border-t border-border/60 pt-2.5">
+                            <div className="inline-flex items-center rounded-full border border-border bg-background p-0.5">
                               <button
                                 type="button"
                                 aria-label={`${validationMessages.decreaseLabel} ${localized.name}`}
                                 onClick={() => updateQuantity(itemKey, quantity - 1)}
-                                className="flex h-11 w-11 items-center justify-center hover:bg-muted"
+                                className="flex h-8 w-8 items-center justify-center rounded-full transition-colors hover:bg-secondary sm:h-9 sm:w-9"
                               >
                                 <Minus className="h-3.5 w-3.5" aria-hidden="true" />
                               </button>
-                              <span className="min-w-9 text-center text-sm font-semibold">
+                              <span className="min-w-8 text-center text-xs font-bold tabular-nums sm:text-sm">
                                 {quantity}
                               </span>
                               <button
@@ -307,18 +333,18 @@ export function CartPage() {
                                 aria-label={`${validationMessages.increaseLabel} ${localized.name}`}
                                 onClick={() => updateQuantity(itemKey, quantity + 1)}
                                 disabled={quantity >= (product.stock || 99)}
-                                className="flex h-11 w-11 items-center justify-center hover:bg-muted disabled:opacity-40"
+                                className="flex h-8 w-8 items-center justify-center rounded-full transition-colors hover:bg-secondary disabled:opacity-40 sm:h-9 sm:w-9"
                               >
                                 <Plus className="h-3.5 w-3.5" aria-hidden="true" />
                               </button>
                             </div>
 
                             <div className="text-right">
-                              <p className="text-base font-bold text-foreground">
+                              <p className="text-sm font-extrabold text-wood tabular-nums sm:text-base">
                                 {formatPrice(unitPriceCents * quantity)}
                               </p>
                               {quantity > 1 && (
-                                <p className="text-xs text-muted-foreground">
+                                <p className="text-[11px] text-muted-foreground tabular-nums">
                                   {formatPrice(unitPriceCents)}{" "}
                                   {item.selectedOptionLabel ? t.cart.perOptionUnit : t.cart.perUnit}
                                 </p>
@@ -332,12 +358,12 @@ export function CartPage() {
                 })}
               </div>
 
-              {/* Récapitulatif montants */}
-              <Card className="bg-secondary/40 p-5">
+              {/* Récapitulatif montants (affiché sous les articles sur desktop et mobile, en colonne droite sur tablette) */}
+              <Card className="bg-secondary/45 p-4 sm:p-5 md:hidden lg:block">
                 <div className="space-y-2.5 text-sm">
                   <div className="flex items-center justify-between text-muted-foreground">
                     <span>{t.cart.subtotal}</span>
-                    <span className="font-medium text-foreground">
+                    <span className="font-semibold text-foreground tabular-nums">
                       {formatPrice(totalCents)}
                     </span>
                   </div>
@@ -346,23 +372,55 @@ export function CartPage() {
                       <Truck className="h-4 w-4 text-primary" aria-hidden="true" />
                       {t.cart.deliveryLabel}
                     </span>
-                    <span className="font-semibold text-primary">{t.cart.freeValue}</span>
+                    <span className="font-bold text-primary">{t.cart.freeValue}</span>
                   </div>
-                  <div className="flex items-center justify-between border-t border-border pt-3 text-base font-bold text-foreground">
+                  <div className="flex items-center justify-between border-t border-border pt-3 text-base font-bold text-wood">
                     <span>{t.cart.totalTtc}</span>
-                    <span className="text-xl">{formatPrice(totalCents)}</span>
+                    <span className="text-xl tabular-nums">{formatPrice(totalCents)}</span>
                   </div>
                 </div>
               </Card>
             </div>
 
+            {/* Récapitulatif sticky dédié sur tablette (md uniquement) à côté des articles */}
+            <div className="hidden md:col-span-5 md:block lg:hidden">
+              <Card className="sticky top-28 bg-secondary/45 p-5">
+                <h2 className="font-serif text-lg font-bold text-wood">{t.cart.totalTtc}</h2>
+                <div className="mt-4 space-y-2.5 text-sm">
+                  <div className="flex items-center justify-between text-muted-foreground">
+                    <span>{t.cart.subtotal}</span>
+                    <span className="font-semibold text-foreground tabular-nums">
+                      {formatPrice(totalCents)}
+                    </span>
+                  </div>
+                  <div className="flex items-center justify-between text-muted-foreground">
+                    <span className="inline-flex items-center gap-1.5">
+                      <Truck className="h-4 w-4 text-primary" aria-hidden="true" />
+                      {t.cart.deliveryLabel}
+                    </span>
+                    <span className="font-bold text-primary">{t.cart.freeValue}</span>
+                  </div>
+                  <div className="flex items-center justify-between border-t border-border pt-3 text-base font-bold text-wood">
+                    <span>{t.cart.totalTtc}</span>
+                    <span className="text-xl tabular-nums">{formatPrice(totalCents)}</span>
+                  </div>
+                </div>
+                <a
+                  href="#checkout-form"
+                  className="btn-glow mt-5 inline-flex min-h-11 w-full items-center justify-center rounded-full bg-primary px-5 text-sm font-bold text-primary-foreground"
+                >
+                  {t.cart.shippingTitle}
+                </a>
+              </Card>
+            </div>
+
             {/* Formulaire coordonnées de livraison */}
-            <div className="lg:col-span-6">
-              <Card className="p-5 sm:p-6">
-                <h2 className="text-lg font-semibold text-foreground">
+            <div id="checkout-form" className="md:col-span-12 lg:col-span-6 lg:sticky lg:top-28">
+              <Card className="p-4 sm:p-6">
+                <h2 className="font-serif text-lg font-bold text-wood sm:text-xl">
                   {t.cart.shippingTitle}
                 </h2>
-                <p className="mt-1 text-sm text-muted-foreground">
+                <p className="mt-1 text-xs leading-relaxed text-muted-foreground sm:text-sm">
                   {t.cart.shippingSubtitle}
                 </p>
 
