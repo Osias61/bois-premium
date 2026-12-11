@@ -6,6 +6,8 @@ interface SeoHeadProps {
   title?: string;
   description?: string;
   canonicalPath?: string;
+  ogImage?: string;
+  ogType?: "website" | "product";
   noIndex?: boolean;
   structuredData?: Record<string, unknown> | Record<string, unknown>[];
 }
@@ -22,10 +24,23 @@ function upsertMeta(attr: "name" | "property", key: string, content: string) {
   el.setAttribute("content", content);
 }
 
+function upsertAlternateLink(hreflang: string, href: string) {
+  let el = document.head.querySelector(`link[rel="alternate"][hreflang="${hreflang}"]`);
+  if (!el) {
+    el = document.createElement("link");
+    el.setAttribute("rel", "alternate");
+    el.setAttribute("hreflang", hreflang);
+    document.head.appendChild(el);
+  }
+  el.setAttribute("href", href);
+}
+
 export function SeoHead({
   title,
   description,
   canonicalPath = "/",
+  ogImage,
+  ogType = "website",
   noIndex = false,
   structuredData,
 }: SeoHeadProps) {
@@ -36,22 +51,31 @@ export function SeoHead({
     const finalDescription = description ?? t.seo.homeDescription;
     const canonicalUrl = `${SITE_ORIGIN}${canonicalPath}`;
     const langMeta = SUPPORTED_LANGUAGES.find((l) => l.code === language);
+    const resolvedOgImage = ogImage
+      ? ogImage.startsWith("http")
+        ? ogImage
+        : `${SITE_ORIGIN}${ogImage}`
+      : `${SITE_ORIGIN}/hero-bois.jpg`;
 
+    document.documentElement.lang = language === "nb" ? "nb" : language;
     document.title = finalTitle;
     upsertMeta("name", "description", finalDescription);
     upsertMeta("name", "keywords", t.seo.keywords);
     upsertMeta(
       "name",
       "robots",
-      noIndex ? "noindex, nofollow" : "index, follow, max-image-preview:large",
+      noIndex
+        ? "noindex, nofollow"
+        : "index, follow, max-snippet:-1, max-image-preview:large, max-video-preview:-1",
     );
 
     upsertMeta("property", "og:title", finalTitle);
     upsertMeta("property", "og:description", finalDescription);
     upsertMeta("property", "og:url", canonicalUrl);
     upsertMeta("property", "og:site_name", "Bois Premium");
-    upsertMeta("property", "og:type", "website");
-    upsertMeta("property", "og:image", `${SITE_ORIGIN}/hero-bois.jpg`);
+    upsertMeta("property", "og:type", ogType);
+    upsertMeta("property", "og:image", resolvedOgImage);
+    upsertMeta("property", "og:image:alt", finalTitle);
     if (langMeta) {
       upsertMeta("property", "og:locale", langMeta.ogLocale);
     }
@@ -59,7 +83,7 @@ export function SeoHead({
     upsertMeta("name", "twitter:card", "summary_large_image");
     upsertMeta("name", "twitter:title", finalTitle);
     upsertMeta("name", "twitter:description", finalDescription);
-    upsertMeta("name", "twitter:image", `${SITE_ORIGIN}/hero-bois.jpg`);
+    upsertMeta("name", "twitter:image", resolvedOgImage);
 
     let canonicalEl = document.head.querySelector('link[rel="canonical"]');
     if (!canonicalEl) {
@@ -68,6 +92,13 @@ export function SeoHead({
       document.head.appendChild(canonicalEl);
     }
     canonicalEl.setAttribute("href", canonicalUrl);
+
+    if (!noIndex) {
+      upsertAlternateLink("fr", canonicalUrl);
+      upsertAlternateLink("de", canonicalUrl);
+      upsertAlternateLink("nb", canonicalUrl);
+      upsertAlternateLink("x-default", canonicalUrl);
+    }
 
     const existingJsonLd = document.getElementById("seo-json-ld");
     if (structuredData) {
@@ -81,7 +112,7 @@ export function SeoHead({
     } else if (existingJsonLd) {
       existingJsonLd.remove();
     }
-  }, [title, description, canonicalPath, noIndex, structuredData, language, t]);
+  }, [title, description, canonicalPath, ogImage, ogType, noIndex, structuredData, language, t]);
 
   return null;
 }

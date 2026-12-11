@@ -127,21 +127,43 @@ export function CategoryCatalogPage() {
     setSelectedRange("all");
   };
 
+  const categoryUrl = `https://www.bois-premium.com/catalogue/${normalizedSlug}`;
   const jsonLd = {
     "@context": "https://schema.org",
-    "@type": "CollectionPage",
-    name: pageTitle,
-    description: pageSubtitle,
-    url: `https://www.bois-premium.com/catalogue/${normalizedSlug}`,
-    mainEntity: {
-      "@type": "ItemList",
-      itemListElement: products.map((p, index) => ({
-        "@type": "ListItem",
-        position: index + 1,
-        url: `https://www.bois-premium.com/produit/${p.slug}`,
-        name: p.name,
-      })),
-    },
+    "@graph": [
+      {
+        "@type": "BreadcrumbList",
+        itemListElement: [
+          {
+            "@type": "ListItem",
+            position: 1,
+            name: "Accueil",
+            item: "https://www.bois-premium.com/",
+          },
+          {
+            "@type": "ListItem",
+            position: 2,
+            name: pageTitle,
+            item: categoryUrl,
+          },
+        ],
+      },
+      {
+        "@type": "CollectionPage",
+        name: pageTitle,
+        description: pageSubtitle,
+        url: categoryUrl,
+        mainEntity: {
+          "@type": "ItemList",
+          itemListElement: products.map((p, index) => ({
+            "@type": "ListItem",
+            position: index + 1,
+            url: `https://www.bois-premium.com/produit/${p.slug}`,
+            name: p.name,
+          })),
+        },
+      },
+    ],
   };
 
   return (

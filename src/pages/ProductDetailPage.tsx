@@ -100,27 +100,69 @@ export function ProductDetailPage() {
 
   const localized = product ? localizeProductDisplay(product, language) : null;
 
+  const backCategoryPath =
+    product?.productSource === "compressed" ||
+    product?.category.toLowerCase().includes("compress")
+      ? "/catalogue/bois-compresse"
+      : "/catalogue/bois-chauffage";
+
   const productJsonLd = useMemo(() => {
     if (!product || !localized) return undefined;
+    const productUrl = `https://www.bois-premium.com/produit/${product.slug}`;
     return {
       "@context": "https://schema.org",
-      "@type": "Product",
-      name: localized.name,
-      description: localized.shortSummary,
-      image: `https://www.bois-premium.com${product.imageUrl}`,
-      brand: { "@type": "Brand", name: "Bois Premium" },
-      offers: {
-        "@type": "Offer",
-        url: `https://www.bois-premium.com/produit/${product.slug}`,
-        priceCurrency: "EUR",
-        price: (product.priceCents / 100).toFixed(2),
-        availability:
-          product.stock > 0
-            ? "https://schema.org/InStock"
-            : "https://schema.org/OutOfStock",
-      },
+      "@graph": [
+        {
+          "@type": "BreadcrumbList",
+          itemListElement: [
+            {
+              "@type": "ListItem",
+              position: 1,
+              name: "Accueil",
+              item: "https://www.bois-premium.com/",
+            },
+            {
+              "@type": "ListItem",
+              position: 2,
+              name: localized.category,
+              item: `https://www.bois-premium.com${backCategoryPath}`,
+            },
+            {
+              "@type": "ListItem",
+              position: 3,
+              name: localized.name,
+              item: productUrl,
+            },
+          ],
+        },
+        {
+          "@type": "Product",
+          name: localized.name,
+          description: localized.shortSummary,
+          sku: product.slug,
+          category: localized.category,
+          image: `https://www.bois-premium.com${product.imageUrl}`,
+          url: productUrl,
+          brand: { "@type": "Brand", name: "Bois Premium" },
+          offers: {
+            "@type": "Offer",
+            url: productUrl,
+            priceCurrency: "EUR",
+            price: (product.priceCents / 100).toFixed(2),
+            itemCondition: "https://schema.org/NewCondition",
+            availability:
+              product.stock > 0
+                ? "https://schema.org/InStock"
+                : "https://schema.org/OutOfStock",
+            seller: {
+              "@type": "Organization",
+              name: "Bois Premium",
+            },
+          },
+        },
+      ],
     };
-  }, [product, localized]);
+  }, [product, localized, backCategoryPath]);
 
   const packagingOptions = useMemo(
     () => (product ? getSortedPackagingOptions(product) : []),
@@ -195,9 +237,6 @@ export function ProductDetailPage() {
   const isCompressed =
     product?.productSource === "compressed" ||
     product?.category.toLowerCase().includes("compress");
-  const backCategoryPath = isCompressed
-    ? "/catalogue/bois-compresse"
-    : "/catalogue/bois-chauffage";
 
   const gallery = useMemo(() => {
     if (!product) return [];
@@ -212,9 +251,11 @@ export function ProductDetailPage() {
     <SiteLayout>
       {product && localized && (
         <SeoHead
-          title={`${localized.name} — Bois Premium`}
+          title={`${localized.name} | Bois Premium`}
           description={localized.shortSummary}
           canonicalPath={`/produit/${product.slug}`}
+          ogImage={displayedImage || product.imageUrl}
+          ogType="product"
           structuredData={productJsonLd}
         />
       )}

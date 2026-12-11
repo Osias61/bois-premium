@@ -183,10 +183,12 @@ export function HomePage() {
     () => ({
       "@context": "https://schema.org",
       "@type": "Store",
+      "@id": "https://www.bois-premium.com/#store",
       name: "Bois Premium",
       url: "https://www.bois-premium.com/",
       logo: "https://www.bois-premium.com/logo-bois-premium.png",
       image: "https://www.bois-premium.com/hero-bois.jpg",
+      email: "contact@bois-premium.com",
       description: t.seo.homeDescription,
       areaServed: [
         { "@type": "Country", name: "France" },
@@ -197,7 +199,7 @@ export function HomePage() {
       hasOfferCatalog: {
         "@type": "OfferCatalog",
         name: t.catalog.title,
-        itemListElement: products.slice(0, 9).map((p, index) => ({
+        itemListElement: products.slice(0, 13).map((p, index) => ({
           "@type": "ListItem",
           position: index + 1,
           item: {
@@ -205,6 +207,7 @@ export function HomePage() {
             name: p.name,
             description: p.shortSummary,
             image: `https://www.bois-premium.com${p.imageUrl}`,
+            url: `https://www.bois-premium.com/produit/${p.slug}`,
             offers: {
               "@type": "Offer",
               priceCurrency: "EUR",

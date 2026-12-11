@@ -385,11 +385,11 @@ export interface TranslationDictionary {
 
 const fr: TranslationDictionary = {
   seo: {
-    homeTitle: "Bois Premium — Bois de chauffage sec • Livraison gratuite FR, BE, DE, NO",
+    homeTitle: "Bois Premium — Bois de chauffage sec & Bois compressé | Livraison gratuite",
     homeDescription:
-      "Bois Premium : vente de bois de chauffage sec prêt à brûler (chêne, hêtre, charme, frêne). Livraison gratuite en France, Belgique, Allemagne et Norvège.",
+      "Bois Premium : achat en ligne de bois de chauffage sec (chêne, hêtre, charme, frêne) et bois compressé haute densité (bûches de jour, bûches de nuit, briquettes). Livraison gratuite FR, BE, DE, NO.",
     keywords:
-      "bois de chauffage, bois sec, bûches chêne hêtre charme, palette bois de chauffe, livraison gratuite France Belgique Allemagne Norvège",
+      "bois premium, bois de chauffage, bois compressé, bûches compressées, briquettes bois compressé, bûches de jour, bûches de nuit, palette bois de chauffage, bois sec prêt à brûler, chêne hêtre charme frêne, livraison gratuite France Belgique Allemagne Norvège",
   },
   nav: {
     catalog: "Catalogue",
@@ -836,11 +836,11 @@ const fr: TranslationDictionary = {
 
 const de: TranslationDictionary = {
   seo: {
-    homeTitle: "Bois Premium — Trockenes Brennholz • Kostenlose Lieferung DE, FR, BE, NO",
+    homeTitle: "Bois Premium — Trockenes Brennholz & Holzbriketts | Gratis-Lieferung",
     homeDescription:
-      "Bois Premium: ofenfertiges, trockenes Hartholz-Brennholz (Eiche, Buche, Hainbuche). Kostenlose Lieferung nach Deutschland, Frankreich, Belgien und Norwegen.",
+      "Bois Premium: kammergetrocknetes Brennholz (Eiche, Buche, Hainbuche) und hochverdichtete Holzbriketts & Pressholzbriketts. Kostenlose Palettenlieferung nach DE, FR, BE, NO.",
     keywords:
-      "Brennholz, Kaminholz, trockenes Hartholz, Buche, Eiche, kostenlose Lieferung Deutschland Frankreich Belgien Norwegen",
+      "Bois Premium, Brennholz, Holzbriketts, Pressholz, Kaminholz, trockenes Hartholz, Buche, Eiche, kostenlose Lieferung Deutschland Frankreich Belgien Norwegen",
   },
   nav: {
     catalog: "Katalog",
@@ -1283,11 +1283,11 @@ const de: TranslationDictionary = {
 
 const nb: TranslationDictionary = {
   seo: {
-    homeTitle: "Bois Premium — Tørr ved klar til fyring • Gratis levering NO, FR, BE, DE",
+    homeTitle: "Bois Premium — Tørr ved & Komprimert ved | Gratis levering NO, FR, BE, DE",
     homeDescription:
-      "Bois Premium: ovnstørket løvved av høy kvalitet (eik, bøk, agnbøk). Gratis levering i Norge, Frankrike, Belgia og Tyskland.",
+      "Bois Premium: ovnstørket ved (eik, bøk, agnbøk) og høyeffektive komprimerte vedkubber og briketter. Gratis levering på pall i Norge, Frankrike, Belgia og Tyskland.",
     keywords:
-      "ved, tørr ved, bjørkeved alternativ, eikeved, bøk ved, gratis levering Norge Frankrike Belgia Tyskland",
+      "Bois Premium, ved, tørr ved, komprimert ved, briketter, eikeved, bøk ved, gratis levering Norge Frankrike Belgia Tyskland",
   },
   nav: {
     catalog: "Katalog",
