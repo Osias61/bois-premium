@@ -164,7 +164,7 @@ export function AdminContactPage() {
               Ajoutez, modifiez ou supprimez les informations affichées dans « Nos coordonnées » sur la page Contact.
             </p>
           </div>
-          <Button type="button" onClick={openCreateModal}>
+          <Button type="button" onClick={openCreateModal} className="w-full sm:w-auto">
             <Plus className="h-4 w-4" aria-hidden="true" />
             Ajouter une coordonnée
           </Button>
@@ -222,19 +222,20 @@ export function AdminContactPage() {
                           </p>
                         )}
                         {item.href && (
-                          <p className="mt-1 font-mono text-xs text-primary">
+                          <p className="mt-1 break-all font-mono text-xs text-primary">
                             Lien : {item.href}
                           </p>
                         )}
                       </div>
                     </div>
 
-                    <div className="flex items-center gap-2">
+                    <div className="flex w-full items-center gap-2 sm:w-auto">
                       <Button
                         type="button"
                         variant="outline"
                         size="sm"
                         onClick={() => openEditModal(item)}
+                        className="min-h-10 flex-1 sm:min-h-9 sm:flex-none"
                       >
                         <Pencil className="h-3.5 w-3.5" aria-hidden="true" />
                         Modifier
@@ -244,7 +245,7 @@ export function AdminContactPage() {
                         variant="outline"
                         size="sm"
                         onClick={() => handleDelete(item)}
-                        className="border-destructive/40 text-destructive hover:bg-destructive/10"
+                        className="min-h-10 flex-1 border-destructive/40 text-destructive hover:bg-destructive/10 sm:min-h-9 sm:flex-none"
                       >
                         <Trash2 className="h-3.5 w-3.5" aria-hidden="true" />
                         Supprimer
@@ -263,9 +264,9 @@ export function AdminContactPage() {
           role="dialog"
           aria-modal="true"
           aria-labelledby="contact-modal-title"
-          className="fixed inset-0 z-50 flex items-center justify-center bg-black/50 p-4"
+          className="fixed inset-0 z-50 flex items-end justify-center bg-black/50 p-0 sm:items-center sm:p-4"
         >
-          <div className="max-h-[90vh] w-full max-w-lg overflow-y-auto rounded-2xl border border-border bg-card p-6 shadow-xl">
+          <div className="max-h-[92dvh] w-full max-w-lg overflow-y-auto rounded-t-2xl border border-border bg-card p-5 shadow-xl sm:rounded-2xl sm:p-6">
             <div className="flex items-center justify-between gap-4 border-b border-border pb-4">
               <h2 id="contact-modal-title" className="text-xl font-bold text-foreground">
                 {editing ? "Modifier la coordonnée" : "Ajouter une coordonnée"}

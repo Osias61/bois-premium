@@ -61,7 +61,7 @@ export function AdminEmailsPage() {
         ) : (
           <div className="space-y-4">
             {logs.map((log) => (
-              <Card key={log.id} className="p-5">
+              <Card key={log.id} className="p-4 sm:p-5">
                 <div className="flex flex-wrap items-center justify-between gap-2 border-b border-border pb-3">
                   <div className="flex flex-wrap items-center gap-2">
                     <Badge
@@ -87,7 +87,7 @@ export function AdminEmailsPage() {
                 </div>
 
                 <div className="mt-3 space-y-1 text-sm">
-                  <p>
+                  <p className="break-all sm:break-normal">
                     <span className="text-muted-foreground">Destinataire : </span>
                     <strong>{log.recipientEmail}</strong>
                   </p>
@@ -97,7 +97,7 @@ export function AdminEmailsPage() {
                   </p>
                 </div>
 
-                <pre className="mt-3 overflow-x-auto whitespace-pre-wrap rounded-lg bg-secondary/40 p-3 font-sans text-xs leading-relaxed text-foreground">
+                <pre className="mt-3 overflow-x-auto whitespace-pre-wrap break-words rounded-lg bg-secondary/40 p-3 font-sans text-xs leading-relaxed text-foreground">
                   {log.bodyText}
                 </pre>
               </Card>

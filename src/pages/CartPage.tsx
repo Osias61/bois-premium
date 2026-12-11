@@ -288,7 +288,7 @@ export function CartPage() {
                             <div className="min-w-0">
                               <Link
                                 to={`/produit/${product.slug}`}
-                                className="block truncate font-serif text-sm font-bold text-wood hover:text-primary sm:text-base"
+                                className="line-clamp-2 font-serif text-sm leading-snug font-bold text-wood hover:text-primary sm:text-base"
                               >
                                 {localized.name}
                               </Link>
@@ -379,6 +379,12 @@ export function CartPage() {
                     <span className="text-xl tabular-nums">{formatPrice(totalCents)}</span>
                   </div>
                 </div>
+                <a
+                  href="#checkout-form"
+                  className="btn-glow mt-4 inline-flex min-h-11 w-full items-center justify-center rounded-full bg-primary px-5 text-sm font-bold text-primary-foreground md:hidden"
+                >
+                  {t.cart.shippingTitle} ↓
+                </a>
               </Card>
             </div>
 
@@ -494,7 +500,7 @@ export function CartPage() {
                       name="deliveryCountry"
                       value={country}
                       onChange={(e) => setCountry(e.target.value as DeliveryCountryCode)}
-                      className="flex h-11 w-full rounded-lg border border-input bg-card px-3 py-2 text-sm text-foreground ring-offset-background focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
+                      className="flex h-11 w-full rounded-lg border border-input bg-card px-3 py-2 text-base text-foreground ring-offset-background focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring sm:text-sm"
                     >
                       {DELIVERY_COUNTRIES.map((item) => (
                         <option key={item.code} value={item.code}>
@@ -580,6 +586,17 @@ export function CartPage() {
                     <ShieldCheck className="h-5 w-5" aria-hidden="true" />
                     {t.cart.submitOrder} ({formatPrice(totalCents)})
                   </Button>
+
+                  <div className="flex flex-wrap items-center justify-center gap-x-4 gap-y-1.5 pt-1 text-[11px] font-semibold text-muted-foreground">
+                    <span className="inline-flex items-center gap-1">
+                      <Truck className="h-3.5 w-3.5 text-primary" aria-hidden="true" />
+                      {t.cart.freeValue}
+                    </span>
+                    <span className="inline-flex items-center gap-1">
+                      <ShieldCheck className="h-3.5 w-3.5 text-emerald-600" aria-hidden="true" />
+                      {t.cart.orderNumberLabel.replace(":", "").trim()}
+                    </span>
+                  </div>
                 </form>
               </Card>
             </div>

@@ -61,7 +61,7 @@ export function OrderConfirmedPage() {
                 <CheckCircle2 className="h-9 w-9" aria-hidden="true" />
               </span>
 
-              <h1 className="mt-4 font-serif text-2xl font-extrabold tracking-tight text-[#fff8f3] sm:text-3xl">
+              <h1 className="mt-4 break-words font-serif text-2xl font-extrabold tracking-tight text-[#fff8f3] sm:text-3xl">
                 🎉 {t.cart.confirmedTitle}
                 {state.customerName ? `, ${state.customerName}` : ""} !
               </h1>
@@ -105,7 +105,7 @@ export function OrderConfirmedPage() {
                       <MapPin className="h-3.5 w-3.5 text-primary" aria-hidden="true" />
                       {t.cart.shippingAddressLabel}
                     </span>
-                    <span className="mt-1 text-sm font-semibold leading-snug text-foreground">
+                    <span className="mt-1 break-words text-sm font-semibold leading-snug text-foreground">
                       {state.deliveryAddress}
                     </span>
                   </div>
@@ -153,19 +153,19 @@ export function OrderConfirmedPage() {
                     ? `/suivi-commande?order=${encodeURIComponent(state.orderNumber)}&email=${encodeURIComponent(state.customerEmail)}`
                     : "/suivi-commande"
                 }
-                className="inline-flex min-h-11 items-center justify-center rounded-full border border-border bg-card px-4 text-center text-sm font-bold text-foreground transition-colors hover:bg-muted"
+                className="inline-flex min-h-12 items-center justify-center rounded-full border border-border bg-card px-4 text-center text-sm font-bold text-foreground transition-colors hover:bg-muted sm:min-h-11"
               >
                 {t.cart.trackMyOrder}
               </Link>
               <Link
                 to="/compte"
-                className="inline-flex min-h-11 items-center justify-center rounded-full border border-primary/35 bg-secondary px-4 text-center text-sm font-bold text-wood transition-colors hover:bg-secondary/80"
+                className="inline-flex min-h-12 items-center justify-center rounded-full border border-primary/35 bg-secondary px-4 text-center text-sm font-bold text-wood transition-colors hover:bg-secondary/80 sm:min-h-11"
               >
                 {t.cart.saveAccount}
               </Link>
               <Link
                 to="/"
-                className="btn-glow inline-flex min-h-11 items-center justify-center rounded-full bg-primary px-5 text-center text-sm font-bold text-primary-foreground"
+                className="btn-glow inline-flex min-h-12 items-center justify-center rounded-full bg-primary px-5 text-center text-sm font-bold text-primary-foreground sm:min-h-11"
               >
                 {t.cart.backHome}
               </Link>

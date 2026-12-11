@@ -111,6 +111,7 @@ export function AdminProductsPage() {
               setEditingProduct(null);
               setIsModalOpen(true);
             }}
+            className="w-full sm:w-auto"
           >
             <Plus className="h-4 w-4" aria-hidden="true" />
             Ajouter un produit
@@ -143,7 +144,7 @@ export function AdminProductsPage() {
         <ExcelImportPanel onImported={loadProducts} />
 
         {/* Liste des produits */}
-        <Card className="p-6">
+        <Card className="p-4 sm:p-6">
           <div className="flex flex-col justify-between gap-4 sm:flex-row sm:items-center">
             <div className="flex flex-wrap items-center gap-2">
               <h2 className="mr-2 text-lg font-semibold text-foreground">
@@ -202,8 +203,81 @@ export function AdminProductsPage() {
                 description="Importez un fichier Excel ou cliquez sur « Ajouter un produit » pour remplir votre boutique."
               />
             ) : (
-              <div className="overflow-x-auto">
-                <table className="w-full text-left text-sm">
+              <>
+                {/* Cartes produits mobile-first (< md) */}
+                <div className="grid gap-3 md:hidden">
+                  {filtered.map((product) => (
+                    <div
+                      key={product.id}
+                      className="rounded-xl border border-border bg-background/60 p-3.5"
+                    >
+                      <div className="flex items-start gap-3">
+                        <img
+                          src={product.imageUrl}
+                          alt=""
+                          className="h-14 w-14 shrink-0 rounded-lg bg-muted object-cover"
+                        />
+                        <div className="min-w-0 flex-1">
+                          <div className="flex items-start justify-between gap-2">
+                            <p className="line-clamp-2 text-sm font-bold text-foreground">
+                              {product.name}
+                            </p>
+                            {product.isActive ? (
+                              <Badge variant="success" className="shrink-0 text-[10px]">
+                                Visible
+                              </Badge>
+                            ) : (
+                              <Badge variant="secondary" className="shrink-0 text-[10px]">
+                                Masqué
+                              </Badge>
+                            )}
+                          </div>
+                          <p className="mt-1 text-xs text-muted-foreground">
+                            {product.category} • {product.logLength}
+                            {product.volume ? ` • ${product.volume}` : ""}
+                          </p>
+                          <div className="mt-2 flex items-center justify-between text-xs">
+                            <span className="text-sm font-extrabold text-wood">
+                              {formatPrice(product.priceCents)}
+                            </span>
+                            <span className="font-semibold text-muted-foreground">
+                              Stock : {product.stock}
+                            </span>
+                          </div>
+                        </div>
+                      </div>
+                      <div className="mt-3 grid grid-cols-2 gap-2 border-t border-border/70 pt-2.5">
+                        <Button
+                          type="button"
+                          variant="outline"
+                          size="sm"
+                          className="min-h-10 w-full"
+                          onClick={() => {
+                            setEditingProduct(product);
+                            setIsModalOpen(true);
+                          }}
+                        >
+                          <Edit2 className="h-3.5 w-3.5" aria-hidden="true" />
+                          Modifier
+                        </Button>
+                        <Button
+                          type="button"
+                          variant="outline"
+                          size="sm"
+                          onClick={() => handleDelete(product)}
+                          className="min-h-10 w-full border-destructive/40 text-destructive hover:bg-destructive/10"
+                        >
+                          <Trash2 className="h-3.5 w-3.5" aria-hidden="true" />
+                          Supprimer
+                        </Button>
+                      </div>
+                    </div>
+                  ))}
+                </div>
+
+                {/* Tableau complet desktop (>= md) */}
+                <div className="hidden overflow-x-auto md:block">
+                  <table className="w-full text-left text-sm">
                   <thead className="border-b border-border text-xs uppercase text-muted-foreground">
                     <tr>
                       <th className="py-3 pr-4">Produit</th>
@@ -285,6 +359,7 @@ export function AdminProductsPage() {
                   </tbody>
                 </table>
               </div>
+              </>
             )}
           </div>
         </Card>

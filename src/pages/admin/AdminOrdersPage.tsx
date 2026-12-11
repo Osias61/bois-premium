@@ -203,7 +203,7 @@ export function AdminOrdersPage() {
             {filteredOrders.map((order) => {
               const meta = ORDER_STATUS_META[order.status];
               return (
-                <Card key={order.id} className="p-5 sm:p-6">
+                <Card key={order.id} className="p-4 sm:p-6">
                   <div className="flex flex-col justify-between gap-4 border-b border-border pb-4 sm:flex-row sm:items-center">
                     <div>
                       <div className="flex flex-wrap items-center gap-2.5">
@@ -230,14 +230,14 @@ export function AdminOrdersPage() {
                       </p>
                     </div>
 
-                    <div className="flex flex-wrap items-center gap-2">
+                    <div className="grid grid-cols-1 gap-2 sm:flex sm:flex-wrap sm:items-center">
                       <select
                         value={order.status}
                         onChange={(e) =>
                           handleStatusChange(order.id, e.target.value as OrderStatus)
                         }
                         aria-label={`Statut de la commande ${order.orderNumber}`}
-                        className="h-9 rounded-lg border border-input bg-background px-2.5 text-xs font-medium"
+                        className="h-10 w-full rounded-lg border border-input bg-background px-3 text-sm font-medium sm:h-9 sm:w-auto sm:text-xs"
                       >
                         {ALL_STATUSES.map((st) => (
                           <option key={st} value={st}>
@@ -251,6 +251,7 @@ export function AdminOrdersPage() {
                         variant="accent"
                         size="sm"
                         onClick={() => openPaymentModal(order)}
+                        className="min-h-10 w-full sm:min-h-9 sm:w-auto"
                       >
                         <Mail className="h-4 w-4" aria-hidden="true" />
                         Envoyer lien de paiement
@@ -318,12 +319,12 @@ export function AdminOrdersPage() {
       {/* Modale d'envoi du template email bancaire */}
       {paymentModalOrder && (
         <div
-          className="fixed inset-0 z-50 flex items-center justify-center bg-black/60 p-4 backdrop-blur-xs"
+          className="fixed inset-0 z-50 flex items-end justify-center bg-black/60 p-0 backdrop-blur-xs sm:items-center sm:p-4"
           role="dialog"
           aria-modal="true"
           aria-labelledby="payment-modal-title"
         >
-          <div className="max-h-[92vh] w-full max-w-4xl overflow-y-auto rounded-2xl border border-border bg-card shadow-2xl">
+          <div className="max-h-[92dvh] w-full max-w-4xl overflow-y-auto rounded-t-2xl border border-border bg-card shadow-2xl sm:rounded-2xl">
             <div className="sticky top-0 z-10 flex items-center justify-between gap-4 border-b border-border bg-card px-5 py-4 sm:px-6">
               <div>
                 <h2
