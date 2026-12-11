@@ -7,6 +7,7 @@ import {
 } from "@/lib/compressedPricing";
 import { resolveProductImageUrl } from "@/lib/utils";
 import type {
+  BankPaymentDetails,
   CartItem,
   CompressedWoodRange,
   ContactIconType,
@@ -1059,6 +1060,46 @@ export async function updateOrderAdmin(
     };
   });
   saveLocalOrders(updated);
+}
+
+export async function sendPaymentInstructionsAdmin(
+  orderId: string,
+  bankDetails: BankPaymentDetails,
+): Promise<{ recipient: string; sentAt: string }> {
+  if (isSupabaseConfigured && supabase) {
+    const { data, error } = await supabase.functions.invoke("send-order-emails", {
+      body: {
+        type: "payment_instructions",
+        orderId,
+        bankDetails,
+      },
+    });
+
+    if (error) {
+      throw new Error(
+        error.message || "Impossible d'envoyer l'email de paiement au client.",
+      );
+    }
+
+    const payload = data as {
+      error?: string;
+      recipient?: string;
+      sentAt?: string;
+    } | null;
+
+    if (payload?.error) {
+      throw new Error(payload.error);
+    }
+
+    return {
+      recipient: payload?.recipient ?? "",
+      sentAt: payload?.sentAt ?? new Date().toISOString(),
+    };
+  }
+
+  // Mode démo local
+  await updateOrderAdmin(orderId, { markStripeLinkSent: true });
+  return { recipient: "client@exemple.com", sentAt: new Date().toISOString() };
 }
 
 export async function fetchEmailLogsAdmin(): Promise<EmailLog[]> {
