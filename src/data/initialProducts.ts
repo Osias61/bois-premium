@@ -68,7 +68,7 @@ export const INITIAL_CATALOG_PRODUCTS: Product[] = [
     shortSummary:
       "Composé des meilleures essences de feuillus durs : chêne, charme, frêne et hêtre. Bûches de 50 cm idéales pour grands foyers et inserts.",
     description:
-      "100% feuillus durs issus de forêts françaises gérées durablement. Bûches calibrées en 50 cm, taux d'humidité ≤ 20% et pouvoir calorifique ≥ 3,9 kWh.kg-1. Livraison offerte, palette de 2,5 stères filmée et expédiée sous 48 h ouvrées.",
+      "100% feuillus durs issus de forêts françaises gérées durablement. Bûches calibrées en 50 cm, taux d'humidité ≤ 20% et pouvoir calorifique ≥ 3,9 kWh.kg-1. Livraison offerte, palette de 2,5 stères filmée et livrée sous 3 à 5 jours ouvrés.",
     imageUrl: "/products/hd/melange-bois-durs.jpg",
     stock: 25,
     isActive: true,
@@ -176,7 +176,7 @@ export const INITIAL_CATALOG_PRODUCTS: Product[] = [
     shortSummary:
       "Le format le plus polyvalent (33 cm) en mélange de feuillus durs, prêt à brûler immédiatement.",
     description:
-      "Palette de 2,9 stères en bûches de 33 cm, parfaitement adaptée à la grande majorité des poêles à bois et inserts. Séchage contrôlé ≤ 20%, livraison offerte sous 48 h ouvrées.",
+      "Palette de 2,9 stères en bûches de 33 cm, parfaitement adaptée à la grande majorité des poêles à bois et inserts. Séchage contrôlé ≤ 20%, livraison offerte sous 3 à 5 jours ouvrés.",
     imageUrl: "/products/hd/melange-bois-durs.jpg",
     stock: 30,
     isActive: true,

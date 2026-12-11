@@ -17,7 +17,7 @@ import { Card } from "@/components/ui/Card";
 import { useLanguage } from "@/context/LanguageContext";
 
 export function AboutPage() {
-  const { t } = useLanguage();
+  const { language, t } = useLanguage();
 
   const pillars = [
     {
@@ -105,8 +105,8 @@ export function AboutPage() {
           {[
             { value: "≤ 20 %", label: t.about.stat1Label },
             { value: "< 8–10 %", label: t.about.stat2Label },
-            { value: "4 pays", label: t.about.stat3Label },
-            { value: "48 h", label: t.about.stat4Label },
+            { value: "5", label: t.about.stat3Label },
+            { value: language === "fr" ? "3–5 j" : "3–5 d", label: t.about.stat4Label },
           ].map((stat) => (
             <Card key={stat.label} className="p-4 text-center">
               <p className="font-mono text-2xl font-extrabold text-primary sm:text-3xl">

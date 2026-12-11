@@ -1269,7 +1269,7 @@ export const INITIAL_CONTACT_INFO_ITEMS: ContactInfoItem[] = [
     iconType: "delivery",
     title: "Zones desservies (Livraison offerte)",
     value: "Suisse, France, Belgique, Allemagne et Norvège",
-    subtitle: "Expédition sous 48 h ouvrées sur rendez-vous (3 à 5 jours ouvrés).",
+    subtitle: "Livraison gratuite sur rendez-vous (3 à 5 jours ouvrés).",
     href: null,
     sortOrder: 4,
     isActive: true,

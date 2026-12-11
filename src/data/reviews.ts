@@ -54,7 +54,7 @@ const REVIEWS_FR: CustomerReview[] = [
     dateLabel: "Oct 2026",
     rating: 5,
     comment:
-      "Très difficile de trouver du vrai 25 cm bien fendu pour mon petit poêle en fonte. La palette est arrivée filmée sous 48 h, bien sèche et sans poussière excessive. Je recommande sans hésiter.",
+      "Très difficile de trouver du vrai 25 cm bien fendu pour mon petit poêle en fonte. La palette est arrivée filmée sous 3 à 5 jours, bien sèche et sans poussière excessive. Je recommande sans hésiter.",
   },
   {
     id: "rev-5",
@@ -123,7 +123,7 @@ const REVIEWS_DE: CustomerReview[] = [
     dateLabel: "Okt 2026",
     rating: 5,
     comment:
-      "Es ist schwer, echtes 25-cm-Scheitholz sauber gespalten für meinen kleinen Gussofen zu finden. Die folierte Palette kam trocken und sauber innerhalb von 48 Stunden an. Klare Empfehlung!",
+      "Es ist schwer, echtes 25-cm-Scheitholz sauber gespalten für meinen kleinen Gussofen zu finden. Die folierte Palette kam trocken und sauber innerhalb von 3–5 Tagen an. Klare Empfehlung!",
   },
   {
     id: "rev-5",

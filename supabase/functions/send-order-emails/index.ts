@@ -297,7 +297,7 @@ function buildCustomerRecapHtml(order: OrderRow, items: OrderItemRow[], subject:
       <div style="font-size:14px;line-height:1.7;color:#4e3e36;">
         📩 <strong>1.</strong> Vous recevrez les informations de paiement par mail.<br />
         🪵 <strong>2.</strong> Dès réception du règlement, votre palette est préparée.<br />
-        🚚 <strong>3.</strong> Livraison offerte sous 48 h ouvrées.
+        🚚 <strong>3.</strong> Livraison offerte sous 3 à 5 jours ouvrés.
       </div>
     </div>`;
 
@@ -384,7 +384,7 @@ function buildPaymentInstructionsHtml(
     </p>
     ${buildStackedBankTableHtml("💳 Coordonnées bancaires", bankRows)}
     <div style="background:#ecfdf5;border:1px solid #a7f3d0;border-radius:12px;padding:13px 16px;margin:14px 0;font-size:14px;line-height:1.55;color:#065f46;">
-      ℹ️ Indiquez la référence <strong>${escapeHtml(reference)}</strong> lors du virement. Expédition offerte sous 48 h ouvrées dès réception.
+      ℹ️ Indiquez la référence <strong>${escapeHtml(reference)}</strong> lors du virement. Livraison offerte sous 3 à 5 jours ouvrés dès réception.
     </div>
     ${buildItemsTableHtml(items, order.total_cents)}`;
 
@@ -415,7 +415,7 @@ function buildPaymentInstructionsHtml(
     `- Montant exact : ${formatEur(order.total_cents)}`,
     `- Référence à indiquer : ${reference}`,
     "",
-    "Dès réception du règlement, votre palette est préparée et filmée (livraison offerte sous 48 h ouvrées).",
+    "Dès réception du règlement, votre palette est préparée et filmée (livraison offerte sous 3 à 5 jours ouvrés).",
     "",
     "L'équipe Bois Premium — contact@bois-premium.com",
   ].join("\n");

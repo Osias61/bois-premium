@@ -94,7 +94,7 @@ const FR_DOCUMENTS: Record<LegalDocSlug, LegalDocument> = {
       {
         title: "3. Livraison",
         paragraphs: [
-          "Les palettes filmées sont expédiées sous 48 heures ouvrées (hors dimanches et jours fériés) après confirmation du paiement, par camion équipé d'un hayon élévateur et d'un transpalette.",
+          "Les palettes filmées sont livrées sous 3 à 5 jours ouvrés (hors dimanches et jours fériés) après confirmation du paiement, par camion équipé d'un hayon élévateur et d'un transpalette.",
           "Le transporteur contacte le client par téléphone ou SMS afin de convenir d'un créneau de livraison. Il appartient au client de vérifier l'accessibilité pour un porteur 19 tonnes.",
         ],
       },
@@ -286,7 +286,7 @@ const DE_DOCUMENTS: Record<LegalDocSlug, LegalDocument> = {
       {
         title: "3. Lieferung",
         paragraphs: [
-          "Die folierten Paletten werden innerhalb von 48 Werktagen (außer sonn- und feiertags) nach Zahlungsbestätigung per LKW mit Hebebühne und Hubwagen versandt.",
+          "Die folierten Paletten werden innerhalb von 3–5 Werktagen (außer sonn- und feiertags) nach Zahlungsbestätigung per LKW mit Hebebühne und Hubwagen geliefert.",
           "Die Spedition kontaktiert Sie telefonisch oder per SMS zur Terminvereinbarung. Der Kunde stellt sicher, dass die Zufahrt für einen LKW befahrbar ist.",
         ],
       },
@@ -478,7 +478,7 @@ const NB_DOCUMENTS: Record<LegalDocSlug, LegalDocument> = {
       {
         title: "3. Levering",
         paragraphs: [
-          "Plastemballerte paller sendes innen 48 virketimer etter bekreftet betaling med lastebil utstyrt med bakløfter og jekketralle.",
+          "Plastemballerte paller leveres innen 3–5 virkedager etter bekreftet betaling med lastebil utstyrt med bakløfter og jekketralle.",
           "Transportør kontakter deg per telefon eller SMS for å avtale leveringstidspunkt. Kunden sørger for kjørbar adkomst for lastebil.",
         ],
       },

@@ -88,7 +88,7 @@ const DE_PRODUCT_COPY: Record<string, LocalizedCopy> = {
     shortSummary:
       "Hartholz-Mix aus Eiche, Hainbuche, Esche und Buche. 50-cm-Scheite ideal für große Kamine und Heizkessel.",
     description:
-      "100 % französisches Hartholz aus nachhaltiger Forstwirtschaft. Kalibrierte 50-cm-Scheite, Restfeuchte ≤ 20 % und Heizwert ≥ 3,9 kWh/kg. Kostenlose Lieferung der folierten 2,5-SRM-Palette, Versand innerhalb von 48 Werktagen.",
+      "100 % französisches Hartholz aus nachhaltiger Forstwirtschaft. Kalibrierte 50-cm-Scheite, Restfeuchte ≤ 20 % und Heizwert ≥ 3,9 kWh/kg. Kostenlose Lieferung der folierten 2,5-SRM-Palette in 3–5 Werktagen.",
   },
   "melange-de-bois-durs-40cm-palette-de-27-steres": {
     shortSummary:
@@ -106,7 +106,7 @@ const DE_PRODUCT_COPY: Record<string, LocalizedCopy> = {
     shortSummary:
       "Das vielseitigste Format (33 cm) im Hartholz-Mix – sofort ofenfertig und brennbar.",
     description:
-      "Palette mit 2,9 SRM in 33-cm-Scheiten, passend für die meisten Kaminöfen und Kamineinsätze. Kontrollierte Trocknung ≤ 20 %, kostenlose Lieferung innerhalb von 48 Werktagen.",
+      "Palette mit 2,9 SRM in 33-cm-Scheiten, passend für die meisten Kaminöfen und Kamineinsätze. Kontrollierte Trocknung ≤ 20 %, kostenlose Lieferung in 3–5 Werktagen.",
   },
   "melange-de-bois-durs-25cm-palette-de-33-steres": {
     shortSummary:
@@ -169,7 +169,7 @@ const NB_PRODUCT_COPY: Record<string, LocalizedCopy> = {
     shortSummary:
       "Blandet løvved av eik, agnbøk, ask og bøk. 50 cm vedkubber ideelle for store peiser og kjeler.",
     description:
-      "100 % løvved fra bærekraftig skogbruk. Kalibrerte 50 cm vedkubber, fuktighet ≤ 20 % og brennverdi ≥ 3,9 kWh/kg. Gratis levering på pakket pall (2,5 favn/SRM), sendes innen 48 virketimer.",
+      "100 % løvved fra bærekraftig skogbruk. Kalibrerte 50 cm vedkubber, fuktighet ≤ 20 % og brennverdi ≥ 3,9 kWh/kg. Gratis levering på pakket pall (2,5 favn/SRM) på 3–5 virkedager.",
   },
   "melange-de-bois-durs-40cm-palette-de-27-steres": {
     shortSummary:
@@ -187,7 +187,7 @@ const NB_PRODUCT_COPY: Record<string, LocalizedCopy> = {
     shortSummary:
       "Det mest allsidige formatet (33 cm) i hard løvvedblanding – klar til fyring umiddelbart.",
     description:
-      "Pall med 2,9 rommeter i 33 cm vedkubber som passer de fleste vedovner og peisinnsatser. Kontrollert tørking ≤ 20 %, gratis levering innen 48 virketimer.",
+      "Pall med 2,9 rommeter i 33 cm vedkubber som passer de fleste vedovner og peisinnsatser. Kontrollert tørking ≤ 20 %, gratis levering på 3–5 virkedager.",
   },
   "melange-de-bois-durs-25cm-palette-de-33-steres": {
     shortSummary:

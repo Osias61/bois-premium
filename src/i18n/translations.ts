@@ -414,14 +414,14 @@ const fr: TranslationDictionary = {
     promoCorner: "Offre Décembre · -40 %",
     title: "La chaleur d'un vrai feu de chêne, livrée prête à brûler.",
     subtitle:
-      "Préparez l'hiver dès maintenant : des bûches de chêne, charme, frêne et hêtre séchées à cœur (≤ 18–20 % d'humidité) pour un allumage immédiat et une braise durable. Livraison gratuite en Suisse, France, Belgique, Allemagne et Norvège sous 48 h ouvrées.",
+      "Préparez l'hiver dès maintenant : des bûches de chêne, charme, frêne et hêtre séchées à cœur (≤ 18–20 % d'humidité) pour un allumage immédiat et une braise durable. Livraison gratuite en Suisse, France, Belgique, Allemagne et Norvège sous 3 à 5 jours ouvrés.",
     ctaPrimary: "Profiter des offres d'hiver",
     ctaSecondary: "Découvrir nos palettes phares",
     trustFreeDelivery: "Livraison gratuite : Suisse, France, Belgique, Allemagne, Norvège",
-    trustDispatch: "Expédition sous 48 h ouvrées",
+    trustDispatch: "Livraison sous 3 à 5 jours ouvrés",
     trustStock: "Stocks de décembre disponibles",
     trustShortDelivery: "Livraison gratuite",
-    trustShortDispatch: "Expédition 48 h",
+    trustShortDispatch: "Livraison 3–5 jours",
     trustShortStock: "En stock",
     featuredTitle: "Nos palettes de bois prêtes à brûler",
     featuredSubtitle:
@@ -478,9 +478,9 @@ const fr: TranslationDictionary = {
     promoDecemberTitle: "Promotion Spéciale Décembre",
     saveLabel: "Économisez",
     limitedSeasonalStock: "Stock saisonnier limité : plus que",
-    dispatch48h: "Expédition 48 h",
+    dispatch48h: "Livraison 3–5 jours",
     deliveryLine:
-      "Livraison offerte en palette filmée (Suisse, France, Belgique, Allemagne, Norvège) sous 48 h ouvrées",
+      "Livraison offerte en palette filmée (Suisse, France, Belgique, Allemagne, Norvège) sous 3 à 5 jours ouvrés",
     stripeLine: "Paiement 100 % sécurisé après validation de commande",
     stockCountLine: "Stock disponible",
     specsTitle: "Caractéristiques techniques",
@@ -558,7 +558,7 @@ const fr: TranslationDictionary = {
       {
         num: "02",
         title: "On prépare",
-        desc: "Votre bois sec est emballé avec soin sous 48 h.",
+        desc: "Votre bois sec est emballé avec soin et expédié pour une livraison sous 3 à 5 jours ouvrés.",
       },
       {
         num: "03",
@@ -645,7 +645,7 @@ const fr: TranslationDictionary = {
     nextStep1:
       "Notre équipe vérifie votre commande et vous envoie les informations de paiement par mail.",
     nextStep2: "Dès réception du règlement, votre palette est préparée et filmée.",
-    nextStep3: "Livraison offerte sous 48 h ouvrées.",
+    nextStep3: "Livraison offerte sous 3 à 5 jours ouvrés.",
     trackMyOrder: "Suivre ma commande",
     saveAccount: "Mon compte / Sauvegarder",
     backHome: "Retourner à la boutique",
@@ -692,7 +692,7 @@ const fr: TranslationDictionary = {
         category: "Livraison",
         question: "Dans quels pays la livraison est-elle gratuite ?",
         answer:
-          "La livraison sur palette filmée est 100 % offerte (0,00 €) en Suisse, France, Belgique, Allemagne et Norvège. Nos expéditions partent sous 48 h ouvrées avec prise de rendez-vous.",
+          "La livraison sur palette filmée est 100 % offerte (0,00 €) en Suisse, France, Belgique, Allemagne et Norvège. Nos livraisons s'effectuent sous 3 à 5 jours ouvrés sur rendez-vous.",
       },
       {
         category: "Livraison",
@@ -767,7 +767,7 @@ const fr: TranslationDictionary = {
     addressLabel: "Plateforme logistique",
     deliveryZoneLabel: "Zones desservies (Livraison offerte)",
     deliveryZoneValue:
-      "Suisse, France, Belgique, Allemagne et Norvège — expédition sous 48 h ouvrées sur rendez-vous (3 à 5 jours ouvrés).",
+      "Suisse, France, Belgique, Allemagne et Norvège — livraison gratuite sur rendez-vous sous 3 à 5 jours ouvrés.",
     scheduleLabel: "Préparation & expéditions",
     scheduleValue: "Du lundi au samedi, palettes filmées et protégées contre l'humidité.",
     quickLinksTitle: "Accès rapides",
@@ -865,14 +865,14 @@ const de: TranslationDictionary = {
     promoCorner: "Dezember · bis -40 %",
     title: "Die Wärme eines echten Eichenfeuers – ofenfertig geliefert.",
     subtitle:
-      "Bereiten Sie den Winter rechtzeitig vor: kammergetrocknete Eiche, Buche, Hainbuche und Esche (≤ 18–20 % Restfeuchte) für sofortiges Anzünden und langanhaltende Glut. Kostenlose Lieferung nach Schweiz, Frankreich, Belgien, Deutschland und Norwegen innerhalb von 48 Stunden.",
+      "Bereiten Sie den Winter rechtzeitig vor: kammergetrocknete Eiche, Buche, Hainbuche und Esche (≤ 18–20 % Restfeuchte) für sofortiges Anzünden und langanhaltende Glut. Kostenlose Lieferung nach Schweiz, Frankreich, Belgien, Deutschland und Norwegen in 3–5 Werktagen.",
     ctaPrimary: "Winterangebote sichern",
     ctaSecondary: "Top-Paletten entdecken",
     trustFreeDelivery: "Gratis-Lieferung: Schweiz, Deutschland, Frankreich, Belgien, Norwegen",
-    trustDispatch: "Versand in 48 Werkstunden",
+    trustDispatch: "Lieferung in 3–5 Werktagen",
     trustStock: "Dezember-Lagerbestand verfügbar",
     trustShortDelivery: "Gratis-Lieferung",
-    trustShortDispatch: "Versand 48 h",
+    trustShortDispatch: "Lieferung 3–5 Tage",
     trustShortStock: "Auf Lager",
     featuredTitle: "Unsere ofenfertigen Holzpaletten",
     featuredSubtitle:
@@ -929,9 +929,9 @@ const de: TranslationDictionary = {
     promoDecemberTitle: "Dezember-Sonderaktion",
     saveLabel: "Sie sparen",
     limitedSeasonalStock: "Begrenzter Saisonbestand: nur noch",
-    dispatch48h: "Versand in 48 Std.",
+    dispatch48h: "Lieferung 3–5 Tage",
     deliveryLine:
-      "Kostenlose Palettenlieferung (Frankreich, Belgien, Deutschland, Norwegen) in 48 Werkstunden",
+      "Kostenlose Palettenlieferung (Schweiz, Frankreich, Belgien, Deutschland, Norwegen) in 3–5 Werktagen",
     stripeLine: "100 % sichere Zahlung nach Bestellprüfung",
     stockCountLine: "Verfügbarer Bestand",
     specsTitle: "Technische Daten",
@@ -1009,7 +1009,7 @@ const de: TranslationDictionary = {
       {
         num: "02",
         title: "Wir verpacken",
-        desc: "Ihr trockenes Holz wird innerhalb von 48 Stunden sorgfältig verpackt.",
+        desc: "Ihr trockenes Holz wird sorgfältig verpackt und in 3–5 Werktagen geliefert.",
       },
       {
         num: "03",
@@ -1094,7 +1094,7 @@ const de: TranslationDictionary = {
     nextStep1:
       "Unser Team prüft Ihre Bestellung und sendet Ihnen die Zahlungsinformationen per E-Mail.",
     nextStep2: "Nach Zahlungseingang wird Ihre Palette versandfertig gemacht.",
-    nextStep3: "Kostenlose Lieferung innerhalb von 48 Werkstunden.",
+    nextStep3: "Kostenlose Lieferung in 3–5 Werktagen.",
     trackMyOrder: "Bestellung verfolgen",
     saveAccount: "Konto / Speichern",
     backHome: "Zurück zum Shop",
@@ -1214,7 +1214,7 @@ const de: TranslationDictionary = {
     addressLabel: "Logistikzentrum",
     deliveryZoneLabel: "Liefergebiete (Gratis Versand)",
     deliveryZoneValue:
-      "Schweiz, Deutschland, Frankreich, Belgien und Norwegen — Versand innerhalb von 48 Werkstunden mit Terminlieferung (3–5 Werktage).",
+      "Schweiz, Frankreich, Belgien, Deutschland und Norwegen — kostenlose Terminlieferung in 3–5 Werktagen.",
     scheduleLabel: "Vorbereitung & Versand",
     scheduleValue: "Montag bis Samstag, wettergeschützt auf Paletten verpackt.",
     quickLinksTitle: "Schnellzugriff",
@@ -1312,14 +1312,14 @@ const nb: TranslationDictionary = {
     promoCorner: "Desember · opptil -40 %",
     title: "Varmen fra ekte eikeved – levert klar til å brennes.",
     subtitle:
-      "Gjør deg klar for vinteren: ovnstørket ved av eik, bøk, agnbøk og ask (≤ 18–20 % fuktighet) for umiddelbar tenning og langvarig glør. Gratis levering i Sveits, Frankrike, Belgia, Tyskland og Norge innen 48 virketimer.",
+      "Gjør deg klar for vinteren: ovnstørket ved av eik, bøk, agnbøk og ask (≤ 18–20 % fuktighet) for umiddelbar tenning og langvarig glør. Gratis levering i Sveits, Frankrike, Belgia, Tyskland og Norge på 3–5 virkedager.",
     ctaPrimary: "Se vintertilbudene",
     ctaSecondary: "Utforsk våre favorittpaller",
     trustFreeDelivery: "Gratis levering: Sveits, Norge, Frankrike, Belgia, Tyskland",
-    trustDispatch: "Sendes innen 48 virketimer",
+    trustDispatch: "Levering på 3–5 virkedager",
     trustStock: "Desemberlager tilgjengelig nå",
     trustShortDelivery: "Gratis levering",
-    trustShortDispatch: "Sendes 48 t",
+    trustShortDispatch: "Levering 3–5 dager",
     trustShortStock: "På lager",
     featuredTitle: "Våre paller klare til fyring",
     featuredSubtitle:
@@ -1375,9 +1375,9 @@ const nb: TranslationDictionary = {
     promoDecemberTitle: "Desemberkampanje",
     saveLabel: "Du sparer",
     limitedSeasonalStock: "Begrenset sesonglager: kun",
-    dispatch48h: "Sendes innen 48 t",
+    dispatch48h: "Levering 3–5 dager",
     deliveryLine:
-      "Gratis pallelevering (Frankrike, Belgia, Tyskland, Norge) innen 48 virketimer",
+      "Gratis pallelevering (Sveits, Frankrike, Belgia, Tyskland, Norge) på 3–5 virkedager",
     stripeLine: "100 % trygg betaling etter bestillingsbekreftelse",
     stockCountLine: "Tilgjengelig lager",
     specsTitle: "Tekniske spesifikasjoner",
@@ -1455,7 +1455,7 @@ const nb: TranslationDictionary = {
       {
         num: "02",
         title: "Vi klargjør",
-        desc: "Din tørre ved pakkes nøye inn på pall innen 48 timer.",
+        desc: "Din tørre ved pakkes nøye inn på pall og leveres på 3–5 virkedager.",
       },
       {
         num: "03",
@@ -1540,7 +1540,7 @@ const nb: TranslationDictionary = {
     nextStep1:
       "Teamet vårt kontrollerer bestillingen og sender deg betalingsinformasjonen på e-post.",
     nextStep2: "Så snart betalingen er registrert, pakkes pallen for utsending.",
-    nextStep3: "Gratis levering innen 48 virketimer.",
+    nextStep3: "Gratis levering på 3–5 virkedager.",
     trackMyOrder: "Spor bestillingen",
     saveAccount: "Min konto / Lagre",
     backHome: "Tilbake til butikken",
@@ -1659,7 +1659,7 @@ const nb: TranslationDictionary = {
     addressLabel: "Logistikksenter",
     deliveryZoneLabel: "Leveringsområder (Gratis frakt)",
     deliveryZoneValue:
-      "Sveits, Norge, Frankrike, Belgia og Tyskland — sendes innen 48 virketimer med avtalt levering (3–5 virkedager).",
+      "Sveits, Frankrike, Belgia, Tyskland og Norge — gratis levering etter avtale på 3–5 virkedager.",
     scheduleLabel: "Klargjøring & utsending",
     scheduleValue: "Mandag til lørdag, pakket på pall og beskyttet mot fuktighet.",
     quickLinksTitle: "Hurtiglenker",
