@@ -49,7 +49,11 @@ function escapeHtml(value: string): string {
 }
 
 function formatEur(cents: number): string {
-  return `${(cents / 100).toFixed(2).replace(".", ",")} €`;
+  return `${(cents / 100).toFixed(2).replace(".", ",")}\u00A0€`;
+}
+
+function formatEurHtml(cents: number): string {
+  return `<span style="white-space:nowrap;">${(cents / 100).toFixed(2).replace(".", ",")}&nbsp;€</span>`;
 }
 
 function buildItemsTableHtml(items: OrderItemRow[], totalCents: number): string {
@@ -64,7 +68,7 @@ function buildItemsTableHtml(items: OrderItemRow[], totalCents: number): string 
           ${item.quantity}
         </td>
         <td align="right" style="padding:13px 14px;border-bottom:1px solid #ece3d8;color:#2b1e18;font-size:15px;font-weight:800;white-space:nowrap;">
-          ${formatEur(item.subtotal_cents)}
+          ${formatEurHtml(item.subtotal_cents)}
         </td>
       </tr>`,
     )
@@ -92,15 +96,15 @@ function buildItemsTableHtml(items: OrderItemRow[], totalCents: number): string 
             🚚 Livraison
           </td>
           <td align="right" style="padding:12px 14px;border-bottom:1px solid #ece3d8;font-size:14px;font-weight:800;color:#15803d;white-space:nowrap;">
-            Offerte (0,00 €)
+            Offerte (<span style="white-space:nowrap;">0,00&nbsp;€</span>)
           </td>
         </tr>
-        <tr style="background:#2b1e18;">
-          <td colspan="2" align="left" style="padding:15px 14px;font-size:16px;font-weight:800;color:#fff8f3;">
+        <tr style="background:#f5ede3;">
+          <td colspan="2" align="left" style="padding:15px 14px;font-size:16px;font-weight:800;color:#2b1e18;">
             Total TTC
           </td>
-          <td align="right" style="padding:15px 14px;font-size:20px;font-weight:800;color:#fcd34d;white-space:nowrap;">
-            ${formatEur(totalCents)}
+          <td align="right" style="padding:15px 14px;font-size:20px;font-weight:800;color:#9a4d12;white-space:nowrap;">
+            ${formatEurHtml(totalCents)}
           </td>
         </tr>
       </tbody>
@@ -138,10 +142,43 @@ function buildInfoTableHtml(
     </div>`;
 }
 
+function buildStackedBankTableHtml(
+  title: string,
+  rows: { label: string; valueHtml: string }[],
+): string {
+  const rowsHtml = rows
+    .map(
+      (r, idx) => `
+      <tr style="background:${idx % 2 === 0 ? "#ffffff" : "#fcfaf7"};">
+        <td align="left" style="padding:12px 16px;${idx < rows.length - 1 ? "border-bottom:1px solid #efe7dc;" : ""}">
+          <div style="font-size:11px;font-weight:800;letter-spacing:0.08em;text-transform:uppercase;color:#8a4f1b;margin-bottom:4px;">
+            ${escapeHtml(r.label)}
+          </div>
+          <div style="font-size:16px;font-weight:700;color:#2b1e18;line-height:1.4;word-break:break-word;">
+            ${r.valueHtml}
+          </div>
+        </td>
+      </tr>`,
+    )
+    .join("");
+
+  return `
+    <div style="margin:18px 0;">
+      <div style="font-size:13px;font-weight:800;letter-spacing:0.06em;text-transform:uppercase;color:#8a4f1b;margin-bottom:8px;text-align:left;">
+        ${escapeHtml(title)}
+      </div>
+      <table role="presentation" width="100%" cellspacing="0" cellpadding="0" border="0" style="width:100%;background:#ffffff;border:1px solid #e5dacd;border-radius:12px;overflow:hidden;border-collapse:separate;">
+        <tbody>
+          ${rowsHtml}
+        </tbody>
+      </table>
+    </div>`;
+}
+
 function wrapEmailShell(params: {
   subject: string;
   badge: string;
-  headline: string;
+  headlineHtml: string;
   orderNumber?: string;
   contentHtml: string;
   ctaUrl: string;
@@ -152,7 +189,12 @@ function wrapEmailShell(params: {
   <head>
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <meta name="color-scheme" content="light only" />
+    <meta name="supported-color-schemes" content="light only" />
     <title>${escapeHtml(params.subject)}</title>
+    <style>
+      :root { color-scheme: light only; supported-color-schemes: light only; }
+    </style>
   </head>
   <body style="margin:0;padding:0;background-color:#f4ede5;font-family:-apple-system,BlinkMacSystemFont,'Segoe UI',Roboto,Helvetica,Arial,sans-serif;">
     <table role="presentation" width="100%" cellspacing="0" cellpadding="0" border="0" style="width:100%;background-color:#f4ede5;">
@@ -160,31 +202,31 @@ function wrapEmailShell(params: {
         <td align="center" style="padding:24px 12px;">
           <table role="presentation" width="600" cellspacing="0" cellpadding="0" border="0" style="width:100%;max-width:600px;margin:0 auto;background:#ffffff;border-radius:18px;overflow:hidden;border:1px solid #e4d8ca;">
             <tr>
-              <td align="center" style="background-color:#231916;background:linear-gradient(135deg,#231916 0%,#3e291f 100%);padding:28px 24px;text-align:center;">
-                <img src="https://www.bois-premium.com/logo-bois-premium.png" alt="Bois Premium" width="52" height="52" style="display:block;margin:0 auto 12px auto;border-radius:12px;border:1px solid rgba(252,211,77,0.45);" />
-                <div style="font-size:12px;font-weight:800;letter-spacing:0.12em;text-transform:uppercase;color:#fcd34d;margin-bottom:4px;">
+              <td align="center" style="background-color:#faf6f1;padding:28px 24px;text-align:center;border-bottom:2px solid #e5dacd;">
+                <img src="https://www.bois-premium.com/logo-bois-premium.png" alt="Bois Premium" width="54" height="54" style="display:block;margin:0 auto 12px auto;border-radius:12px;border:1px solid #d9c7b4;" />
+                <div style="font-size:12px;font-weight:800;letter-spacing:0.12em;text-transform:uppercase;color:#9a4d12;margin-bottom:4px;">
                   ${escapeHtml(params.badge)}
                 </div>
-                <div style="font-size:24px;font-weight:700;color:#fff8f3;font-family:Georgia,'Times New Roman',serif;">
+                <div style="font-size:25px;font-weight:700;color:#2b1e18;font-family:Georgia,'Times New Roman',serif;">
                   Bois Premium
                 </div>
                 ${
                   params.orderNumber
                     ? `<div style="margin-top:12px;">
-                        <span style="display:inline-block;background:rgba(255,255,255,0.12);border:1px solid rgba(252,211,77,0.4);border-radius:999px;padding:6px 14px;font-family:monospace;font-size:13px;font-weight:700;color:#fde68a;">
+                        <span style="display:inline-block;background:#f5ede3;border:1px solid #d9c7b4;border-radius:999px;padding:6px 14px;font-family:monospace;font-size:13px;font-weight:800;color:#2b1e18;">
                           ${escapeHtml(params.orderNumber)}
                         </span>
                       </div>`
                     : ""
                 }
-                <div style="margin-top:14px;font-size:20px;font-weight:800;color:#fff8f3;line-height:1.35;">
-                  ${escapeHtml(params.headline)}
+                <div style="margin-top:14px;font-size:20px;font-weight:800;color:#2b1e18;line-height:1.35;">
+                  ${params.headlineHtml}
                 </div>
               </td>
             </tr>
 
             <tr>
-              <td align="left" style="padding:26px 24px;text-align:left;">
+              <td align="left" style="padding:26px 24px;text-align:left;background-color:#ffffff;">
                 ${params.contentHtml}
                 <div style="margin-top:24px;text-align:center;">
                   <a href="${params.ctaUrl}" style="display:inline-block;background:#b45309;color:#ffffff;text-decoration:none;font-weight:800;font-size:15px;padding:14px 28px;border-radius:999px;">
@@ -195,7 +237,7 @@ function wrapEmailShell(params: {
             </tr>
 
             <tr>
-              <td align="center" style="background:#faf6f1;padding:18px 24px;border-top:1px solid #e5dacd;text-align:center;font-size:13px;line-height:1.6;color:#786458;">
+              <td align="center" style="background:#faf6f1;padding:18px 24px;border-top:1px solid #e5dacd;text-align:center;font-size:13px;line-height:1.6;color:#5a4a41;">
                 <strong style="color:#2b1e18;">Bois Premium</strong><br />
                 <a href="https://www.bois-premium.com" style="color:#9a4d12;text-decoration:none;font-weight:700;">www.bois-premium.com</a>
                 &nbsp;•&nbsp;
@@ -247,7 +289,7 @@ function buildCustomerRecapHtml(order: OrderRow, items: OrderItemRow[], subject:
   return wrapEmailShell({
     subject,
     badge: "🎉 Confirmation de commande",
-    headline: `Merci ${order.customer_name} !`,
+    headlineHtml: `Merci ${escapeHtml(order.customer_name)} !`,
     orderNumber: order.order_number,
     contentHtml,
     ctaUrl: trackUrl,
@@ -280,7 +322,7 @@ function buildAdminNotificationHtml(order: OrderRow, items: OrderItemRow[], subj
   return wrapEmailShell({
     subject,
     badge: "🔔 Nouvelle commande",
-    headline: `${order.customer_name} — ${formatEur(order.total_cents)}`,
+    headlineHtml: `${escapeHtml(order.customer_name)} — ${formatEurHtml(order.total_cents)}`,
     orderNumber: order.order_number,
     contentHtml,
     ctaUrl: "https://www.bois-premium.com/admin/commandes",
@@ -297,19 +339,31 @@ function buildPaymentInstructionsHtml(
   const reference = bank.paymentReference?.trim() || order.order_number;
 
   const bankRows = [
-    { label: "Titulaire", value: bank.accountHolder.trim() },
-    { label: "Banque", value: bank.bankName.trim() },
-    { label: "IBAN", value: bank.iban.trim() },
-    { label: "BIC / SWIFT", value: bank.bic.trim() },
-    { label: "Montant exact", value: formatEur(order.total_cents) },
-    { label: "Référence", value: reference },
+    { label: "Titulaire du compte", valueHtml: escapeHtml(bank.accountHolder.trim()) },
+    { label: "Nom de la banque", valueHtml: escapeHtml(bank.bankName.trim()) },
+    {
+      label: "IBAN",
+      valueHtml: `<span style="font-family:monospace;">${escapeHtml(bank.iban.trim())}</span>`,
+    },
+    {
+      label: "BIC / SWIFT",
+      valueHtml: `<span style="font-family:monospace;">${escapeHtml(bank.bic.trim())}</span>`,
+    },
+    {
+      label: "Montant exact à régler",
+      valueHtml: `<span style="color:#9a4d12;font-size:18px;font-weight:800;">${formatEurHtml(order.total_cents)}</span>`,
+    },
+    {
+      label: "Référence à indiquer",
+      valueHtml: `<span style="font-family:monospace;">${escapeHtml(reference)}</span>`,
+    },
   ];
 
   const contentHtml = `
     <p style="margin:0 0 12px 0;font-size:16px;line-height:1.55;color:#2c211c;">
       Bonjour <strong>${escapeHtml(order.customer_name)}</strong>, voici les coordonnées bancaires pour régler votre commande <strong>${escapeHtml(order.order_number)}</strong> :
     </p>
-    ${buildInfoTableHtml("💳 Virement bancaire", bankRows)}
+    ${buildStackedBankTableHtml("💳 Coordonnées bancaires", bankRows)}
     <div style="background:#ecfdf5;border:1px solid #a7f3d0;border-radius:12px;padding:13px 16px;margin:14px 0;font-size:14px;line-height:1.55;color:#065f46;">
       ℹ️ Indiquez la référence <strong>${escapeHtml(reference)}</strong> lors du virement. Expédition offerte sous 48 h ouvrées dès réception.
     </div>
@@ -322,7 +376,7 @@ function buildPaymentInstructionsHtml(
   const html = wrapEmailShell({
     subject,
     badge: "💳 Informations de paiement",
-    headline: `Règlement de votre commande ${order.order_number}`,
+    headlineHtml: `Règlement — ${formatEurHtml(order.total_cents)}`,
     orderNumber: order.order_number,
     contentHtml,
     ctaUrl: trackUrl,
@@ -365,7 +419,7 @@ function buildFallbackHtml(subject: string, bodyText: string, isAdminNotificatio
   return wrapEmailShell({
     subject,
     badge: isAdminNotification ? "🔔 Nouvelle commande boutique" : "🎉 Confirmation de commande",
-    headline: subject,
+    headlineHtml: escapeHtml(subject),
     contentHtml: paragraphs,
     ctaUrl: isAdminNotification
       ? "https://www.bois-premium.com/admin/commandes"

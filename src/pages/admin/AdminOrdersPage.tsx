@@ -447,90 +447,77 @@ export function AdminOrdersPage() {
                 </p>
                 <div className="overflow-hidden rounded-2xl border border-border bg-[#f4ede5] p-3 sm:p-4">
                   <div className="overflow-hidden rounded-xl border border-[#e4d8ca] bg-white shadow-sm">
-                    <div className="bg-gradient-to-br from-[#231916] to-[#3e291f] px-5 py-4 text-[#fff8f3]">
-                      <div className="flex items-center justify-between gap-2">
-                        <div className="flex items-center gap-2.5">
-                          <img
-                            src="/logo-bois-premium.png"
-                            alt="Bois Premium"
-                            className="h-9 w-9 rounded-lg border border-amber-300/40 object-cover"
-                          />
-                          <div>
-                            <p className="text-[10px] font-bold uppercase tracking-widest text-amber-300">
-                              💳 Informations de paiement
-                            </p>
-                            <p className="font-serif text-base font-bold text-[#fff8f3]">
-                              Bois Premium
-                            </p>
-                          </div>
-                        </div>
-                        <span className="rounded-full border border-amber-300/35 bg-white/10 px-2.5 py-1 font-mono text-[11px] font-bold text-amber-200">
-                          {paymentModalOrder.orderNumber}
-                        </span>
-                      </div>
+                    <div className="bg-[#faf6f1] border-b border-[#e5dacd] px-5 py-4 text-center">
+                      <img
+                        src="/logo-bois-premium.png"
+                        alt="Bois Premium"
+                        className="mx-auto mb-2 h-10 w-10 rounded-lg border border-[#d9c7b4] object-cover"
+                      />
+                      <p className="text-[10px] font-bold uppercase tracking-widest text-[#9a4d12]">
+                        💳 Informations de paiement
+                      </p>
+                      <p className="font-serif text-lg font-bold text-[#2b1e18]">
+                        Bois Premium
+                      </p>
+                      <span className="mt-2 inline-block rounded-full border border-[#d9c7b4] bg-[#f5ede3] px-3 py-0.5 font-mono text-[11px] font-bold text-[#2b1e18]">
+                        {paymentModalOrder.orderNumber}
+                      </span>
                     </div>
 
                     <div className="space-y-3 p-4 text-xs text-[#2c211c] sm:p-5 sm:text-sm">
                       <p>
-                        Bonjour <strong>{paymentModalOrder.customerName}</strong>,
-                      </p>
-                      <p className="text-[#4e3e36]">
-                        Votre commande <strong>{paymentModalOrder.orderNumber}</strong> a bien été vérifiée. Voici nos coordonnées bancaires pour votre règlement :
+                        Bonjour <strong>{paymentModalOrder.customerName}</strong>, voici les coordonnées bancaires pour régler votre commande <strong>{paymentModalOrder.orderNumber}</strong> :
                       </p>
 
-                      <div className="overflow-hidden rounded-xl border border-[#e5dacd] bg-[#fcfaf7]">
-                        <table className="w-full text-left text-xs">
-                          <tbody>
-                            <tr className="border-b border-[#efe7dc]">
-                              <th className="w-2/5 px-3 py-2 font-bold text-[#786458]">
-                                Titulaire du compte
-                              </th>
-                              <td className="px-3 py-2 font-semibold text-[#2b1e18]">
-                                {bankDetails.accountHolder || "—"}
-                              </td>
-                            </tr>
-                            <tr className="border-b border-[#efe7dc]">
-                              <th className="px-3 py-2 font-bold text-[#786458]">
-                                Banque
-                              </th>
-                              <td className="px-3 py-2 font-semibold text-[#2b1e18]">
-                                {bankDetails.bankName || "—"}
-                              </td>
-                            </tr>
-                            <tr className="border-b border-[#efe7dc]">
-                              <th className="px-3 py-2 font-bold text-[#786458]">
-                                IBAN
-                              </th>
-                              <td className="px-3 py-2 font-mono font-semibold text-[#2b1e18]">
-                                {bankDetails.iban || "—"}
-                              </td>
-                            </tr>
-                            <tr className="border-b border-[#efe7dc]">
-                              <th className="px-3 py-2 font-bold text-[#786458]">
-                                BIC / SWIFT
-                              </th>
-                              <td className="px-3 py-2 font-mono font-semibold text-[#2b1e18]">
-                                {bankDetails.bic || "—"}
-                              </td>
-                            </tr>
-                            <tr className="border-b border-[#efe7dc]">
-                              <th className="px-3 py-2 font-bold text-[#786458]">
-                                Montant exact
-                              </th>
-                              <td className="px-3 py-2 font-extrabold text-primary">
-                                {formatPrice(paymentModalOrder.totalCents)}
-                              </td>
-                            </tr>
-                            <tr>
-                              <th className="px-3 py-2 font-bold text-[#786458]">
-                                Référence
-                              </th>
-                              <td className="px-3 py-2 font-mono font-semibold text-[#2b1e18]">
-                                {bankDetails.paymentReference || paymentModalOrder.orderNumber}
-                              </td>
-                            </tr>
-                          </tbody>
-                        </table>
+                      <div className="overflow-hidden rounded-xl border border-[#e5dacd] bg-white">
+                        <div className="border-b border-[#efe7dc] px-3.5 py-2.5">
+                          <p className="text-[10px] font-bold uppercase tracking-wider text-[#8a4f1b]">
+                            Titulaire du compte
+                          </p>
+                          <p className="mt-0.5 text-sm font-bold text-[#2b1e18] break-words">
+                            {bankDetails.accountHolder || "—"}
+                          </p>
+                        </div>
+                        <div className="border-b border-[#efe7dc] bg-[#fcfaf7] px-3.5 py-2.5">
+                          <p className="text-[10px] font-bold uppercase tracking-wider text-[#8a4f1b]">
+                            Nom de la banque
+                          </p>
+                          <p className="mt-0.5 text-sm font-bold text-[#2b1e18] break-words">
+                            {bankDetails.bankName || "—"}
+                          </p>
+                        </div>
+                        <div className="border-b border-[#efe7dc] px-3.5 py-2.5">
+                          <p className="text-[10px] font-bold uppercase tracking-wider text-[#8a4f1b]">
+                            IBAN
+                          </p>
+                          <p className="mt-0.5 font-mono text-sm font-bold text-[#2b1e18] break-all">
+                            {bankDetails.iban || "—"}
+                          </p>
+                        </div>
+                        <div className="border-b border-[#efe7dc] bg-[#fcfaf7] px-3.5 py-2.5">
+                          <p className="text-[10px] font-bold uppercase tracking-wider text-[#8a4f1b]">
+                            BIC / SWIFT
+                          </p>
+                          <p className="mt-0.5 font-mono text-sm font-bold text-[#2b1e18]">
+                            {bankDetails.bic || "—"}
+                          </p>
+                        </div>
+                        <div className="border-b border-[#efe7dc] px-3.5 py-2.5">
+                          <p className="text-[10px] font-bold uppercase tracking-wider text-[#8a4f1b]">
+                            Montant exact à régler
+                          </p>
+                          <p className="mt-0.5 whitespace-nowrap text-base font-extrabold text-[#9a4d12]">
+                            {formatPrice(paymentModalOrder.totalCents)}
+                          </p>
+                        </div>
+                        <div className="bg-[#fcfaf7] px-3.5 py-2.5">
+                          <p className="text-[10px] font-bold uppercase tracking-wider text-[#8a4f1b]">
+                            Référence à indiquer
+                          </p>
+                          <p className="mt-0.5 font-mono text-sm font-bold text-[#2b1e18]">
+                            {bankDetails.paymentReference || paymentModalOrder.orderNumber}
+                          </p>
+                        </div>
                       </div>
                     </div>
                   </div>
