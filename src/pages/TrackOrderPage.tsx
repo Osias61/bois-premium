@@ -41,7 +41,7 @@ function getTrackUiStrings(lang: SupportedLanguage) {
       stripeSentOn: "Stripe-Zahlungslink gesendet am",
       shippingHeading: "Lieferung",
       summaryHeading: "Übersicht",
-      freePalletNote: "Kostenlose Lieferung auf folierter Palette (FR, BE, DE, NO)",
+      freePalletNote: "Kostenlose Lieferung auf folierter Palette (CH, FR, BE, DE, NO)",
       attachedToast: "Bestellung mit Ihrem Konto verknüpft (Cookie):",
       steps: [
         {
@@ -86,7 +86,7 @@ function getTrackUiStrings(lang: SupportedLanguage) {
       stripeSentOn: "Stripe-betalingslenke sendt den",
       shippingHeading: "Levering",
       summaryHeading: "Sammendrag",
-      freePalletNote: "Gratis levering på pakket pall (FR, BE, DE, NO)",
+      freePalletNote: "Gratis levering på pakket pall (CH, FR, BE, DE, NO)",
       attachedToast: "Bestilling lagret til din konto (cookie):",
       steps: [
         {
@@ -131,7 +131,7 @@ function getTrackUiStrings(lang: SupportedLanguage) {
     stripeSentOn: "Lien de paiement Stripe envoyé le",
     shippingHeading: "Livraison",
     summaryHeading: "Récapitulatif",
-    freePalletNote: "Livraison offerte sur palette filmée (FR, BE, DE, NO)",
+    freePalletNote: "Livraison offerte sur palette filmée (CH, FR, BE, DE, NO)",
     attachedToast: "Commande rattachée à votre compte (cookie) :",
     steps: [
       {

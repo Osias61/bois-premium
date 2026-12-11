@@ -108,7 +108,7 @@ export function localizeProductDisplay(
     shortSummary = shortSummary
       .replace(/Composé des meilleures essences de feuillus durs.*?appareil\./i, "Aus besten Harthölzern (Eiche, Hainbuche, Esche, Buche) für maximalen Wirkungsgrad.")
       .replace(/Bois de chauffage 100 % hêtre.*?filmée\./i, "100 % kammergetrocknete Buche (30 cm), sofort brennfertig. Kostenlose Palettenlieferung.")
-      .replace(/Bûches densifiées haute qualité.*?Norvège\./i, "Hochwertige Tagbriketts (Restfeuchte < 8 %, Heizwert > 4,9 kWh/kg) im Recyclingkarton. Gratis Lieferung (FR, BE, DE, NO).")
+      .replace(/Bûches densifiées haute qualité.*?Norvège\./i, "Hochwertige Tagbriketts (Restfeuchte < 8 %, Heizwert > 4,9 kWh/kg) im Recyclingkarton. Gratis Lieferung (CH, FR, BE, DE, NO).")
       .replace(/La solution bois compressé économique.*?gratuitement\./i, "Preiswerte Hartholz-Briketts für die gesamte Heizsaison (< 10 % Restfeuchte, > 4,6 kWh/kg). Palette mit 96 Packs gratis geliefert.")
       .replace(/Format pavé compact.*?compacts\./i, "Kompaktes Rechteck-Brikett aus 100 % Eiche (16 cm, < 8 % Feuchte, > 4,8 kWh/kg) ideal für kleinere Öfen & Kamine.")
       .replace(/Combustion lente 6 à 8 heures.*?kWh\/kg\./i, "Langsame Glutdauer von 6 bis 8 Stunden für die ganze Nacht ohne Nachlegen (< 8 % Restfeuchte, > 4,8 kWh/kg).");
@@ -133,7 +133,7 @@ export function localizeProductDisplay(
     shortSummary = shortSummary
       .replace(/Composé des meilleures essences de feuillus durs.*?appareil\./i, "Blanding av eik, agnbøk, ask og bøk for høy varmeeffekt og lang glør.")
       .replace(/Bois de chauffage 100 % hêtre.*?filmée\./i, "100 % ovnstørket bøk i 30 cm lengde, klar til fyring. Gratis levering på pall.")
-      .replace(/Bûches densifiées haute qualité.*?Norvège\./i, "Høyeffektive komprimerte dagkubber (< 8 % fuktighet, > 4,9 kWh/kg) i resirkulerbare esker. Gratis levering i NO, FR, BE, DE.")
+      .replace(/Bûches densifiées haute qualité.*?Norvège\./i, "Høyeffektive komprimerte dagkubber (< 8 % fuktighet, > 4,9 kWh/kg) i resirkulerbare esker. Gratis levering i CH, NO, FR, BE, DE.")
       .replace(/La solution bois compressé économique.*?gratuitement\./i, "Prisgunstige komprimerte vedkubber for hele vintersesongen (< 10 % fuktighet, > 4,6 kWh/kg). Gratis levering på pall.")
       .replace(/Format pavé compact.*?compacts\./i, "Kompakte 100 % eikebriketter (16 cm, < 8 % fuktighet, > 4,8 kWh/kg) ideelle for mindre ovner og peiser.")
       .replace(/Combustion lente 6 à 8 heures.*?kWh\/kg\./i, "Langsom forbrenning i 6 til 8 timer som holder glørne varme gjennom hele natten (< 8 % fuktighet, > 4,8 kWh/kg).");

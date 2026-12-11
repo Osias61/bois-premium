@@ -34,9 +34,9 @@ export const SUPPORTED_LANGUAGES: LanguageOption[] = [
 ];
 
 export const FREE_DELIVERY_COUNTRIES_LIST = {
-  fr: "France, Belgique, Allemagne et Norvège",
-  de: "Frankreich, Belgien, Deutschland und Norwegen",
-  nb: "Frankrike, Belgia, Tyskland og Norge",
+  fr: "Suisse, France, Belgique, Allemagne et Norvège",
+  de: "Schweiz, Frankreich, Belgien, Deutschland und Norwegen",
+  nb: "Sveits, Frankrike, Belgia, Tyskland og Norge",
 } as const;
 
 export interface TranslationDictionary {
@@ -387,7 +387,7 @@ const fr: TranslationDictionary = {
   seo: {
     homeTitle: "Bois Premium — Bois de chauffage sec & Bois compressé | Livraison gratuite",
     homeDescription:
-      "Bois Premium : achat en ligne de bois de chauffage sec (chêne, hêtre, charme, frêne) et bois compressé haute densité (bûches de jour, bûches de nuit, briquettes). Livraison gratuite FR, BE, DE, NO.",
+      "Bois Premium : achat en ligne de bois de chauffage sec (chêne, hêtre, charme, frêne) et bois compressé haute densité (bûches de jour, bûches de nuit, briquettes). Livraison gratuite CH, FR, BE, DE, NO.",
     keywords:
       "bois premium, bois de chauffage, bois compressé, bûches compressées, briquettes bois compressé, bûches de jour, bûches de nuit, palette bois de chauffage, bois sec prêt à brûler, chêne hêtre charme frêne, livraison gratuite France Belgique Allemagne Norvège",
   },
@@ -410,14 +410,14 @@ const fr: TranslationDictionary = {
   },
   hero: {
     promoPill:
-      "Offre Spéciale Décembre • Jusqu'à -40 % & Livraison offerte (FR, BE, DE, NO) • Stocks limités",
+      "Offre Spéciale Décembre • Jusqu'à -40 % & Livraison offerte (CH, FR, BE, DE, NO) • Stocks limités",
     promoCorner: "Offre Décembre · -40 %",
     title: "La chaleur d'un vrai feu de chêne, livrée prête à brûler.",
     subtitle:
-      "Préparez l'hiver dès maintenant : des bûches de chêne, charme, frêne et hêtre séchées à cœur (≤ 18–20 % d'humidité) pour un allumage immédiat et une braise durable. Livraison gratuite en France, Belgique, Allemagne et Norvège sous 48 h ouvrées.",
+      "Préparez l'hiver dès maintenant : des bûches de chêne, charme, frêne et hêtre séchées à cœur (≤ 18–20 % d'humidité) pour un allumage immédiat et une braise durable. Livraison gratuite en Suisse, France, Belgique, Allemagne et Norvège sous 48 h ouvrées.",
     ctaPrimary: "Profiter des offres d'hiver",
     ctaSecondary: "Découvrir nos palettes phares",
-    trustFreeDelivery: "Livraison gratuite : France, Belgique, Allemagne, Norvège",
+    trustFreeDelivery: "Livraison gratuite : Suisse, France, Belgique, Allemagne, Norvège",
     trustDispatch: "Expédition sous 48 h ouvrées",
     trustStock: "Stocks de décembre disponibles",
     trustShortDelivery: "Livraison gratuite",
@@ -425,7 +425,7 @@ const fr: TranslationDictionary = {
     trustShortStock: "En stock",
     featuredTitle: "Nos palettes de bois prêtes à brûler",
     featuredSubtitle:
-      "Palettes filmées, propres et livrées gratuitement en France, Belgique, Allemagne et Norvège.",
+      "Palettes filmées, propres et livrées gratuitement en Suisse, France, Belgique, Allemagne et Norvège.",
     humidityBadge: "Humidité contrôlée < 18–20 %",
     mostPopularBadge: "La plus demandée",
   },
@@ -480,7 +480,7 @@ const fr: TranslationDictionary = {
     limitedSeasonalStock: "Stock saisonnier limité : plus que",
     dispatch48h: "Expédition 48 h",
     deliveryLine:
-      "Livraison offerte en palette filmée (France, Belgique, Allemagne, Norvège) sous 48 h ouvrées",
+      "Livraison offerte en palette filmée (Suisse, France, Belgique, Allemagne, Norvège) sous 48 h ouvrées",
     stripeLine: "Paiement 100 % sécurisé après validation de commande",
     stockCountLine: "Stock disponible",
     specsTitle: "Caractéristiques techniques",
@@ -563,7 +563,7 @@ const fr: TranslationDictionary = {
       {
         num: "03",
         title: "On expédie",
-        desc: "Livraison gratuite en France, Belgique, Allemagne et Norvège, suivi en temps réel.",
+        desc: "Livraison gratuite en Suisse, France, Belgique, Allemagne et Norvège, suivi en temps réel.",
       },
       {
         num: "04",
@@ -615,7 +615,7 @@ const fr: TranslationDictionary = {
     perUnit: "/ unité",
     perOptionUnit: "/ lot",
     subtotal: "Sous-total produits",
-    deliveryLabel: "Livraison offerte (FR, BE, DE, NO)",
+    deliveryLabel: "Livraison offerte (CH, FR, BE, DE, NO)",
     freeValue: "Offerte (0,00 €)",
     totalTtc: "Total TTC",
     shippingTitle: "Coordonnées de livraison",
@@ -672,7 +672,7 @@ const fr: TranslationDictionary = {
     badge: "Questions fréquentes",
     title: "Foire aux questions — Bois Premium",
     subtitle:
-      "Toutes les réponses sur notre bois sec, la livraison gratuite (France, Belgique, Allemagne, Norvège) et le paiement par lien Stripe.",
+      "Toutes les réponses sur notre bois sec, la livraison gratuite (Suisse, France, Belgique, Allemagne, Norvège) et le paiement par lien Stripe.",
     ctaTitle: "Prêt à commander ou à vérifier votre colis ?",
     ctaSubtitle: "Accédez directement au catalogue ou au suivi de votre commande.",
     items: [
@@ -692,7 +692,7 @@ const fr: TranslationDictionary = {
         category: "Livraison",
         question: "Dans quels pays la livraison est-elle gratuite ?",
         answer:
-          "La livraison sur palette filmée est 100 % offerte (0,00 €) en France, Belgique, Allemagne et Norvège. Nos expéditions partent sous 48 h ouvrées avec prise de rendez-vous.",
+          "La livraison sur palette filmée est 100 % offerte (0,00 €) en Suisse, France, Belgique, Allemagne et Norvège. Nos expéditions partent sous 48 h ouvrées avec prise de rendez-vous.",
       },
       {
         category: "Livraison",
@@ -718,7 +718,7 @@ const fr: TranslationDictionary = {
     badge: "55 photos authentiques",
     title: "Galerie Bois Premium",
     subtitle:
-      "Découvrez nos coupes en forêt, nos palettes préparées avec soin et nos livraisons gratuites en France, Belgique, Allemagne et Norvège.",
+      "Découvrez nos coupes en forêt, nos palettes préparées avec soin et nos livraisons gratuites en Suisse, France, Belgique, Allemagne et Norvège.",
     orderCta: "Commander une palette",
   },
   cookies: {
@@ -742,13 +742,13 @@ const fr: TranslationDictionary = {
   },
   footer: {
     description:
-      "Bois de chauffe séché à cœur, conditionné en palettes filmées et livré gratuitement en France, Belgique, Allemagne et Norvège.",
+      "Bois de chauffe séché à cœur, conditionné en palettes filmées et livré gratuitement en Suisse, France, Belgique, Allemagne et Norvège.",
     navTitle: "Navigation",
     legalTitle: "Informations légales",
     contactTitle: "Contact & Commandes",
     manageCookies: "Gérer mes cookies",
     copyright: "Bois Premium — Tous droits réservés.",
-    deliveryFooterNote: "Livraison offerte en France, Belgique, Allemagne et Norvège.",
+    deliveryFooterNote: "Livraison offerte en Suisse, France, Belgique, Allemagne et Norvège.",
   },
   contact: {
     seoTitle: "Contact & Devis bois de chauffage",
@@ -767,7 +767,7 @@ const fr: TranslationDictionary = {
     addressLabel: "Plateforme logistique",
     deliveryZoneLabel: "Zones desservies (Livraison offerte)",
     deliveryZoneValue:
-      "France, Belgique, Allemagne et Norvège — expédition sous 48 h ouvrées sur rendez-vous (3 à 5 jours ouvrés).",
+      "Suisse, France, Belgique, Allemagne et Norvège — expédition sous 48 h ouvrées sur rendez-vous (3 à 5 jours ouvrés).",
     scheduleLabel: "Préparation & expéditions",
     scheduleValue: "Du lundi au samedi, palettes filmées et protégées contre l'humidité.",
     quickLinksTitle: "Accès rapides",
@@ -838,7 +838,7 @@ const de: TranslationDictionary = {
   seo: {
     homeTitle: "Bois Premium — Trockenes Brennholz & Holzbriketts | Gratis-Lieferung",
     homeDescription:
-      "Bois Premium: kammergetrocknetes Brennholz (Eiche, Buche, Hainbuche) und hochverdichtete Holzbriketts & Pressholzbriketts. Kostenlose Palettenlieferung nach DE, FR, BE, NO.",
+      "Bois Premium: kammergetrocknetes Brennholz (Eiche, Buche, Hainbuche) und hochverdichtete Holzbriketts & Pressholzbriketts. Kostenlose Palettenlieferung nach CH, DE, FR, BE, NO.",
     keywords:
       "Bois Premium, Brennholz, Holzbriketts, Pressholz, Kaminholz, trockenes Hartholz, Buche, Eiche, kostenlose Lieferung Deutschland Frankreich Belgien Norwegen",
   },
@@ -861,14 +861,14 @@ const de: TranslationDictionary = {
   },
   hero: {
     promoPill:
-      "Dezember-Angebot • Bis zu -40 % & Gratis-Lieferung (DE, FR, BE, NO) • Begrenzter Bestand",
+      "Dezember-Angebot • Bis zu -40 % & Gratis-Lieferung (CH, DE, FR, BE, NO) • Begrenzter Bestand",
     promoCorner: "Dezember · bis -40 %",
     title: "Die Wärme eines echten Eichenfeuers – ofenfertig geliefert.",
     subtitle:
-      "Bereiten Sie den Winter rechtzeitig vor: kammergetrocknete Eiche, Buche, Hainbuche und Esche (≤ 18–20 % Restfeuchte) für sofortiges Anzünden und langanhaltende Glut. Kostenlose Lieferung nach Frankreich, Belgien, Deutschland und Norwegen innerhalb von 48 Stunden.",
+      "Bereiten Sie den Winter rechtzeitig vor: kammergetrocknete Eiche, Buche, Hainbuche und Esche (≤ 18–20 % Restfeuchte) für sofortiges Anzünden und langanhaltende Glut. Kostenlose Lieferung nach Schweiz, Frankreich, Belgien, Deutschland und Norwegen innerhalb von 48 Stunden.",
     ctaPrimary: "Winterangebote sichern",
     ctaSecondary: "Top-Paletten entdecken",
-    trustFreeDelivery: "Gratis-Lieferung: Deutschland, Frankreich, Belgien, Norwegen",
+    trustFreeDelivery: "Gratis-Lieferung: Schweiz, Deutschland, Frankreich, Belgien, Norwegen",
     trustDispatch: "Versand in 48 Werkstunden",
     trustStock: "Dezember-Lagerbestand verfügbar",
     trustShortDelivery: "Gratis-Lieferung",
@@ -876,7 +876,7 @@ const de: TranslationDictionary = {
     trustShortStock: "Auf Lager",
     featuredTitle: "Unsere ofenfertigen Holzpaletten",
     featuredSubtitle:
-      "Sauber eingewickelte Paletten mit kostenloser Lieferung nach Frankreich, Belgien, Deutschland und Norwegen.",
+      "Sauber eingewickelte Paletten mit kostenloser Lieferung nach Schweiz, Frankreich, Belgien, Deutschland und Norwegen.",
     humidityBadge: "Kontrollierte Feuchte < 18–20 %",
     mostPopularBadge: "Am beliebtesten",
   },
@@ -1014,7 +1014,7 @@ const de: TranslationDictionary = {
       {
         num: "03",
         title: "Wir versenden",
-        desc: "Kostenlose Lieferung in Frankreich, Belgien, Deutschland und Norwegen mit Live-Tracking.",
+        desc: "Kostenlose Lieferung in Schweiz, Frankreich, Belgien, Deutschland und Norwegen mit Live-Tracking.",
       },
       {
         num: "04",
@@ -1065,7 +1065,7 @@ const de: TranslationDictionary = {
     perUnit: "/ Palette",
     perOptionUnit: "/ Einheit",
     subtotal: "Zwischensumme",
-    deliveryLabel: "Kostenlose Lieferung (FR, BE, DE, NO)",
+    deliveryLabel: "Kostenlose Lieferung (CH, FR, BE, DE, NO)",
     freeValue: "Kostenlos (0,00 €)",
     totalTtc: "Gesamtbetrag inkl. MwSt.",
     shippingTitle: "Lieferadresse",
@@ -1140,7 +1140,7 @@ const de: TranslationDictionary = {
         category: "Lieferung",
         question: "In welche Länder liefern Sie kostenlos?",
         answer:
-          "Die Lieferung per Palette ist zu 100 % kostenlos (0,00 €) in Frankreich, Belgien, Deutschland und Norwegen.",
+          "Die Lieferung per Palette ist zu 100 % kostenlos (0,00 €) in Schweiz, Frankreich, Belgien, Deutschland und Norwegen.",
       },
       {
         category: "Lieferung",
@@ -1166,7 +1166,7 @@ const de: TranslationDictionary = {
     badge: "55 echte Fotos",
     title: "Bois Premium Galerie",
     subtitle:
-      "Einblicke in unsere Forstarbeit, Palettenvorbereitung und kostenlose Lieferungen in Frankreich, Belgien, Deutschland und Norwegen.",
+      "Einblicke in unsere Forstarbeit, Palettenvorbereitung und kostenlose Lieferungen in Schweiz, Frankreich, Belgien, Deutschland und Norwegen.",
     orderCta: "Palette bestellen",
   },
   cookies: {
@@ -1189,13 +1189,13 @@ const de: TranslationDictionary = {
   },
   footer: {
     description:
-      "Kammergetrocknetes Brennholz auf folierten Paletten – kostenlose Lieferung nach Frankreich, Belgien, Deutschland und Norwegen.",
+      "Kammergetrocknetes Brennholz auf folierten Paletten – kostenlose Lieferung nach Schweiz, Frankreich, Belgien, Deutschland und Norwegen.",
     navTitle: "Navigation",
     legalTitle: "Rechtliches",
     contactTitle: "Kontakt & Bestellungen",
     manageCookies: "Cookies verwalten",
     copyright: "Bois Premium — Alle Rechte vorbehalten.",
-    deliveryFooterNote: "Kostenlose Lieferung nach Frankreich, Belgien, Deutschland und Norwegen.",
+    deliveryFooterNote: "Kostenlose Lieferung nach Schweiz, Frankreich, Belgien, Deutschland und Norwegen.",
   },
   contact: {
     seoTitle: "Kontakt & Brennholz-Beratung",
@@ -1214,7 +1214,7 @@ const de: TranslationDictionary = {
     addressLabel: "Logistikzentrum",
     deliveryZoneLabel: "Liefergebiete (Gratis Versand)",
     deliveryZoneValue:
-      "Deutschland, Frankreich, Belgien und Norwegen — Versand innerhalb von 48 Werkstunden mit Terminlieferung (3–5 Werktage).",
+      "Schweiz, Deutschland, Frankreich, Belgien und Norwegen — Versand innerhalb von 48 Werkstunden mit Terminlieferung (3–5 Werktage).",
     scheduleLabel: "Vorbereitung & Versand",
     scheduleValue: "Montag bis Samstag, wettergeschützt auf Paletten verpackt.",
     quickLinksTitle: "Schnellzugriff",
@@ -1283,9 +1283,9 @@ const de: TranslationDictionary = {
 
 const nb: TranslationDictionary = {
   seo: {
-    homeTitle: "Bois Premium — Tørr ved & Komprimert ved | Gratis levering NO, FR, BE, DE",
+    homeTitle: "Bois Premium — Tørr ved & Komprimert ved | Gratis levering CH, NO, FR, BE, DE",
     homeDescription:
-      "Bois Premium: ovnstørket ved (eik, bøk, agnbøk) og høyeffektive komprimerte vedkubber og briketter. Gratis levering på pall i Norge, Frankrike, Belgia og Tyskland.",
+      "Bois Premium: ovnstørket ved (eik, bøk, agnbøk) og høyeffektive komprimerte vedkubber og briketter. Gratis levering på pall i Sveits, Norge, Frankrike, Belgia og Tyskland.",
     keywords:
       "Bois Premium, ved, tørr ved, komprimert ved, briketter, eikeved, bøk ved, gratis levering Norge Frankrike Belgia Tyskland",
   },
@@ -1308,14 +1308,14 @@ const nb: TranslationDictionary = {
   },
   hero: {
     promoPill:
-      "Desembertilbud • Opptil -40 % & Gratis levering (NO, FR, BE, DE) • Begrenset lager",
+      "Desembertilbud • Opptil -40 % & Gratis levering (CH, NO, FR, BE, DE) • Begrenset lager",
     promoCorner: "Desember · opptil -40 %",
     title: "Varmen fra ekte eikeved – levert klar til å brennes.",
     subtitle:
-      "Gjør deg klar for vinteren: ovnstørket ved av eik, bøk, agnbøk og ask (≤ 18–20 % fuktighet) for umiddelbar tenning og langvarig glør. Gratis levering i Frankrike, Belgia, Tyskland og Norge innen 48 virketimer.",
+      "Gjør deg klar for vinteren: ovnstørket ved av eik, bøk, agnbøk og ask (≤ 18–20 % fuktighet) for umiddelbar tenning og langvarig glør. Gratis levering i Sveits, Frankrike, Belgia, Tyskland og Norge innen 48 virketimer.",
     ctaPrimary: "Se vintertilbudene",
     ctaSecondary: "Utforsk våre favorittpaller",
-    trustFreeDelivery: "Gratis levering: Norge, Frankrike, Belgia, Tyskland",
+    trustFreeDelivery: "Gratis levering: Sveits, Norge, Frankrike, Belgia, Tyskland",
     trustDispatch: "Sendes innen 48 virketimer",
     trustStock: "Desemberlager tilgjengelig nå",
     trustShortDelivery: "Gratis levering",
@@ -1323,7 +1323,7 @@ const nb: TranslationDictionary = {
     trustShortStock: "På lager",
     featuredTitle: "Våre paller klare til fyring",
     featuredSubtitle:
-      "Rene, plastpakkede paller med gratis levering i Frankrike, Belgia, Tyskland og Norge.",
+      "Rene, plastpakkede paller med gratis levering i Sveits, Frankrike, Belgia, Tyskland og Norge.",
     humidityBadge: "Kontrollert fuktighet < 18–20 %",
     mostPopularBadge: "Mest populær",
   },
@@ -1460,7 +1460,7 @@ const nb: TranslationDictionary = {
       {
         num: "03",
         title: "Vi sender",
-        desc: "Gratis levering i Norge, Frankrike, Belgia og Tyskland med sporing i sanntid.",
+        desc: "Gratis levering i Sveits, Norge, Frankrike, Belgia og Tyskland med sporing i sanntid.",
       },
       {
         num: "04",
@@ -1511,7 +1511,7 @@ const nb: TranslationDictionary = {
     perUnit: "/ pall",
     perOptionUnit: "/ enhet",
     subtotal: "Delsum produkter",
-    deliveryLabel: "Gratis levering (NO, FR, BE, DE)",
+    deliveryLabel: "Gratis levering (CH, NO, FR, BE, DE)",
     freeValue: "Gratis (0,00 €)",
     totalTtc: "Totalt inkl. mva",
     shippingTitle: "Leveringsopplysninger",
@@ -1565,7 +1565,7 @@ const nb: TranslationDictionary = {
     badge: "Ofte stilte spørsmål",
     title: "Spørsmål og svar — Bois Premium",
     subtitle:
-      "Alt du trenger å vite om tørr ved, gratis levering (Norge, Frankrike, Belgia, Tyskland) og Stripe-betaling.",
+      "Alt du trenger å vite om tørr ved, gratis levering (Sveits, Norge, Frankrike, Belgia, Tyskland) og Stripe-betaling.",
     ctaTitle: "Klar til å bestille eller sjekke sendingen?",
     ctaSubtitle: "Gå direkte til vedkatalogen eller ordresporing.",
     items: [
@@ -1585,7 +1585,7 @@ const nb: TranslationDictionary = {
         category: "Levering",
         question: "Hvilke land har gratis levering?",
         answer:
-          "Levering på pall er 100 % gratis (0,00 €) i Frankrike, Belgia, Tyskland og Norge.",
+          "Levering på pall er 100 % gratis (0,00 €) i Sveits, Frankrike, Belgia, Tyskland og Norge.",
       },
       {
         category: "Levering",
@@ -1611,7 +1611,7 @@ const nb: TranslationDictionary = {
     badge: "55 ekte bilder",
     title: "Bois Premium Galleri",
     subtitle:
-      "Se bilder fra skogsdrift, pakking av paller og gratis levering i Norge, Frankrike, Belgia og Tyskland.",
+      "Se bilder fra skogsdrift, pakking av paller og gratis levering i Sveits, Norge, Frankrike, Belgia og Tyskland.",
     orderCta: "Bestill en pall",
   },
   cookies: {
@@ -1634,13 +1634,13 @@ const nb: TranslationDictionary = {
   },
   footer: {
     description:
-      "Ovnstørket kvalitetsved på pall – gratis levering i Norge, Frankrike, Belgia og Tyskland.",
+      "Ovnstørket kvalitetsved på pall – gratis levering i Sveits, Norge, Frankrike, Belgia og Tyskland.",
     navTitle: "Navigasjon",
     legalTitle: "Juridisk informasjon",
     contactTitle: "Kontakt & Bestillinger",
     manageCookies: "Administrer cookies",
     copyright: "Bois Premium — Alle rettigheter forbeholdt.",
-    deliveryFooterNote: "Gratis levering i Norge, Frankrike, Belgia og Tyskland.",
+    deliveryFooterNote: "Gratis levering i Sveits, Norge, Frankrike, Belgia og Tyskland.",
   },
   contact: {
     seoTitle: "Kontakt & Vedsupport",
@@ -1659,7 +1659,7 @@ const nb: TranslationDictionary = {
     addressLabel: "Logistikksenter",
     deliveryZoneLabel: "Leveringsområder (Gratis frakt)",
     deliveryZoneValue:
-      "Norge, Frankrike, Belgia og Tyskland — sendes innen 48 virketimer med avtalt levering (3–5 virkedager).",
+      "Sveits, Norge, Frankrike, Belgia og Tyskland — sendes innen 48 virketimer med avtalt levering (3–5 virkedager).",
     scheduleLabel: "Klargjøring & utsending",
     scheduleValue: "Mandag til lørdag, pakket på pall og beskyttet mot fuktighet.",
     quickLinksTitle: "Hurtiglenker",

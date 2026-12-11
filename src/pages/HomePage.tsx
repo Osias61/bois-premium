@@ -199,6 +199,7 @@ export function HomePage() {
       },
       description: t.seo.homeDescription,
       areaServed: [
+        { "@type": "Country", name: "Switzerland" },
         { "@type": "Country", name: "France" },
         { "@type": "Country", name: "Belgium" },
         { "@type": "Country", name: "Germany" },

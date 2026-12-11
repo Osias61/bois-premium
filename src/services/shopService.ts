@@ -1268,7 +1268,7 @@ export const INITIAL_CONTACT_INFO_ITEMS: ContactInfoItem[] = [
     id: "33333333-3333-4333-8333-333333333304",
     iconType: "delivery",
     title: "Zones desservies (Livraison offerte)",
-    value: "France, Belgique, Allemagne et Norvège",
+    value: "Suisse, France, Belgique, Allemagne et Norvège",
     subtitle: "Expédition sous 48 h ouvrées sur rendez-vous (3 à 5 jours ouvrés).",
     href: null,
     sortOrder: 4,

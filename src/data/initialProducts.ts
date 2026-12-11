@@ -104,7 +104,7 @@ export const INITIAL_CATALOG_PRODUCTS: Product[] = [
     shortSummary:
       "Feuillus durs de 40 cm séchés à cœur. Allumage rapide, braises durables et rendement optimal.",
     description:
-      "Chaque palette de 2,7 stères contient des bûches de 40 cm fendues et en grande partie écorcées, sélectionnées pour un encrassement minimal de votre appareil. Livraison offerte en France, Belgique, Allemagne et Norvège.",
+      "Chaque palette de 2,7 stères contient des bûches de 40 cm fendues et en grande partie écorcées, sélectionnées pour un encrassement minimal de votre appareil. Livraison offerte en Suisse, France, Belgique, Allemagne et Norvège.",
     imageUrl: "/products/hd/melange-bois-durs.jpg",
     stock: 25,
     isActive: true,
@@ -320,7 +320,7 @@ export const INITIAL_CATALOG_PRODUCTS: Product[] = [
     shortSummary:
       "Bois de chauffage 100 % hêtre en bûches de 30 cm, séché au four et prêt à brûler immédiatement. Palette de 3 stères (env. 3 SRM) livrée filmée.",
     description:
-      "Grand format 3 stères en 100 % hêtre séché au four (humidité ≤ 18 %). Flamme vive, braise durable et rendement maximal sur votre poêle, insert ou cheminée. Livraison offerte en France, Belgique, Allemagne et Norvège.",
+      "Grand format 3 stères en 100 % hêtre séché au four (humidité ≤ 18 %). Flamme vive, braise durable et rendement maximal sur votre poêle, insert ou cheminée. Livraison offerte en Suisse, France, Belgique, Allemagne et Norvège.",
     imageUrl: "/products/hd/hetre-3-steres.jpg",
     stock: 15,
     isActive: true,

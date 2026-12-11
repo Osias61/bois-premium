@@ -25,16 +25,55 @@ import { formatPrice } from "@/lib/utils";
 import { createCustomerOrder } from "@/services/shopService";
 import type { OrderCustomerDetails } from "@/types";
 
-type DeliveryCountryCode = "FR" | "BE" | "DE" | "NO";
+type DeliveryCountryCode =
+  | "CH"
+  | "FR"
+  | "BE"
+  | "DE"
+  | "NO"
+  | "LU"
+  | "IT"
+  | "ES"
+  | "NL"
+  | "AT"
+  | "PT"
+  | "GB"
+  | "SE"
+  | "DK"
+  | "CA"
+  | "US"
+  | "OTHER";
+
+const FREE_DELIVERY_COUNTRIES: ReadonlySet<DeliveryCountryCode> = new Set([
+  "CH",
+  "FR",
+  "BE",
+  "DE",
+  "NO",
+]);
 
 const DELIVERY_COUNTRIES: {
   code: DeliveryCountryCode;
+  isFree: boolean;
   labels: Record<SupportedLanguage, string>;
 }[] = [
-  { code: "FR", labels: { fr: "France", de: "Frankreich", nb: "Frankrike" } },
-  { code: "BE", labels: { fr: "Belgique", de: "Belgien", nb: "Belgia" } },
-  { code: "DE", labels: { fr: "Allemagne", de: "Deutschland", nb: "Tyskland" } },
-  { code: "NO", labels: { fr: "Norvège", de: "Norwegen", nb: "Norge" } },
+  { code: "CH", isFree: true, labels: { fr: "Suisse", de: "Schweiz", nb: "Sveits" } },
+  { code: "FR", isFree: true, labels: { fr: "France", de: "Frankreich", nb: "Frankrike" } },
+  { code: "BE", isFree: true, labels: { fr: "Belgique", de: "Belgien", nb: "Belgia" } },
+  { code: "DE", isFree: true, labels: { fr: "Allemagne", de: "Deutschland", nb: "Tyskland" } },
+  { code: "NO", isFree: true, labels: { fr: "Norvège", de: "Norwegen", nb: "Norge" } },
+  { code: "LU", isFree: false, labels: { fr: "Luxembourg", de: "Luxemburg", nb: "Luxembourg" } },
+  { code: "IT", isFree: false, labels: { fr: "Italie", de: "Italien", nb: "Italia" } },
+  { code: "ES", isFree: false, labels: { fr: "Espagne", de: "Spanien", nb: "Spania" } },
+  { code: "NL", isFree: false, labels: { fr: "Pays-Bas", de: "Niederlande", nb: "Nederland" } },
+  { code: "AT", isFree: false, labels: { fr: "Autriche", de: "Österreich", nb: "Østerrike" } },
+  { code: "PT", isFree: false, labels: { fr: "Portugal", de: "Portugal", nb: "Portugal" } },
+  { code: "GB", isFree: false, labels: { fr: "Royaume-Uni", de: "Vereinigtes Königreich", nb: "Storbritannia" } },
+  { code: "SE", isFree: false, labels: { fr: "Suède", de: "Schweden", nb: "Sverige" } },
+  { code: "DK", isFree: false, labels: { fr: "Danemark", de: "Dänemark", nb: "Danmark" } },
+  { code: "CA", isFree: false, labels: { fr: "Canada", de: "Kanada", nb: "Canada" } },
+  { code: "US", isFree: false, labels: { fr: "États-Unis", de: "USA", nb: "USA" } },
+  { code: "OTHER", isFree: false, labels: { fr: "Autre pays...", de: "Anderes Land...", nb: "Annet land..." } },
 ];
 
 type FieldErrors = Partial<Record<keyof OrderCustomerDetails, string>>;
@@ -105,7 +144,7 @@ function validateForm(values: OrderCustomerDetails, lang: SupportedLanguage): Fi
   if (values.deliveryAddress.trim().length < 5) {
     errors.deliveryAddress = msg.deliveryAddress;
   }
-  if (!/^\d{4,6}$/.test(values.deliveryPostalCode.trim())) {
+  if (!/^[A-Za-z0-9\s-]{3,10}$/.test(values.deliveryPostalCode.trim())) {
     errors.deliveryPostalCode = msg.deliveryPostalCode;
   }
   if (values.deliveryCity.trim().length < 2) {
@@ -122,7 +161,8 @@ export function CartPage() {
   const { showToast } = useToast();
   const navigate = useNavigate();
 
-  const [country, setCountry] = useState<DeliveryCountryCode>("FR");
+  const [country, setCountry] = useState<DeliveryCountryCode>("CH");
+  const [customCountry, setCustomCountry] = useState("");
   const [formValues, setFormValues] = useState<OrderCustomerDetails>({
     customerName: account?.fullName ?? "",
     customerEmail: account?.email ?? "",
@@ -158,7 +198,9 @@ export function CartPage() {
     }
 
     const countryLabel =
-      DELIVERY_COUNTRIES.find((c) => c.code === country)?.labels.fr ?? "France";
+      country === "OTHER"
+        ? customCountry.trim() || "Autre pays"
+        : DELIVERY_COUNTRIES.find((c) => c.code === country)?.labels.fr ?? "Suisse";
     const orderPayload: OrderCustomerDetails = {
       ...formValues,
       deliveryCity: `${formValues.deliveryCity.trim()} (${countryLabel})`,
@@ -203,8 +245,8 @@ export function CartPage() {
         canonicalPath="/panier"
         noIndex
       />
-      <div className="mx-auto max-w-6xl px-4 pt-24 pb-12 sm:px-6 sm:pt-28 sm:pb-16">
-        <div className="flex flex-col gap-3 border-b border-border/70 pb-5 sm:flex-row sm:items-end sm:justify-between">
+      <div className="mx-auto w-full max-w-6xl overflow-x-clip px-4 pt-24 pb-12 sm:px-6 sm:pt-28 sm:pb-16">
+        <div className="flex flex-col items-center gap-3 border-b border-border/70 pb-5 text-center sm:flex-row sm:items-end sm:justify-between sm:text-left">
           <div>
             <Link
               to="/"
@@ -219,16 +261,18 @@ export function CartPage() {
           </div>
 
           {items.length > 0 && (
-            <div className="flex flex-wrap items-center gap-2 sm:justify-end">
+            <div className="flex flex-wrap items-center justify-center gap-2 sm:justify-end">
               <span className="inline-flex items-center gap-1.5 rounded-full border border-border bg-card px-3 py-1.5 text-xs font-bold text-wood shadow-xs">
                 <ShoppingBag className="h-3.5 w-3.5 text-primary" aria-hidden="true" />
                 {items.reduce((s, i) => s + i.quantity, 0)}{" "}
                 {t.cart.selectedItems.toLowerCase()}
               </span>
-              <span className="inline-flex items-center gap-1.5 rounded-full border border-primary/25 bg-secondary px-3 py-1.5 text-xs font-bold text-primary">
-                <Truck className="h-3.5 w-3.5" aria-hidden="true" />
-                {t.cart.freeValue}
-              </span>
+              {FREE_DELIVERY_COUNTRIES.has(country) && (
+                <span className="inline-flex items-center gap-1.5 rounded-full border border-primary/25 bg-secondary px-3 py-1.5 text-xs font-bold text-primary">
+                  <Truck className="h-3.5 w-3.5" aria-hidden="true" />
+                  {t.cart.freeValue}
+                </span>
+              )}
             </div>
           )}
         </div>
@@ -250,9 +294,9 @@ export function CartPage() {
             />
           </div>
         ) : (
-          <div className="mt-6 grid gap-6 sm:mt-8 md:grid-cols-12 lg:items-start lg:gap-8">
+          <div className="mt-6 grid grid-cols-1 gap-6 sm:mt-8 md:grid-cols-12 lg:items-start lg:gap-8">
             {/* Liste des articles */}
-            <div className="space-y-3.5 md:col-span-7 lg:col-span-6">
+            <div className="w-full min-w-0 space-y-3.5 md:col-span-7 lg:col-span-6">
               <div className="flex items-center justify-between">
                 <h2 className="font-serif text-lg font-bold text-wood sm:text-xl">
                   {t.cart.selectedItems} ({items.reduce((s, i) => s + i.quantity, 0)})
@@ -421,14 +465,16 @@ export function CartPage() {
             </div>
 
             {/* Formulaire coordonnées de livraison */}
-            <div id="checkout-form" className="md:col-span-12 lg:col-span-6 lg:sticky lg:top-28">
-              <Card className="p-4 sm:p-6">
-                <h2 className="font-serif text-lg font-bold text-wood sm:text-xl">
-                  {t.cart.shippingTitle}
-                </h2>
-                <p className="mt-1 text-xs leading-relaxed text-muted-foreground sm:text-sm">
-                  {t.cart.shippingSubtitle}
-                </p>
+            <div id="checkout-form" className="w-full min-w-0 md:col-span-12 lg:col-span-6 lg:sticky lg:top-28">
+              <Card className="w-full p-4 sm:p-6">
+                <div className="text-center sm:text-left">
+                  <h2 className="font-serif text-lg font-bold text-wood sm:text-xl">
+                    {t.cart.shippingTitle}
+                  </h2>
+                  <p className="mt-1 text-xs leading-relaxed text-muted-foreground sm:text-sm">
+                    {t.cart.shippingSubtitle}
+                  </p>
+                </div>
 
                 <form onSubmit={handleSubmit} noValidate className="mt-5 space-y-4">
                   {submitError && (
@@ -456,7 +502,7 @@ export function CartPage() {
                     />
                   </FormField>
 
-                  <div className="grid gap-4 sm:grid-cols-2">
+                  <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
                     <FormField
                       id="customerEmail"
                       label={t.cart.email}
@@ -502,13 +548,33 @@ export function CartPage() {
                       onChange={(e) => setCountry(e.target.value as DeliveryCountryCode)}
                       className="flex h-11 w-full rounded-lg border border-input bg-card px-3 py-2 text-base text-foreground ring-offset-background focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring sm:text-sm"
                     >
-                      {DELIVERY_COUNTRIES.map((item) => (
-                        <option key={item.code} value={item.code}>
-                          {item.labels[language]}
-                        </option>
-                      ))}
+                      <optgroup label="Livraison gratuite">
+                        {DELIVERY_COUNTRIES.filter((item) => item.isFree).map((item) => (
+                          <option key={item.code} value={item.code}>
+                            {item.labels[language]} — {t.cart.freeValue}
+                          </option>
+                        ))}
+                      </optgroup>
+                      <optgroup label="Autres destinations">
+                        {DELIVERY_COUNTRIES.filter((item) => !item.isFree).map((item) => (
+                          <option key={item.code} value={item.code}>
+                            {item.labels[language]}
+                          </option>
+                        ))}
+                      </optgroup>
                     </select>
                   </FormField>
+
+                  {country === "OTHER" && (
+                    <FormField id="customCountry" label="Précisez votre pays" required>
+                      <Input
+                        id="customCountry"
+                        value={customCountry}
+                        onChange={(e) => setCustomCountry(e.target.value)}
+                        placeholder="Ex. Irlande, Pologne, Grèce..."
+                      />
+                    </FormField>
+                  )}
 
                   <FormField
                     id="deliveryAddress"
@@ -526,7 +592,7 @@ export function CartPage() {
                     />
                   </FormField>
 
-                  <div className="grid gap-4 sm:grid-cols-2">
+                  <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
                     <FormField
                       id="deliveryPostalCode"
                       label={t.cart.postalCode}
