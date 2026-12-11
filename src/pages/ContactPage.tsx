@@ -59,7 +59,7 @@ const CONTACT_EMOJI_MAP: Record<ContactIconType, string> = {
 
 export function ContactPage() {
   const { account } = useCustomerAccount();
-  const { t } = useLanguage();
+  const { language, t } = useLanguage();
   const { showToast } = useToast();
 
   const [contactItems, setContactItems] = useState<ContactInfoItem[]>(
@@ -143,7 +143,11 @@ export function ContactPage() {
       const msg =
         err instanceof Error
           ? err.message
-          : "Nous n’avons pas pu envoyer votre message. Vérifiez votre connexion puis réessayez.";
+          : language === "de"
+            ? "Ihre Nachricht konnte leider nicht gesendet werden. Prüfen Sie bitte Ihre Verbindung."
+            : language === "nb"
+              ? "Kunne ikke sende meldingen din. Kontroller tilkoblingen din og prøv igjen."
+              : "Nous n’avons pas pu envoyer votre message. Vérifiez votre connexion puis réessayez.";
       setSubmitError(msg);
       showToast(msg, "error");
     } finally {

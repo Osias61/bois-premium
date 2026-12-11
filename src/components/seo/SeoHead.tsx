@@ -1,5 +1,5 @@
 import { useEffect } from "react";
-import { useLanguage } from "@/context/LanguageContext";
+import { getLocalizedPath, useLanguage } from "@/context/LanguageContext";
 import { SUPPORTED_LANGUAGES } from "@/i18n/translations";
 
 interface SeoHeadProps {
@@ -49,7 +49,11 @@ export function SeoHead({
   useEffect(() => {
     const finalTitle = title ?? t.seo.homeTitle;
     const finalDescription = description ?? t.seo.homeDescription;
-    const canonicalUrl = `${SITE_ORIGIN}${canonicalPath}`;
+    const normalizedPath = canonicalPath.startsWith("/") ? canonicalPath : `/${canonicalPath}`;
+    const canonicalUrl = `${SITE_ORIGIN}${getLocalizedPath(normalizedPath, language)}`;
+    const frUrl = `${SITE_ORIGIN}${getLocalizedPath(normalizedPath, "fr")}`;
+    const deUrl = `${SITE_ORIGIN}${getLocalizedPath(normalizedPath, "de")}`;
+    const nbUrl = `${SITE_ORIGIN}${getLocalizedPath(normalizedPath, "nb")}`;
     const langMeta = SUPPORTED_LANGUAGES.find((l) => l.code === language);
     const resolvedOgImage = ogImage
       ? ogImage.startsWith("http")
@@ -94,10 +98,10 @@ export function SeoHead({
     canonicalEl.setAttribute("href", canonicalUrl);
 
     if (!noIndex) {
-      upsertAlternateLink("fr", canonicalUrl);
-      upsertAlternateLink("de", canonicalUrl);
-      upsertAlternateLink("nb", canonicalUrl);
-      upsertAlternateLink("x-default", canonicalUrl);
+      upsertAlternateLink("fr", frUrl);
+      upsertAlternateLink("de", deUrl);
+      upsertAlternateLink("nb", nbUrl);
+      upsertAlternateLink("x-default", frUrl);
     }
 
     const existingJsonLd = document.getElementById("seo-json-ld");

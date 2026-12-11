@@ -343,8 +343,8 @@ export function CartPage() {
                                 </span>
                               ) : (
                                 <p className="mt-0.5 truncate text-xs text-muted-foreground">
-                                  {product.logLength}
-                                  {product.volume ? ` • ${product.volume}` : ""}
+                                  {localized.logLength}
+                                  {localized.volume ? ` • ${localized.volume}` : ""}
                                 </p>
                               )}
                             </div>
@@ -548,14 +548,30 @@ export function CartPage() {
                       onChange={(e) => setCountry(e.target.value as DeliveryCountryCode)}
                       className="flex h-11 w-full rounded-lg border border-input bg-card px-3 py-2 text-base text-foreground ring-offset-background focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring sm:text-sm"
                     >
-                      <optgroup label="Livraison gratuite">
+                      <optgroup
+                        label={
+                          language === "de"
+                            ? "Kostenlose Lieferung"
+                            : language === "nb"
+                              ? "Gratis levering"
+                              : "Livraison gratuite"
+                        }
+                      >
                         {DELIVERY_COUNTRIES.filter((item) => item.isFree).map((item) => (
                           <option key={item.code} value={item.code}>
                             {item.labels[language]} — {t.cart.freeValue}
                           </option>
                         ))}
                       </optgroup>
-                      <optgroup label="Autres destinations">
+                      <optgroup
+                        label={
+                          language === "de"
+                            ? "Weitere Länder"
+                            : language === "nb"
+                              ? "Andre destinasjoner"
+                              : "Autres destinations"
+                        }
+                      >
                         {DELIVERY_COUNTRIES.filter((item) => !item.isFree).map((item) => (
                           <option key={item.code} value={item.code}>
                             {item.labels[language]}
@@ -566,12 +582,28 @@ export function CartPage() {
                   </FormField>
 
                   {country === "OTHER" && (
-                    <FormField id="customCountry" label="Précisez votre pays" required>
+                    <FormField
+                      id="customCountry"
+                      label={
+                        language === "de"
+                          ? "Land angeben"
+                          : language === "nb"
+                            ? "Oppgi ditt land"
+                            : "Précisez votre pays"
+                      }
+                      required
+                    >
                       <Input
                         id="customCountry"
                         value={customCountry}
                         onChange={(e) => setCustomCountry(e.target.value)}
-                        placeholder="Ex. Irlande, Pologne, Grèce..."
+                        placeholder={
+                          language === "de"
+                            ? "Z. B. Irland, Polen, Griechenland..."
+                            : language === "nb"
+                              ? "F.eks. Irland, Polen, Hellas..."
+                              : "Ex. Irlande, Pologne, Grèce..."
+                        }
                       />
                     </FormField>
                   )}

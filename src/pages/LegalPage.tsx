@@ -1,19 +1,58 @@
 import { Link } from "react-router-dom";
-import { AlertCircle, Cookie, FileText, Settings2 } from "lucide-react";
+import { Cookie, FileText, Settings2 } from "lucide-react";
 import { SiteLayout } from "@/components/layout/SiteLayout";
 import { SeoHead } from "@/components/seo/SeoHead";
 import { Button } from "@/components/ui/Button";
 import { Card } from "@/components/ui/Card";
 import { useCookieConsent } from "@/context/CookieConsentContext";
+import { useLanguage } from "@/context/LanguageContext";
 import {
-  LEGAL_DOCUMENTS,
-  LEGAL_LINKS_LIST,
+  getLegalDocuments,
+  getLegalLinksList,
   type LegalDocSlug,
 } from "@/data/legalDocuments";
+import type { SupportedLanguage } from "@/i18n/translations";
 import { cn } from "@/lib/utils";
 
+const LEGAL_PAGE_UI: Record<
+  SupportedLanguage,
+  {
+    headerBadgePrefix: string;
+    sidebarTitle: string;
+    sidebarAria: string;
+    manageCookies: string;
+    openPreferences: string;
+  }
+> = {
+  fr: {
+    headerBadgePrefix: "Informations légales • Mise à jour",
+    sidebarTitle: "Documents légaux & Politiques",
+    sidebarAria: "Navigation des pages légales",
+    manageCookies: "Gérer mes cookies",
+    openPreferences: "Ouvrir mes préférences de cookies",
+  },
+  de: {
+    headerBadgePrefix: "Rechtliche Hinweise • Stand",
+    sidebarTitle: "Rechtliche Dokumente & Richtlinien",
+    sidebarAria: "Navigation rechtliche Seiten",
+    manageCookies: "Cookies verwalten",
+    openPreferences: "Cookie-Einstellungen öffnen",
+  },
+  nb: {
+    headerBadgePrefix: "Juridisk informasjon • Oppdatert",
+    sidebarTitle: "Juridiske dokumenter & retningslinjer",
+    sidebarAria: "Navigasjon juridiske sider",
+    manageCookies: "Administrer cookies",
+    openPreferences: "Åpne mine cookie-innstillinger",
+  },
+};
+
 export function LegalPage({ slug }: { slug: LegalDocSlug }) {
-  const doc = LEGAL_DOCUMENTS[slug];
+  const { language } = useLanguage();
+  const docs = getLegalDocuments(language);
+  const linksList = getLegalLinksList(language);
+  const doc = docs[slug];
+  const ui = LEGAL_PAGE_UI[language];
   const { openSettings } = useCookieConsent();
 
   return (
@@ -27,7 +66,7 @@ export function LegalPage({ slug }: { slug: LegalDocSlug }) {
         <div className="mx-auto max-w-6xl px-4 sm:px-6">
           <div className="inline-flex items-center gap-2 rounded-full bg-white/12 px-3 py-1 text-xs font-semibold text-amber-200">
             <FileText className="h-3.5 w-3.5" aria-hidden="true" />
-            Informations légales • Mise à jour : {doc.lastUpdated}
+            {ui.headerBadgePrefix} : {doc.lastUpdated}
           </div>
           <h1 className="mt-3 font-serif text-3xl font-bold sm:text-4xl">
             {doc.title}
@@ -43,10 +82,10 @@ export function LegalPage({ slug }: { slug: LegalDocSlug }) {
         <aside className="lg:col-span-4">
           <Card className="p-4 lg:sticky lg:top-24">
             <h2 className="px-3 pb-2 font-sans text-xs font-bold uppercase tracking-wider text-muted-foreground">
-              Documents légaux &amp; Politiques
+              {ui.sidebarTitle}
             </h2>
-            <nav aria-label="Navigation des pages légales" className="space-y-1">
-              {LEGAL_LINKS_LIST.map((item) => {
+            <nav aria-label={ui.sidebarAria} className="space-y-1">
+              {linksList.map((item) => {
                 const active = item.slug === slug;
                 return (
                   <Link
@@ -74,7 +113,7 @@ export function LegalPage({ slug }: { slug: LegalDocSlug }) {
                 className="w-full"
               >
                 <Cookie className="h-4 w-4 text-primary" aria-hidden="true" />
-                Gérer mes cookies
+                {ui.manageCookies}
               </Button>
             </div>
           </Card>
@@ -82,21 +121,6 @@ export function LegalPage({ slug }: { slug: LegalDocSlug }) {
 
         {/* Contenu principal */}
         <article className="space-y-6 lg:col-span-8">
-          {(slug === "mentions-legales" || slug === "cgv") && (
-            <div className="flex items-start gap-3 rounded-2xl border border-amber-300 bg-amber-50 p-4 text-xs leading-relaxed text-amber-950">
-              <AlertCircle
-                className="mt-0.5 h-4 w-4 shrink-0 text-amber-700"
-                aria-hidden="true"
-              />
-              <p>
-                <strong>Modèle prêt à personnaliser :</strong> complétez vos informations
-                légales (raison sociale, SIRET, adresse, médiateur) dans{" "}
-                <code>src/data/legalDocuments.ts</code> dès que vous êtes prêt à les
-                publier définitivement.
-              </p>
-            </div>
-          )}
-
           <Card className="divide-y divide-border p-6 sm:p-8">
             {doc.sections.map((section) => (
               <section key={section.title} className="py-5 first:pt-0 last:pb-0">
@@ -115,7 +139,7 @@ export function LegalPage({ slug }: { slug: LegalDocSlug }) {
               <div className="pt-6">
                 <Button type="button" variant="primary" onClick={openSettings}>
                   <Settings2 className="h-4 w-4" aria-hidden="true" />
-                  Ouvrir mes préférences de cookies
+                  {ui.openPreferences}
                 </Button>
               </div>
             )}

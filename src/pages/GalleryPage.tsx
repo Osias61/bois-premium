@@ -207,7 +207,13 @@ export function GalleryPage() {
             <button
               type="button"
               onClick={() => setActivePhotoIndex(null)}
-              aria-label="Fermer l'aperçu / Close"
+              aria-label={
+                language === "de"
+                  ? "Vorschau schließen"
+                  : language === "nb"
+                    ? "Lukk forhåndsvisning"
+                    : "Fermer l'aperçu"
+              }
               className="absolute -top-2 right-0 z-10 flex h-11 w-11 items-center justify-center rounded-full bg-white/15 text-white hover:bg-white/25"
             >
               <X className="h-5 w-5" aria-hidden="true" />
@@ -222,7 +228,13 @@ export function GalleryPage() {
                       filteredPhotos.length,
                   )
                 }
-                aria-label="Photo précédente / Previous"
+                aria-label={
+                  language === "de"
+                    ? "Vorheriges Foto"
+                    : language === "nb"
+                      ? "Forrige bilde"
+                      : "Photo précédente"
+                }
                 className="mr-2 flex h-11 w-11 shrink-0 items-center justify-center rounded-full bg-white/15 text-white hover:bg-white/25 sm:mr-4"
               >
                 <ChevronLeft className="h-5 w-5" aria-hidden="true" />
@@ -239,7 +251,13 @@ export function GalleryPage() {
                 onClick={() =>
                   setActivePhotoIndex((activePhotoIndex + 1) % filteredPhotos.length)
                 }
-                aria-label="Photo suivante / Next"
+                aria-label={
+                  language === "de"
+                    ? "Nächstes Foto"
+                    : language === "nb"
+                      ? "Neste bilde"
+                      : "Photo suivante"
+                }
                 className="ml-2 flex h-11 w-11 shrink-0 items-center justify-center rounded-full bg-white/15 text-white hover:bg-white/25 sm:ml-4"
               >
                 <ChevronRight className="h-5 w-5" aria-hidden="true" />

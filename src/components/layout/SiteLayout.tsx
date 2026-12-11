@@ -22,7 +22,7 @@ import { CountryFlag } from "@/components/ui/CountryFlag";
 import { useCookieConsent } from "@/context/CookieConsentContext";
 import { useCustomerAccount } from "@/context/CustomerAccountContext";
 import { useLanguage } from "@/context/LanguageContext";
-import { LEGAL_LINKS_LIST } from "@/data/legalDocuments";
+import { getLegalLinksList } from "@/data/legalDocuments";
 import { SUPPORTED_LANGUAGES } from "@/i18n/translations";
 import { prefetchRoute } from "@/lib/routePrefetch";
 import { cn } from "@/lib/utils";
@@ -626,7 +626,7 @@ function SiteLayoutInner({ children }: { children: ReactNode }) {
                 {t.footer.legalTitle}
               </h3>
               <ul className="space-y-2 text-[15px] text-muted-foreground">
-                {LEGAL_LINKS_LIST.map((doc) => (
+                {getLegalLinksList(language).map((doc) => (
                   <li key={doc.slug}>
                     <Link
                       to={`/${doc.slug}`}

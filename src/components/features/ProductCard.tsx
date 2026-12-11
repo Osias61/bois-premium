@@ -103,7 +103,7 @@ export function ProductCard({
             )}
           </div>
           <span className="absolute top-3 right-3 rounded-full bg-card/95 px-2.5 py-1 font-mono text-xs font-semibold text-foreground shadow-xs backdrop-blur-sm">
-            {product.logLength.split("(")[0].trim()}
+            {localized.logLength.split("(")[0].trim()}
           </span>
           <ProductBrandWatermark size="card" />
         </Link>
@@ -112,13 +112,13 @@ export function ProductCard({
           <div className="flex items-center justify-between gap-2 text-[13px] text-muted-foreground sm:text-sm">
             <span className="inline-flex items-center gap-1.5 font-semibold text-wood">
               <Ruler className="h-4 w-4 shrink-0 text-primary" aria-hidden="true" />
-              {product.burnDuration
-                ? `${product.logLength.split("(")[0].trim()} • ${product.burnDuration}`
-                : product.logLength}
+              {localized.burnDuration
+                ? `${localized.logLength.split("(")[0].trim()} • ${localized.burnDuration}`
+                : localized.logLength}
             </span>
-            {product.volume && (
+            {localized.volume && (
               <span className="shrink-0 font-mono font-semibold text-foreground/85">
-                {product.volume}
+                {localized.volume}
               </span>
             )}
           </div>

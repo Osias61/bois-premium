@@ -33,7 +33,7 @@ export function CookieBanner() {
       {/* Bandeau initial tant que l'utilisateur n'a pas fait son choix */}
       {!hasDecided && !isSettingsOpen && (
         <aside
-          aria-label="Gestion du consentement aux cookies"
+          aria-label={t.cookies.title}
           className="fixed right-4 bottom-4 left-4 z-50 mx-auto max-w-4xl rounded-2xl border border-border bg-card/95 p-5 shadow-2xl backdrop-blur-xl sm:p-6"
         >
           <div className="flex flex-col justify-between gap-5 lg:flex-row lg:items-center">
@@ -102,7 +102,7 @@ export function CookieBanner() {
               <button
                 type="button"
                 onClick={closeSettings}
-                aria-label="Fermer"
+                aria-label="Close"
                 className="flex h-8 w-8 items-center justify-center rounded-full bg-white/15 text-white hover:bg-white/25"
               >
                 <X className="h-4 w-4" aria-hidden="true" />

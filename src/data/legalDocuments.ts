@@ -1,3 +1,5 @@
+import type { SupportedLanguage } from "@/i18n/translations";
+
 export type LegalDocSlug =
   | "mentions-legales"
   | "cgv"
@@ -21,52 +23,47 @@ export interface LegalDocument {
 }
 
 /**
- * Informations de votre entreprise — modifiez ces valeurs dès que vous êtes prêt
- * pour mettre à jour automatiquement toutes vos pages légales.
+ * Informations de l'entreprise — centralisées pour toutes les pages légales.
  */
 export const LEGAL_ENTITY = {
   brandName: "Bois Premium",
-  companyName: "[À compléter : Raison sociale / Nom de votre entreprise]",
-  legalForm: "[À compléter : Forme juridique, ex. SAS / Micro-entreprise]",
-  siret: "[À compléter : Numéro SIRET]",
-  vatNumber: "[À compléter : Numéro de TVA intracommunautaire, ou mention TVA non applicable]",
+  companyName: "Bois Premium",
+  legalForm: "Commerce spécialisé de bois énergie",
   address: "9 route du Beauregard, 1180 Rolle, Suisse",
-  director: "[À compléter : Nom et prénom du responsable de publication]",
   email: "contact@bois-premium.com",
   phone: "+33 6 77 71 00 25",
   siteUrl: "https://www.bois-premium.com",
 };
 
-export const LEGAL_DOCUMENTS: Record<LegalDocSlug, LegalDocument> = {
+const FR_DOCUMENTS: Record<LegalDocSlug, LegalDocument> = {
   "mentions-legales": {
     slug: "mentions-legales",
     title: "Mentions légales",
     shortLabel: "Mentions légales",
-    subtitle: "Informations obligatoires relatives à l'éditeur et à l'hébergeur du site Bois Premium.",
+    subtitle:
+      "Informations obligatoires relatives à l'éditeur et à l'hébergeur du site Bois Premium.",
     lastUpdated: "Décembre 2026",
     sections: [
       {
         title: "1. Éditeur du site",
         paragraphs: [
-          `Le site ${LEGAL_ENTITY.brandName} (${LEGAL_ENTITY.siteUrl}) est édité par : ${LEGAL_ENTITY.companyName}.`,
-          `Forme juridique : ${LEGAL_ENTITY.legalForm}.`,
-          `SIRET : ${LEGAL_ENTITY.siret} — TVA : ${LEGAL_ENTITY.vatNumber}.`,
-          `Siège social : ${LEGAL_ENTITY.address}.`,
-          `Directeur de la publication : ${LEGAL_ENTITY.director}.`,
-          `Contact : ${LEGAL_ENTITY.email} — Téléphone : ${LEGAL_ENTITY.phone}.`,
+          `Le site ${LEGAL_ENTITY.siteUrl} est édité par ${LEGAL_ENTITY.brandName} (${LEGAL_ENTITY.legalForm}).`,
+          `Adresse : ${LEGAL_ENTITY.address}.`,
+          `E-mail : ${LEGAL_ENTITY.email} • Téléphone / WhatsApp : ${LEGAL_ENTITY.phone}.`,
         ],
       },
       {
         title: "2. Hébergement et infrastructure",
         paragraphs: [
-          "L'interface web du site est hébergée par Vercel Inc., 440 N Barranca Ave #4133, Covina, CA 91723, États-Unis (https://vercel.com).",
-          "La base de données des produits et des commandes est hébergée via Supabase (région Europe).",
+          "L'interface web du site est hébergée sur Vercel Inc. (440 N Barranca Ave #4133, Covina, CA 91723, États-Unis) avec chiffrement HTTPS / SSL.",
+          "Les données catalogue et commandes sont hébergées sur une infrastructure sécurisée PostgreSQL (Supabase), chiffrée en transit (TLS) et protégée par des politiques d'accès strictes.",
         ],
       },
       {
         title: "3. Propriété intellectuelle",
         paragraphs: [
-          `Tous les contenus présents sur le site ${LEGAL_ENTITY.brandName} (textes, visuels, logos, fiches techniques et structure graphique) sont protégés par le droit d'auteur. Toute reproduction ou utilisation sans autorisation préalable est interdite.`,
+          "Tous les éléments du site (textes, photographies de palettes, logo Bois Premium, fiches techniques, charte graphique et code source) sont protégés par le droit de la propriété intellectuelle.",
+          "Toute reproduction ou réutilisation sans autorisation écrite préalable est strictement interdite.",
         ],
       },
     ],
@@ -74,44 +71,38 @@ export const LEGAL_DOCUMENTS: Record<LegalDocSlug, LegalDocument> = {
   cgv: {
     slug: "cgv",
     title: "Conditions Générales de Vente (CGV)",
-    shortLabel: "CGV",
-    subtitle: "Modalités de commande, de livraison offerte et de paiement par lien sécurisé Stripe.",
+    shortLabel: "Conditions Générales de Vente",
+    subtitle:
+      "Règles applicables aux commandes de palettes de bois de chauffage et bois compressé passées sur Bois Premium.",
     lastUpdated: "Décembre 2026",
     sections: [
       {
-        title: "1. Objet et champ d'application",
+        title: "1. Produits et prix",
         paragraphs: [
-          `Les présentes Conditions Générales de Vente régissent l'ensemble des ventes de bois de chauffage conclues sur le site ${LEGAL_ENTITY.brandName} entre l'éditeur et tout client particulier ou professionnel situé en Suisse, France, Belgique, Allemagne ou Norvège.`,
+          "Bois Premium commercialise des palettes de bois de chauffage sec prêt à brûler (mélange de feuillus durs et hêtre 100 %) ainsi que du bois compressé haute densité (bûches de jour, briquettes 100 % chêne, bûches de nuit).",
+          "Les prix sont affichés en euros TTC. Sauf mention contraire, la livraison est offerte en Suisse, France, Belgique, Allemagne et Norvège.",
         ],
       },
       {
-        title: "2. Produits et prix",
+        title: "2. Processus de commande et règlement",
         paragraphs: [
-          "Les essences, longueurs de bûches, volumes en stères, taux d'humidité et conditionnements sont décrits sur chaque fiche produit. Les prix affichés sont indiqués en euros toutes taxes comprises (TTC).",
-          "Sauf mention contraire sur une fiche produit spécifique, la livraison en palette filmée est offerte (0,00 €) en Suisse, France, Belgique, Allemagne et Norvège.",
+          "Le client sélectionne ses articles, vérifie son panier et renseigne ses coordonnées de livraison puis clique sur « Valider ma commande ». Un numéro de commande (BP-...) et un récapitulatif sont envoyés automatiquement par e-mail.",
+          "Notre équipe vérifie la disponibilité et les détails de livraison puis transmet au client les informations de règlement (virement bancaire ou lien de paiement sécurisé) par e-mail.",
+          "La commande est préparée et expédiée après réception du règlement.",
         ],
       },
       {
-        title: "3. Processus de commande et paiement différé par lien Stripe",
+        title: "3. Livraison",
         paragraphs: [
-          "Le client sélectionne ses palettes et renseigne ses coordonnées de livraison depuis la page panier, sans obligation de créer de compte client préalable.",
-          "Aucun débit immédiat n'est effectué sur le site lors de la validation du panier. Un récapitulatif de commande (commençant par BP) est généré pour le client et pour notre équipe.",
-          "Après vérification logistique de la disponibilité et de l'accessibilité de livraison, notre équipe transmet manuellement au client un lien de paiement sécurisé Stripe par e-mail.",
-          "La commande devient ferme et est préparée pour expédition dès la confirmation effective du règlement via Stripe.",
+          "Les palettes filmées sont expédiées sous 48 heures ouvrées (hors dimanches et jours fériés) après confirmation du paiement, par camion équipé d'un hayon élévateur et d'un transpalette.",
+          "Le transporteur contacte le client par téléphone ou SMS afin de convenir d'un créneau de livraison. Il appartient au client de vérifier l'accessibilité pour un porteur 19 tonnes.",
         ],
       },
       {
-        title: "4. Livraison",
+        title: "4. Droit de rétractation et réclamations",
         paragraphs: [
-          "Les livraisons sont assurées sur palette filmée avec prise de rendez-vous préalable lorsque nécessaire. Le client s'engage à signaler lors de la commande toute contrainte d'accès (rue étroite, pente, revêtement meuble, largeur de portail).",
-          "Le déchargement s'effectue au plus près du domicile sur surface plane et accessible au camion/transpalette.",
-        ],
-      },
-      {
-        title: "5. Droit de rétractation et service client",
-        paragraphs: [
-          "Conformément aux dispositions légales en vigueur, le client consommateur dispose d'un délai de 14 jours à compter de la réception des produits pour exercer son droit de rétractation selon les modalités décrites dans notre Politique de retour.",
-          `Pour toute réclamation ou demande de médiation, contactez d'abord notre service client à l'adresse : ${LEGAL_ENTITY.email}. Médiateur de la consommation : [À compléter : Coordonnées du médiateur choisi].`,
+          `Conformément à la réglementation en vigueur, le consommateur dispose d'un délai légal de 14 jours à compter de la réception de sa commande pour exercer son droit de rétractation, sous réserve que la palette demeure intacte et filmée (voir la Politique de retour).`,
+          `Pour toute demande, contactez notre service client à l'adresse ${LEGAL_ENTITY.email}.`,
         ],
       },
     ],
@@ -119,64 +110,58 @@ export const LEGAL_DOCUMENTS: Record<LegalDocSlug, LegalDocument> = {
   cgu: {
     slug: "cgu",
     title: "Conditions Générales d'Utilisation (CGU)",
-    shortLabel: "Conditions d'utilisation",
-    subtitle: "Règles d'accès et de bon usage du site Bois Premium.",
+    shortLabel: "Conditions Générales d'Utilisation",
+    subtitle:
+      "Conditions encadrant l'accès, la navigation et l'utilisation des services en ligne de Bois Premium.",
     lastUpdated: "Décembre 2026",
     sections: [
       {
-        title: "1. Accès au site",
+        title: "1. Objet du site",
         paragraphs: [
-          "L'accès au catalogue, à la galerie, à la FAQ et au suivi de commande est libre et gratuit pour tout utilisateur disposant d'un accès Internet.",
-          "La création d'un compte client est entièrement facultative et repose sur un cookie navigateur permettant de mémoriser l'adresse e-mail et les numéros de commande rattachés.",
+          "Le site bois-premium.com permet de consulter le catalogue de combustibles bois, de passer commande en ligne, de suivre l'acheminement d'une commande et de gérer un espace client facultatif.",
         ],
       },
       {
-        title: "2. Usage loyal et sécurité",
+        title: "2. Compte client et sécurité",
         paragraphs: [
-          "L'utilisateur s'engage à fournir des coordonnées exactes et complètes lors du passage de commande afin de permettre la bonne exécution de la livraison.",
-          "Il est interdit de tenter de contourner les mécanismes de sécurité, de perturber le fonctionnement du site ou d'accéder aux espaces d'administration sans autorisation.",
+          "L'ouverture d'un compte est facultative. L'utilisateur s'engage à fournir des informations exactes et à conserver ses identifiants confidentiels.",
+          "Tout comportement frauduleux, tentative d'accès non autorisé ou perturbation du service est strictement interdit.",
         ],
       },
       {
-        title: "3. Disponibilité et évolution",
+        title: "3. Disponibilité",
         paragraphs: [
-          "Nous mettons tout en œuvre pour maintenir le site accessible en continu, sous réserve des opérations de maintenance technique ou de mise à jour.",
+          "Nous mettons tout en œuvre pour assurer une disponibilité continue du site 24h/24 et 7j/7, sous réserve des opérations de maintenance nécessaires.",
         ],
       },
     ],
   },
   "politique-confidentialite": {
     slug: "politique-confidentialite",
-    title: "Politique de confidentialité (RGPD)",
-    shortLabel: "Confidentialité",
-    subtitle: "Comment nous protégeons vos données personnelles et quels sont vos droits.",
+    title: "Politique de confidentialité",
+    shortLabel: "Politique de confidentialité",
+    subtitle:
+      "Protection de vos données personnelles conformément au RGPD et à la LPD suisse.",
     lastUpdated: "Décembre 2026",
     sections: [
       {
-        title: "1. Données collectées et finalité",
+        title: "1. Données collectées",
         paragraphs: [
-          "Lors d'une commande, nous collectons uniquement les données strictement nécessaires au traitement et à la livraison : nom et prénom, adresse e-mail, numéro de téléphone, adresse postale et instructions d'accès éventuelles.",
-          "Ces données servent exclusivement à : (1) enregistrer la commande, (2) vous envoyer le récapitulatif et le lien de paiement Stripe, (3) organiser le transport et la livraison, (4) vous permettre de suivre votre commande.",
+          "Lors d'une commande, d'une demande de contact ou de la création d'un compte, nous collectons uniquement les données nécessaires : nom complet, adresse e-mail, téléphone, adresse postale de livraison et remarques éventuelles.",
+          "Ces données servent exclusivement à la validation des commandes, à l'envoi des informations de paiement, à la coordination de livraison par notre transporteur et au suivi client.",
         ],
       },
       {
-        title: "2. Compte client léger par cookie",
+        title: "2. Conservation et sous-traitants",
         paragraphs: [
-          "Lorsque vous utilisez l'espace Compte rapide, aucune base de données client supplémentaire n'est créée : votre nom, votre e-mail et les numéros de commande rattachés sont stockés uniquement dans un cookie sur votre navigateur.",
-          "Si vous choisissez l'authentification par mot de passe (Supabase Auth), votre mot de passe est chiffré côté serveur et n'est jamais visible en clair.",
+          "Vos données de commande sont conservées pour la durée nécessaire à la gestion commerciale et aux obligations comptables légales.",
+          "Nos prestataires techniques (Vercel pour l'hébergement, Supabase pour le stockage chiffré, Resend pour l'acheminement des e-mails) ne traitent vos données que dans le cadre strict de notre boutique.",
         ],
       },
       {
-        title: "3. Sous-traitants et sécurité",
+        title: "3. Vos droits",
         paragraphs: [
-          "Vos données ne sont jamais revendues ni cédées à des tiers commerciaux. Elles transitent de manière sécurisée vers nos prestataires techniques strictement nécessaires (Supabase pour la base de données protégée par Row Level Security, Vercel pour l'hébergement, Stripe lors du paiement via votre lien dédié).",
-        ],
-      },
-      {
-        title: "4. Conservation et exercice de vos droits",
-        paragraphs: [
-          "Les données de commande sont conservées pendant la durée légale applicable aux obligations comptables et commerciales (en principe 5 à 10 ans pour les pièces comptables).",
-          `Conformément au RGPD, vous disposez d'un droit d'accès, de rectification, de suppression, d'opposition et de portabilité de vos données. Pour l'exercer, écrivez à : ${LEGAL_ENTITY.email}.`,
+          `Vous disposez d'un droit d'accès, de rectification, de portabilité et de suppression de vos données. Vous pouvez exercer vos droits à tout moment en écrivant à ${LEGAL_ENTITY.email}.`,
         ],
       },
     ],
@@ -184,73 +169,463 @@ export const LEGAL_DOCUMENTS: Record<LegalDocSlug, LegalDocument> = {
   "politique-retour": {
     slug: "politique-retour",
     title: "Politique de retour et remboursement",
-    shortLabel: "Politique de retour",
-    subtitle: "Conditions de rétractation, de retour de palette et de remboursement.",
+    shortLabel: "Politique de retour & remboursement",
+    subtitle:
+      "Modalités de rétractation, de retour de palette et de remboursement.",
     lastUpdated: "Décembre 2026",
     sections: [
       {
-        title: "1. Délai de rétractation de 14 jours",
+        title: "1. Rétractation et annulation avant expédition",
         paragraphs: [
-          "Conformément à l'article L221-18 du Code de la consommation, vous disposez d'un délai de 14 jours calendaires à compter de la livraison pour nous notifier votre souhait de retourner une commande.",
+          `Tant que votre commande n'a pas été expédiée, vous pouvez l'annuler sans frais sur simple demande par e-mail à ${LEGAL_ENTITY.email} en indiquant votre numéro de commande BP.`,
+          "Après réception de la marchandise, vous disposez d'un délai de 14 jours pour exercer votre droit de rétractation.",
         ],
       },
       {
-        title: "2. État des marchandises et frais de retour",
+        title: "2. Conditions de reprise après livraison",
         paragraphs: [
-          "Pour être accepté, le bois de chauffage doit être restitué dans son conditionnement d'origine (palette intacte, filmée et non entamée, bois non consommé ni mouillé après livraison).",
-          "En raison du poids et du volume des palettes de bois de chauffage, les frais directs de transport retour restent à la charge du client en cas de rétractation sans défaut avéré (sauf erreur de préparation ou marchandise endommagée imputable au transporteur).",
+          "Les palettes retournées doivent être complètes, filmées d'origine, non déballées et stockées à l'abri des intempéries.",
+          "Les frais directs de reprise transporteur de la palette restent à la charge du client, sauf en cas de non-conformité manifeste ou d'erreur imputable à Bois Premium.",
         ],
       },
       {
-        title: "3. Signalement d'un colis endommagé ou non conforme",
+        title: "3. Remboursement",
         paragraphs: [
-          `En cas d'anomalie à la livraison, indiquez des réserves précises sur le bon du transporteur et contactez-nous sous 48 h avec photos à l'adresse : ${LEGAL_ENTITY.email}.`,
-        ],
-      },
-      {
-        title: "4. Remboursement",
-        paragraphs: [
-          "Après réception et contrôle de la palette retournée, le remboursement est effectué sur le moyen de paiement utilisé lors du règlement Stripe dans un délai maximal de 14 jours.",
+          "Après inspection de la marchandise retournée, le remboursement est effectué par virement bancaire ou via le moyen de paiement initial sous 5 à 10 jours ouvrés.",
         ],
       },
     ],
   },
   "politique-cookies": {
     slug: "politique-cookies",
-    title: "Politique de cookies",
-    shortLabel: "Cookies",
-    subtitle: "Liste transparente des cookies utilisés sur le site et gestion de votre consentement.",
+    title: "Politique des cookies",
+    shortLabel: "Politique des cookies",
+    subtitle:
+      "Gestion des cookies strictement nécessaires et de vos préférences sur Bois Premium.",
     lastUpdated: "Décembre 2026",
     sections: [
       {
         title: "1. Qu'est-ce qu'un cookie ?",
         paragraphs: [
-          "Un cookie est un petit fichier texte enregistré par votre navigateur afin de conserver des informations utiles pendant votre visite (comme le contenu de votre panier ou vos préférences).",
+          "Un cookie est un petit fichier texte enregistré dans votre navigateur pour mémoriser votre panier, votre session ou vos choix de consentement.",
         ],
       },
       {
         title: "2. Cookies utilisés sur Bois Premium",
         paragraphs: [
-          "• bois_premium_cookie_consent (Essentiel — 6 mois) : mémorise votre choix d'acceptation ou de refus des cookies.",
-          "• bois_premium_customer (Fonctionnel / Compte client facultatif — 90 jours) : mémorise votre e-mail et les numéros de commandes rattachés si vous activez un compte client.",
-          "• Stockage panier (Essentiel) : conserve les palettes ajoutées à votre panier entre deux pages.",
+          "Cookies strictement nécessaires : panier d'achat, mémorisation de la session client facultative et état de votre consentement.",
+          "Cookies de préférences (optionnels) : langue sélectionnée et dernières recherches catalogue.",
         ],
       },
       {
-        title: "3. Modifier ou retirer votre consentement",
+        title: "3. Modifier vos choix à tout moment",
         paragraphs: [
-          "Vous pouvez modifier vos préférences ou retirer votre consentement à tout moment en cliquant sur le bouton « Gérer mes cookies » ci-dessous ou tout en bas de chaque page du site.",
+          "Vous pouvez accepter, refuser les cookies non essentiels ou personnaliser vos préférences à tout moment via le bouton ci-dessous ou le lien « Gérer mes cookies » en pied de page.",
         ],
       },
     ],
   },
 };
 
-export const LEGAL_LINKS_LIST: LegalDocument[] = [
-  LEGAL_DOCUMENTS["mentions-legales"],
-  LEGAL_DOCUMENTS.cgv,
-  LEGAL_DOCUMENTS.cgu,
-  LEGAL_DOCUMENTS["politique-confidentialite"],
-  LEGAL_DOCUMENTS["politique-retour"],
-  LEGAL_DOCUMENTS["politique-cookies"],
-];
+const DE_DOCUMENTS: Record<LegalDocSlug, LegalDocument> = {
+  "mentions-legales": {
+    slug: "mentions-legales",
+    title: "Impressum",
+    shortLabel: "Impressum",
+    subtitle:
+      "Pflichtangaben zum Herausgeber und technischen Betreiber von Bois Premium.",
+    lastUpdated: "Dezember 2026",
+    sections: [
+      {
+        title: "1. Betreiber der Website",
+        paragraphs: [
+          `Die Website ${LEGAL_ENTITY.siteUrl} wird betrieben von ${LEGAL_ENTITY.brandName} (Fachhandel für Energieholz).`,
+          `Adresse: ${LEGAL_ENTITY.address}.`,
+          `E-Mail: ${LEGAL_ENTITY.email} • Telefon / WhatsApp: ${LEGAL_ENTITY.phone}.`,
+        ],
+      },
+      {
+        title: "2. Hosting & Infrastruktur",
+        paragraphs: [
+          "Die Web-Oberfläche wird auf Vercel Inc. (440 N Barranca Ave #4133, Covina, CA 91723, USA) mit SSL-/HTTPS-Verschlüsselung gehostet.",
+          "Produkt- und Bestelldaten werden in einer geschützten PostgreSQL-Infrastruktur (Supabase) gespeichert, per TLS verschlüsselt übertragen und durch strenge Zugriffsrichtlinien (RLS) abgesichert.",
+        ],
+      },
+      {
+        title: "3. Geistiges Eigentum",
+        paragraphs: [
+          "Sämtliche Inhalte dieser Website (Texte, Produktfotos, Logo Bois Premium, technische Datenblätter, Design und Quellcode) unterliegen dem Urheber- und Kennzeichenrecht.",
+          "Jede Vervielfältigung oder Weiterverwendung ohne vorherige schriftliche Zustimmung ist untersagt.",
+        ],
+      },
+    ],
+  },
+  cgv: {
+    slug: "cgv",
+    title: "Allgemeine Geschäftsbedingungen (AGB)",
+    shortLabel: "AGB",
+    subtitle:
+      "Vertragsbedingungen für Bestellungen von Brennholz- und Pressholzpaletten bei Bois Premium.",
+    lastUpdated: "Dezember 2026",
+    sections: [
+      {
+        title: "1. Produkte und Preise",
+        paragraphs: [
+          "Bois Premium vertreibt ofenfertige Brennholzpaletten (Hartholz-Mix und 100 % Buche) sowie hochverdichtetes Pressholz (Tag-Holzbriketts, 100 % Eichen-Briketts, Nacht-Holzbriketts).",
+          "Alle Preise verstehen sich in Euro inkl. gesetzlicher MwSt. Sofern nicht anders angegeben, ist die Lieferung in der Schweiz, Frankreich, Belgien, Deutschland und Norwegen kostenlos.",
+        ],
+      },
+      {
+        title: "2. Bestellablauf und Bezahlung",
+        paragraphs: [
+          "Sie wählen Ihre gewünschten Artikel, prüfen Ihren Warenkorb, geben Ihre Lieferadresse ein und klicken auf « Bestellung abschließen ». Eine Bestellnummer (BP-...) sowie eine Zusammenfassung werden automatisch per E-Mail gesendet.",
+          "Unser Team prüft Verfügbarkeit und Lieferdetails und sendet Ihnen anschließend die Zahlungsinformationen (Banküberweisung oder sicherer Zahlungslink) per E-Mail.",
+          "Der Versand erfolgt nach Zahlungseingang.",
+        ],
+      },
+      {
+        title: "3. Lieferung",
+        paragraphs: [
+          "Die folierten Paletten werden innerhalb von 48 Werktagen (außer sonn- und feiertags) nach Zahlungsbestätigung per LKW mit Hebebühne und Hubwagen versandt.",
+          "Die Spedition kontaktiert Sie telefonisch oder per SMS zur Terminvereinbarung. Der Kunde stellt sicher, dass die Zufahrt für einen LKW befahrbar ist.",
+        ],
+      },
+      {
+        title: "4. Widerrufsrecht und Reklamationen",
+        paragraphs: [
+          "Verbraucher haben ein gesetzliches 14-tägiges Widerrufsrecht ab Erhalt der Ware, sofern die Palette unversehrt und original foliert bleibt (siehe Rückgaberichtlinie).",
+          `Bei Fragen wenden Sie sich bitte an unseren Kundenservice unter ${LEGAL_ENTITY.email}.`,
+        ],
+      },
+    ],
+  },
+  cgu: {
+    slug: "cgu",
+    title: "Nutzungsbedingungen",
+    shortLabel: "Nutzungsbedingungen",
+    subtitle:
+      "Bedingungen für den Zugang und die Nutzung des Online-Shops Bois Premium.",
+    lastUpdated: "Dezember 2026",
+    sections: [
+      {
+        title: "1. Zweck der Website",
+        paragraphs: [
+          "Über bois-premium.com können Sie unseren Holzbrennstoff-Katalog einsehen, Bestellungen aufgeben, Ihren Lieferstatus verfolgen und optional ein Kundenkonto nutzen.",
+        ],
+      },
+      {
+        title: "2. Kundenkonto und Sicherheit",
+        paragraphs: [
+          "Die Erstellung eines Kontos ist freiwillig. Nutzer verpflichten sich zu korrekten Angaben und zum vertraulichen Umgang mit ihren Zugangsdaten.",
+          "Missbräuchliche Zugriffe, Manipulationsversuche oder Störungen des Betriebs sind untersagt.",
+        ],
+      },
+      {
+        title: "3. Verfügbarkeit",
+        paragraphs: [
+          "Wir bemühen uns um eine durchgehende Erreichbarkeit der Plattform rund um die Uhr, vorbehaltlich erforderlicher Wartungsarbeiten.",
+        ],
+      },
+    ],
+  },
+  "politique-confidentialite": {
+    slug: "politique-confidentialite",
+    title: "Datenschutzerklärung",
+    shortLabel: "Datenschutzerklärung",
+    subtitle:
+      "Schutz Ihrer personenbezogenen Daten gemäß DSGVO und Schweizer DSG.",
+    lastUpdated: "Dezember 2026",
+    sections: [
+      {
+        title: "1. Erhobene Daten",
+        paragraphs: [
+          "Bei Bestellungen, Kontaktanfragen oder optionaler Kontoerstellung erfassen wir ausschließlich erforderliche Daten: vollständiger Name, E-Mail-Adresse, Telefonnummer, Lieferadresse und optionale Hinweise.",
+          "Diese Angaben dienen ausschließlich der Bestellbearbeitung, der Übermittlung der Zahlungsinformationen, der Lieferkoordination und dem Kundenservice.",
+        ],
+      },
+      {
+        title: "2. Speicherung und Dienstleister",
+        paragraphs: [
+          "Bestelldaten werden nur so lange gespeichert, wie es für die Auftragsabwicklung und gesetzliche Aufbewahrungspflichten erforderlich ist.",
+          "Unsere technischen Dienstleister (Vercel für Hosting, Supabase für verschlüsselte Datenbank-Infrastruktur, Resend für den E-Mail-Versand) verarbeiten Daten ausschließlich zweckgebunden.",
+        ],
+      },
+      {
+        title: "3. Ihre Rechte",
+        paragraphs: [
+          `Sie haben jederzeit das Recht auf Auskunft, Berichtigung, Übertragbarkeit und Löschung Ihrer Daten. Kontaktieren Sie uns hierfür unter ${LEGAL_ENTITY.email}.`,
+        ],
+      },
+    ],
+  },
+  "politique-retour": {
+    slug: "politique-retour",
+    title: "Widerrufs- & Rückgaberichtlinie",
+    shortLabel: "Rückgabe & Erstattung",
+    subtitle:
+      "Regelungen für Stornierungen, Palettenrückgaben und Rückerstattungen.",
+    lastUpdated: "Dezember 2026",
+    sections: [
+      {
+        title: "1. Stornierung vor Versand & Widerruf",
+        paragraphs: [
+          `Solange Ihre Bestellung noch nicht versandt wurde, können Sie diese kostenlos per E-Mail an ${LEGAL_ENTITY.email} unter Angabe Ihrer BP-Bestellnummer stornieren.`,
+          "Nach Erhalt der Lieferung gilt das gesetzliche 14-tägige Widerrufsrecht.",
+        ],
+      },
+      {
+        title: "2. Bedingungen für die Rücknahme",
+        paragraphs: [
+          "Zurückgegebene Paletten müssen vollständig, original foliert, ungeöffnet und trocken sowie witterungsgeschützt gelagert worden sein.",
+          "Die unmittelbaren Rücktransportkosten der Palette trägt der Käufer, außer bei nachweislichen Mängeln oder Fehlern seitens Bois Premium.",
+        ],
+      },
+      {
+        title: "3. Rückerstattung",
+        paragraphs: [
+          "Nach Prüfung der zurückgesandten Ware erfolgt die Erstattung per Banküberweisung oder auf das ursprüngliche Zahlungsmittel innerhalb von 5 bis 10 Werktagen.",
+        ],
+      },
+    ],
+  },
+  "politique-cookies": {
+    slug: "politique-cookies",
+    title: "Cookie-Richtlinie",
+    shortLabel: "Cookie-Richtlinie",
+    subtitle:
+      "Verwendung technisch notwendiger und optionaler Cookies auf Bois Premium.",
+    lastUpdated: "Dezember 2026",
+    sections: [
+      {
+        title: "1. Was sind Cookies?",
+        paragraphs: [
+          "Cookies sind kleine Textdateien in Ihrem Browser, mit denen Warenkorb, optionale Sitzungen oder Ihre Datenschutzeinstellungen gespeichert werden.",
+        ],
+      },
+      {
+        title: "2. Eingesetzte Cookies auf Bois Premium",
+        paragraphs: [
+          "Technisch notwendige Cookies: Warenkorb, optionale Kundensitzung und Status Ihrer Cookie-Einwilligung.",
+          "Optionale Präferenz-Cookies: gewählte Sprache und letzte Katalogfilter.",
+        ],
+      },
+      {
+        title: "3. Einstellungen jederzeit ändern",
+        paragraphs: [
+          "Sie können nicht notwendige Cookies jederzeit über den Button unten oder den Link « Cookies verwalten » im Footer ablehnen oder anpassen.",
+        ],
+      },
+    ],
+  },
+};
+
+const NB_DOCUMENTS: Record<LegalDocSlug, LegalDocument> = {
+  "mentions-legales": {
+    slug: "mentions-legales",
+    title: "Juridisk informasjon",
+    shortLabel: "Juridisk informasjon",
+    subtitle:
+      "Lovpålagt informasjon om utgiver og drift av nettbutikken Bois Premium.",
+    lastUpdated: "Desember 2026",
+    sections: [
+      {
+        title: "1. Utgiver av nettstedet",
+        paragraphs: [
+          `Nettstedet ${LEGAL_ENTITY.siteUrl} drives av ${LEGAL_ENTITY.brandName} (spesialist på trebrensel og ved).`,
+          `Adresse: ${LEGAL_ENTITY.address}.`,
+          `E-post: ${LEGAL_ENTITY.email} • Telefon / WhatsApp: ${LEGAL_ENTITY.phone}.`,
+        ],
+      },
+      {
+        title: "2. Drift og infrastruktur",
+        paragraphs: [
+          "Nettstedet driftes hos Vercel Inc. (440 N Barranca Ave #4133, Covina, CA 91723, USA) med kryptert HTTPS / SSL.",
+          "Produkt- og ordreinformasjon lagres i sikker PostgreSQL-infrastruktur (Supabase), kryptert under overføring (TLS) og beskyttet med strenge tilgangskontroller.",
+        ],
+      },
+      {
+        title: "3. Immaterielle rettigheter",
+        paragraphs: [
+          "Alt innhold på nettstedet (tekster, bilder av paller, Bois Premium-logo, tekniske spesifikasjoner og kildekode) er beskyttet av opphavsrett.",
+          "Kopiering eller gjenbruk uten skriftlig forhåndssamtykke er strengt forbudt.",
+        ],
+      },
+    ],
+  },
+  cgv: {
+    slug: "cgv",
+    title: "Salgs- og leveringsbetingelser",
+    shortLabel: "Salgsbetingelser",
+    subtitle:
+      "Vilkår for bestilling av vedpaller og brikettpaller fra Bois Premium.",
+    lastUpdated: "Desember 2026",
+    sections: [
+      {
+        title: "1. Produkter og priser",
+        paragraphs: [
+          "Bois Premium selger tørre, fyringsklare vedpaller (blandet løvved og 100 % bøk) samt høykomprimerte trebriketter (dagved, 100 % eikebriketter og nattbriketter).",
+          "Prisene oppgis i euro inkludert avgifter. Med mindre annet er oppgitt er levering gratis til Sveits, Frankrike, Belgia, Tyskland og Norge.",
+        ],
+      },
+      {
+        title: "2. Bestilling og betaling",
+        paragraphs: [
+          "Du velger ønskede produkter, kontrollerer handlekurven, fyller inn leveringsadresse og klikker « Bekreft min bestilling ». Ordrenummer (BP-...) og sammendrag sendes automatisk på e-post.",
+          "Vårt team kontrollerer ordre og leveringsdetaljer og sender deretter betalingsinformasjon (bankoverføring eller sikker betalingslenke) på e-post.",
+          "Bestillingen klargjøres og sendes etter mottatt betaling.",
+        ],
+      },
+      {
+        title: "3. Levering",
+        paragraphs: [
+          "Plastemballerte paller sendes innen 48 virketimer etter bekreftet betaling med lastebil utstyrt med bakløfter og jekketralle.",
+          "Transportør kontakter deg per telefon eller SMS for å avtale leveringstidspunkt. Kunden sørger for kjørbar adkomst for lastebil.",
+        ],
+      },
+      {
+        title: "4. Angrerett og reklamasjon",
+        paragraphs: [
+          "Forbrukere har 14 dagers lovfestet angrerett fra varen mottas, forutsatt at pallen er intakt og originalemballert (se Retur- og refusjonspolicy).",
+          `Kontakt kundeservice på ${LEGAL_ENTITY.email} ved eventuelle henvendelser.`,
+        ],
+      },
+    ],
+  },
+  cgu: {
+    slug: "cgu",
+    title: "Bruksvilkår",
+    shortLabel: "Bruksvilkår",
+    subtitle:
+      "Vilkår for tilgang, navigasjon og bruk av tjenestene på Bois Premium.",
+    lastUpdated: "Desember 2026",
+    sections: [
+      {
+        title: "1. Formål",
+        paragraphs: [
+          "Via bois-premium.com kan du utforske katalogen vår, legge inn bestillinger, følge leveringsstatus og valgfritt bruke en kundekonto.",
+        ],
+      },
+      {
+        title: "2. Kundekonto og sikkerhet",
+        paragraphs: [
+          "Kundekonto er helt valgfritt. Brukeren forplikter seg til å oppgi korrekte opplysninger og holde innloggingsdetaljer konfidensielle.",
+          "Uautorisert tilgang, misbruk eller forstyrrelse av driften er forbudt.",
+        ],
+      },
+      {
+        title: "3. Tilgjengelighet",
+        paragraphs: [
+          "Vi arbeider for kontinuerlig oppetid hele døgnet, med forbehold om nødvendig teknisk vedlikehold.",
+        ],
+      },
+    ],
+  },
+  "politique-confidentialite": {
+    slug: "politique-confidentialite",
+    title: "Personvernerklæring",
+    shortLabel: "Personvernerklæring",
+    subtitle:
+      "Beskyttelse av dine personopplysninger i samsvar med GDPR.",
+    lastUpdated: "Desember 2026",
+    sections: [
+      {
+        title: "1. Innsamling av opplysninger",
+        paragraphs: [
+          "Ved bestilling, kontaktskjema eller valgfri konto samler vi kun nødvendige data: fullt navn, e-post, telefonnummer, leveringsadresse og eventuelle kommentarer.",
+          "Opplysningene brukes utelukkende til ordrebehandling, utsendelse av betalingsdetaljer, leveringsavtale og kundeservice.",
+        ],
+      },
+      {
+        title: "2. Lagring og databehandlere",
+        paragraphs: [
+          "Ordredata lagres kun så lenge det er nødvendig for kundeforholdet og lovpålagt regnskap.",
+          "Tekniske leverandører (Vercel for drift, Supabase for kryptert lagring, Resend for e-post) behandler data utelukkende på våre vegne.",
+        ],
+      },
+      {
+        title: "3. Dine rettigheter",
+        paragraphs: [
+          `Du har rett til innsyn, retting, dataportabilitet og sletting av opplysninger når som helst ved å kontakte ${LEGAL_ENTITY.email}.`,
+        ],
+      },
+    ],
+  },
+  "politique-retour": {
+    slug: "politique-retour",
+    title: "Angrerett og refusjonspolicy",
+    shortLabel: "Retur & refusjon",
+    subtitle:
+      "Retningslinjer for avbestilling, retur av paller og tilbakebetaling.",
+    lastUpdated: "Desember 2026",
+    sections: [
+      {
+        title: "1. Avbestilling før sending og angrerett",
+        paragraphs: [
+          `Så lenge ordren ikke er sendt, kan du kansellere kostnadsfritt ved å sende e-post til ${LEGAL_ENTITY.email} med ditt BP-ordrenummer.`,
+          "Etter mottak har du 14 dagers angrerett.",
+        ],
+      },
+      {
+        title: "2. Vilkår for retur etter levering",
+        paragraphs: [
+          "Returnerte paller må være komplette, originalemballert i plastfolie, uåpnet og lagret tørt beskyttet mot vær.",
+          "Direkte returfrakt betales av kjøper, med mindre feilen eller mangelen skyldes Bois Premium.",
+        ],
+      },
+      {
+        title: "3. Refusjon",
+        paragraphs: [
+          "Når returnert vare er kontrollert, utbetales refusjon via bankoverføring eller opprinnelig betalingsmetode innen 5 til 10 virkedager.",
+        ],
+      },
+    ],
+  },
+  "politique-cookies": {
+    slug: "politique-cookies",
+    title: "Informasjonskapsler (Cookies)",
+    shortLabel: "Cookies",
+    subtitle:
+      "Bruk av nødvendige informasjonskapsler og dine valg på Bois Premium.",
+    lastUpdated: "Desember 2026",
+    sections: [
+      {
+        title: "1. Hva er en cookie?",
+        paragraphs: [
+          "En informasjonskapsel (cookie) er en liten tekstfil i nettleseren som husker handlekurv, valgfri innlogging og dine personvernvalg.",
+        ],
+      },
+      {
+        title: "2. Cookies på Bois Premium",
+        paragraphs: [
+          "Strengt nødvendige cookies: handlekurv, valgfri kundeøkt og lagret samtykke.",
+          "Valgfrie preferanse-cookies: valgt språk og siste katalogfiltre.",
+        ],
+      },
+      {
+        title: "3. Endre dine valg",
+        paragraphs: [
+          "Du kan når som helst avslå valgfrie cookies eller endre innstillingene via knappen nedenfor eller « Administrer cookies » i bunnteksten.",
+        ],
+      },
+    ],
+  },
+};
+
+const ALL_LEGAL_DOCUMENTS: Record<SupportedLanguage, Record<LegalDocSlug, LegalDocument>> = {
+  fr: FR_DOCUMENTS,
+  de: DE_DOCUMENTS,
+  nb: NB_DOCUMENTS,
+};
+
+export function getLegalDocuments(
+  language: SupportedLanguage = "fr",
+): Record<LegalDocSlug, LegalDocument> {
+  return ALL_LEGAL_DOCUMENTS[language] ?? FR_DOCUMENTS;
+}
+
+export function getLegalLinksList(language: SupportedLanguage = "fr"): LegalDocument[] {
+  return Object.values(getLegalDocuments(language));
+}
+
+export const LEGAL_DOCUMENTS: Record<LegalDocSlug, LegalDocument> = FR_DOCUMENTS;
+export const LEGAL_LINKS_LIST: LegalDocument[] = Object.values(FR_DOCUMENTS);

@@ -4,7 +4,7 @@ import { AuthProvider } from "@/context/AuthContext";
 import { CartProvider } from "@/context/CartContext";
 import { CookieConsentProvider } from "@/context/CookieConsentContext";
 import { CustomerAccountProvider } from "@/context/CustomerAccountContext";
-import { LanguageProvider } from "@/context/LanguageContext";
+import { LanguageProvider, useLanguage } from "@/context/LanguageContext";
 import { ToastProvider } from "@/context/ToastContext";
 import { CookieBanner } from "@/components/features/CookieBanner";
 import { SiteLayout } from "@/components/layout/SiteLayout";
@@ -62,10 +62,13 @@ const AdminContactPage = lazy(() =>
 );
 
 function RouteLoadingFallback() {
+  const { language } = useLanguage();
+  const label =
+    language === "de" ? "Wird geladen" : language === "nb" ? "Laster" : "Chargement";
   return (
     <div
       role="status"
-      aria-label="Chargement"
+      aria-label={label}
       className="flex min-h-[60vh] items-center justify-center bg-background"
     >
       <div className="h-8 w-8 animate-spin rounded-full border-[3px] border-primary/25 border-t-primary" />
@@ -80,6 +83,96 @@ function PublicShell() {
         <Outlet />
       </Suspense>
     </SiteLayout>
+  );
+}
+
+function LocalizedRouter() {
+  const { routeBasename } = useLanguage();
+  return (
+    <BrowserRouter key={routeBasename} basename={routeBasename}>
+      <Routes>
+        <Route element={<PublicShell />}>
+          <Route path="/" element={<HomePage />} />
+          <Route
+            path="/catalogue"
+            element={<Navigate to="/catalogue/bois-chauffage" replace />}
+          />
+          <Route path="/catalogue/:category" element={<CategoryCatalogPage />} />
+          <Route path="/produit/:slug" element={<ProductDetailPage />} />
+          <Route path="/panier" element={<CartPage />} />
+          <Route path="/commande-confirmee" element={<OrderConfirmedPage />} />
+          <Route path="/galerie" element={<GalleryPage />} />
+          <Route path="/suivi-commande" element={<TrackOrderPage />} />
+          <Route path="/faq" element={<FaqPage />} />
+          <Route path="/contact" element={<ContactPage />} />
+          <Route path="/a-propos" element={<AboutPage />} />
+          <Route path="/compte" element={<AccountPage />} />
+
+          <Route
+            path="/mentions-legales"
+            element={<LegalPage slug="mentions-legales" />}
+          />
+          <Route path="/cgv" element={<LegalPage slug="cgv" />} />
+          <Route path="/cgu" element={<LegalPage slug="cgu" />} />
+          <Route
+            path="/politique-confidentialite"
+            element={<LegalPage slug="politique-confidentialite" />}
+          />
+          <Route
+            path="/politique-retour"
+            element={<LegalPage slug="politique-retour" />}
+          />
+          <Route
+            path="/politique-cookies"
+            element={<LegalPage slug="politique-cookies" />}
+          />
+        </Route>
+
+        <Route
+          path="/admin/login"
+          element={
+            <Suspense fallback={<RouteLoadingFallback />}>
+              <AdminLoginPage />
+            </Suspense>
+          }
+        />
+        <Route
+          path="/admin"
+          element={
+            <Suspense fallback={<RouteLoadingFallback />}>
+              <AdminProductsPage />
+            </Suspense>
+          }
+        />
+        <Route
+          path="/admin/commandes"
+          element={
+            <Suspense fallback={<RouteLoadingFallback />}>
+              <AdminOrdersPage />
+            </Suspense>
+          }
+        />
+        <Route
+          path="/admin/emails"
+          element={
+            <Suspense fallback={<RouteLoadingFallback />}>
+              <AdminEmailsPage />
+            </Suspense>
+          }
+        />
+        <Route
+          path="/admin/contact"
+          element={
+            <Suspense fallback={<RouteLoadingFallback />}>
+              <AdminContactPage />
+            </Suspense>
+          }
+        />
+
+        <Route path="*" element={<Navigate to="/" replace />} />
+      </Routes>
+      <CookieBanner />
+    </BrowserRouter>
   );
 }
 
@@ -108,102 +201,19 @@ export function App() {
   }, []);
 
   return (
-    <BrowserRouter>
-      <LanguageProvider>
-        <CookieConsentProvider>
-          <ToastProvider>
-            <AuthProvider>
-              <CustomerAccountProvider>
-                <CartProvider>
-                  <Routes>
-                    <Route element={<PublicShell />}>
-                      <Route path="/" element={<HomePage />} />
-                      <Route
-                        path="/catalogue"
-                        element={<Navigate to="/catalogue/bois-chauffage" replace />}
-                      />
-                      <Route path="/catalogue/:category" element={<CategoryCatalogPage />} />
-                      <Route path="/produit/:slug" element={<ProductDetailPage />} />
-                      <Route path="/panier" element={<CartPage />} />
-                      <Route path="/commande-confirmee" element={<OrderConfirmedPage />} />
-                      <Route path="/galerie" element={<GalleryPage />} />
-                      <Route path="/suivi-commande" element={<TrackOrderPage />} />
-                      <Route path="/faq" element={<FaqPage />} />
-                      <Route path="/contact" element={<ContactPage />} />
-                      <Route path="/a-propos" element={<AboutPage />} />
-                      <Route path="/compte" element={<AccountPage />} />
-
-                      <Route
-                        path="/mentions-legales"
-                        element={<LegalPage slug="mentions-legales" />}
-                      />
-                      <Route path="/cgv" element={<LegalPage slug="cgv" />} />
-                      <Route path="/cgu" element={<LegalPage slug="cgu" />} />
-                      <Route
-                        path="/politique-confidentialite"
-                        element={<LegalPage slug="politique-confidentialite" />}
-                      />
-                      <Route
-                        path="/politique-retour"
-                        element={<LegalPage slug="politique-retour" />}
-                      />
-                      <Route
-                        path="/politique-cookies"
-                        element={<LegalPage slug="politique-cookies" />}
-                      />
-                    </Route>
-
-                    <Route
-                      path="/admin/login"
-                      element={
-                        <Suspense fallback={<RouteLoadingFallback />}>
-                          <AdminLoginPage />
-                        </Suspense>
-                      }
-                    />
-                    <Route
-                      path="/admin"
-                      element={
-                        <Suspense fallback={<RouteLoadingFallback />}>
-                          <AdminProductsPage />
-                        </Suspense>
-                      }
-                    />
-                    <Route
-                      path="/admin/commandes"
-                      element={
-                        <Suspense fallback={<RouteLoadingFallback />}>
-                          <AdminOrdersPage />
-                        </Suspense>
-                      }
-                    />
-                    <Route
-                      path="/admin/emails"
-                      element={
-                        <Suspense fallback={<RouteLoadingFallback />}>
-                          <AdminEmailsPage />
-                        </Suspense>
-                      }
-                    />
-                    <Route
-                      path="/admin/contact"
-                      element={
-                        <Suspense fallback={<RouteLoadingFallback />}>
-                          <AdminContactPage />
-                        </Suspense>
-                      }
-                    />
-
-                    <Route path="*" element={<Navigate to="/" replace />} />
-                  </Routes>
-                  <CookieBanner />
-                </CartProvider>
-              </CustomerAccountProvider>
-            </AuthProvider>
-          </ToastProvider>
-        </CookieConsentProvider>
-      </LanguageProvider>
-    </BrowserRouter>
+    <LanguageProvider>
+      <CookieConsentProvider>
+        <ToastProvider>
+          <AuthProvider>
+            <CustomerAccountProvider>
+              <CartProvider>
+                <LocalizedRouter />
+              </CartProvider>
+            </CustomerAccountProvider>
+          </AuthProvider>
+        </ToastProvider>
+      </CookieConsentProvider>
+    </LanguageProvider>
   );
 }
 

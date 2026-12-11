@@ -544,38 +544,38 @@ export function ProductDetailPage() {
                   <dl className="mt-3 divide-y divide-border rounded-xl border border-border bg-card text-[15px]">
                     {(isCompressed
                       ? [
-                          [t.product.specEssence, product.essence],
-                          [t.product.specLength, product.logLength],
-                          [t.product.specSection, product.sectionDimension],
-                          [t.product.specBurnDuration, product.burnDuration],
-                          [t.product.specPci, product.pci],
-                          [t.product.specHumidity, product.moistureLevel],
-                          [t.product.specAsh, product.ashRate],
-                          [t.product.specComposition, product.composition],
-                          [t.product.specAdditives, product.additives],
-                          [t.product.specPalletDimensions, product.palletDimensions],
-                          [t.product.specPalletCapacity, product.palletCapacity],
-                          [t.product.specPackageWeight, product.packageWeight],
-                          [t.product.specPackageDimensions, product.packageDimensions],
-                          [t.product.specPackageCapacity, product.packageCapacity],
-                          [t.product.specPackageWrapping, product.packageWrapping],
-                          [t.product.specStorage, product.storageAdvice],
-                          [t.product.specConditioning, product.conditioning],
-                          [t.product.specOrigin, product.origin],
+                          [t.product.specEssence, localized.essence],
+                          [t.product.specLength, localized.logLength],
+                          [t.product.specSection, localized.sectionDimension],
+                          [t.product.specBurnDuration, localized.burnDuration],
+                          [t.product.specPci, localized.pci],
+                          [t.product.specHumidity, localized.moistureLevel],
+                          [t.product.specAsh, localized.ashRate],
+                          [t.product.specComposition, localized.composition],
+                          [t.product.specAdditives, localized.additives],
+                          [t.product.specPalletDimensions, localized.palletDimensions],
+                          [t.product.specPalletCapacity, localized.palletCapacity],
+                          [t.product.specPackageWeight, localized.packageWeight],
+                          [t.product.specPackageDimensions, localized.packageDimensions],
+                          [t.product.specPackageCapacity, localized.packageCapacity],
+                          [t.product.specPackageWrapping, localized.packageWrapping],
+                          [t.product.specStorage, localized.storageAdvice],
+                          [t.product.specConditioning, localized.conditioning],
+                          [t.product.specOrigin, localized.origin],
                         ]
                       : [
-                          [t.product.specEssence, product.essence],
-                          [t.product.specLength, product.logLength],
-                          [t.product.specVolume, product.volume],
-                          [t.product.specWeight, product.weightApprox],
-                          [t.product.specHumidity, product.moistureLevel],
-                          [t.product.specDrying, product.drying],
-                          [t.product.specPci, product.pci],
-                          [t.product.specAsh, product.ashRate],
-                          [t.product.specQuality, product.quality],
-                          [t.product.specOrigin, product.origin],
-                          [t.product.specConditioning, product.conditioning],
-                          [t.product.specUsage, product.usageTiming],
+                          [t.product.specEssence, localized.essence],
+                          [t.product.specLength, localized.logLength],
+                          [t.product.specVolume, localized.volume],
+                          [t.product.specWeight, localized.weightApprox],
+                          [t.product.specHumidity, localized.moistureLevel],
+                          [t.product.specDrying, localized.drying],
+                          [t.product.specPci, localized.pci],
+                          [t.product.specAsh, localized.ashRate],
+                          [t.product.specQuality, localized.quality],
+                          [t.product.specOrigin, localized.origin],
+                          [t.product.specConditioning, localized.conditioning],
+                          [t.product.specUsage, localized.usageTiming],
                         ]
                     )
                       .filter(([, value]) => Boolean(value))
@@ -591,13 +591,13 @@ export function ProductDetailPage() {
                   </dl>
                 </div>
 
-                {product.description && (
+                {localized.description && (
                   <div>
                     <h2 className="text-lg font-semibold text-foreground">
                       {t.product.descriptionTitle}
                     </h2>
                     <p className="mt-2 whitespace-pre-line text-sm leading-relaxed text-muted-foreground">
-                      {product.description}
+                      {localized.description}
                     </p>
                   </div>
                 )}

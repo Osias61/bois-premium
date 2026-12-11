@@ -2,15 +2,16 @@ import { useEffect, useState } from "react";
 import { ChevronLeft, ChevronRight, Quote, Star } from "lucide-react";
 import { TiltCard3D } from "@/components/features/TiltCard3D";
 import { useLanguage } from "@/context/LanguageContext";
-import { CUSTOMER_REVIEWS } from "@/data/reviews";
+import { getCustomerReviews } from "@/data/reviews";
 import { cn } from "@/lib/utils";
 
 export function ReviewsCarousel() {
-  const { t } = useLanguage();
+  const { language, t } = useLanguage();
+  const reviews = getCustomerReviews(language);
   const [startIndex, setStartIndex] = useState(0);
   const [isPaused, setIsPaused] = useState(false);
 
-  const total = CUSTOMER_REVIEWS.length;
+  const total = reviews.length;
 
   const prevSlide = () => {
     setStartIndex((prev) => (prev - 1 + total) % total);
@@ -30,14 +31,14 @@ export function ReviewsCarousel() {
 
   // Sélectionne 3 avis consécutifs en boucle pour l'affichage desktop (1 sur mobile)
   const visibleReviews = [
-    CUSTOMER_REVIEWS[startIndex % total],
-    CUSTOMER_REVIEWS[(startIndex + 1) % total],
-    CUSTOMER_REVIEWS[(startIndex + 2) % total],
+    reviews[startIndex % total],
+    reviews[(startIndex + 1) % total],
+    reviews[(startIndex + 2) % total],
   ];
 
   return (
     <section
-      aria-label="Avis clients"
+      aria-label={t.reviewsSection.title}
       onMouseEnter={() => setIsPaused(true)}
       onMouseLeave={() => setIsPaused(false)}
       className="border-t border-border bg-secondary/35 py-16 lg:py-24"
@@ -88,7 +89,7 @@ export function ReviewsCarousel() {
                       <div className="flex items-start justify-between gap-4">
                         <div
                           className="flex items-center gap-1"
-                          aria-label={`Note ${review.rating} sur 5`}
+                          aria-label={`${review.rating}/5`}
                         >
                           {Array.from({ length: 5 }).map((_, starIdx) => (
                             <Star
@@ -162,9 +163,9 @@ export function ReviewsCarousel() {
         <div
           className="mt-8 flex items-center justify-center gap-2"
           role="tablist"
-          aria-label="Choisir un avis"
+          aria-label={t.reviewsSection.title}
         >
-          {CUSTOMER_REVIEWS.map((rev, idx) => {
+          {reviews.map((rev, idx) => {
             const active = idx === startIndex;
             return (
               <button
@@ -172,7 +173,7 @@ export function ReviewsCarousel() {
                 type="button"
                 role="tab"
                 aria-selected={active}
-                aria-label={`Afficher à partir de l'avis de ${rev.authorName}`}
+                aria-label={rev.authorName}
                 onClick={() => setStartIndex(idx)}
                 className={cn(
                   "h-2.5 rounded-full transition-all duration-300",
