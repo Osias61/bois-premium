@@ -57,58 +57,77 @@ function formatEurHtml(cents: number): string {
 }
 
 function buildItemsTableHtml(items: OrderItemRow[], totalCents: number): string {
-  const rows = items
+  const itemCards = items
     .map(
       (item, idx) => `
-      <tr style="background:${idx % 2 === 0 ? "#ffffff" : "#fcf9f5"};">
-        <td align="left" style="padding:13px 14px;border-bottom:1px solid #ece3d8;color:#2b1e18;font-size:15px;font-weight:700;line-height:1.4;">
-          ${escapeHtml(item.product_name)}
-        </td>
-        <td align="center" style="padding:13px 10px;border-bottom:1px solid #ece3d8;color:#4e3e36;font-size:15px;font-weight:600;white-space:nowrap;">
-          ${item.quantity}
-        </td>
-        <td align="right" style="padding:13px 14px;border-bottom:1px solid #ece3d8;color:#2b1e18;font-size:15px;font-weight:800;white-space:nowrap;">
-          ${formatEurHtml(item.subtotal_cents)}
-        </td>
-      </tr>`,
+      <table role="presentation" width="100%" cellspacing="0" cellpadding="0" border="0" style="width:100%;background:${idx % 2 === 0 ? "#ffffff" : "#fcfaf7"};border:1px solid #e5dacd;border-radius:12px;overflow:hidden;border-collapse:separate;margin-bottom:12px;">
+        <tbody>
+          <tr>
+            <td align="left" style="padding:12px 16px;border-bottom:1px solid #efe7dc;">
+              <div style="font-size:11px;font-weight:800;letter-spacing:0.08em;text-transform:uppercase;color:#8a4f1b;margin-bottom:4px;">
+                Produit
+              </div>
+              <div style="font-size:16px;font-weight:700;color:#2b1e18;line-height:1.4;word-break:break-word;">
+                ${escapeHtml(item.product_name)}
+              </div>
+            </td>
+          </tr>
+          <tr>
+            <td align="left" style="padding:12px 16px;border-bottom:1px solid #efe7dc;">
+              <div style="font-size:11px;font-weight:800;letter-spacing:0.08em;text-transform:uppercase;color:#8a4f1b;margin-bottom:4px;">
+                Quantité
+              </div>
+              <div style="font-size:16px;font-weight:700;color:#2b1e18;line-height:1.4;">
+                ${item.quantity}
+              </div>
+            </td>
+          </tr>
+          <tr>
+            <td align="left" style="padding:12px 16px;">
+              <div style="font-size:11px;font-weight:800;letter-spacing:0.08em;text-transform:uppercase;color:#8a4f1b;margin-bottom:4px;">
+                Prix
+              </div>
+              <div style="font-size:17px;font-weight:800;color:#2b1e18;line-height:1.4;white-space:nowrap;">
+                ${formatEurHtml(item.subtotal_cents)}
+              </div>
+            </td>
+          </tr>
+        </tbody>
+      </table>`,
     )
     .join("");
 
   return `
-    <table role="presentation" width="100%" cellspacing="0" cellpadding="0" border="0" style="width:100%;border:1px solid #e5dacd;border-radius:12px;overflow:hidden;border-collapse:separate;margin:18px 0;">
-      <thead>
-        <tr style="background:#f5ede3;">
-          <th align="left" style="padding:12px 14px;font-size:12px;font-weight:800;letter-spacing:0.06em;text-transform:uppercase;color:#6e5648;border-bottom:1px solid #e5dacd;">
-            Produit
-          </th>
-          <th align="center" style="padding:12px 10px;font-size:12px;font-weight:800;letter-spacing:0.06em;text-transform:uppercase;color:#6e5648;border-bottom:1px solid #e5dacd;">
-            Qté
-          </th>
-          <th align="right" style="padding:12px 14px;font-size:12px;font-weight:800;letter-spacing:0.06em;text-transform:uppercase;color:#6e5648;border-bottom:1px solid #e5dacd;">
-            Prix
-          </th>
-        </tr>
-      </thead>
-      <tbody>
-        ${rows}
-        <tr style="background:#faf6f1;">
-          <td colspan="2" align="left" style="padding:12px 14px;border-bottom:1px solid #ece3d8;font-size:14px;font-weight:600;color:#4e3e36;">
-            🚚 Livraison
-          </td>
-          <td align="right" style="padding:12px 14px;border-bottom:1px solid #ece3d8;font-size:14px;font-weight:800;color:#15803d;white-space:nowrap;">
-            Offerte (<span style="white-space:nowrap;">0,00&nbsp;€</span>)
-          </td>
-        </tr>
-        <tr style="background:#f5ede3;">
-          <td colspan="2" align="left" style="padding:15px 14px;font-size:16px;font-weight:800;color:#2b1e18;">
-            Total TTC
-          </td>
-          <td align="right" style="padding:15px 14px;font-size:20px;font-weight:800;color:#9a4d12;white-space:nowrap;">
-            ${formatEurHtml(totalCents)}
-          </td>
-        </tr>
-      </tbody>
-    </table>`;
+    <div style="margin:18px 0;">
+      <div style="font-size:13px;font-weight:800;letter-spacing:0.06em;text-transform:uppercase;color:#8a4f1b;margin-bottom:8px;text-align:left;">
+        🪵 Articles commandés
+      </div>
+      ${itemCards}
+      <table role="presentation" width="100%" cellspacing="0" cellpadding="0" border="0" style="width:100%;background:#faf6f1;border:1px solid #e5dacd;border-radius:12px;overflow:hidden;border-collapse:separate;">
+        <tbody>
+          <tr>
+            <td align="left" style="padding:12px 16px;border-bottom:1px solid #e5dacd;">
+              <div style="font-size:11px;font-weight:800;letter-spacing:0.08em;text-transform:uppercase;color:#8a4f1b;margin-bottom:4px;">
+                🚚 Livraison
+              </div>
+              <div style="font-size:15px;font-weight:800;color:#15803d;">
+                Offerte (<span style="white-space:nowrap;">0,00&nbsp;€</span>)
+              </div>
+            </td>
+          </tr>
+          <tr style="background:#f5ede3;">
+            <td align="left" style="padding:14px 16px;">
+              <div style="font-size:11px;font-weight:800;letter-spacing:0.08em;text-transform:uppercase;color:#6e5648;margin-bottom:4px;">
+                Total TTC
+              </div>
+              <div style="font-size:21px;font-weight:800;color:#9a4d12;white-space:nowrap;">
+                ${formatEurHtml(totalCents)}
+              </div>
+            </td>
+          </tr>
+        </tbody>
+      </table>
+    </div>`;
 }
 
 function buildInfoTableHtml(
