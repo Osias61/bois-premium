@@ -57,13 +57,13 @@ function buildItemsTableHtml(items: OrderItemRow[], totalCents: number): string 
     .map(
       (item, idx) => `
       <tr style="background:${idx % 2 === 0 ? "#ffffff" : "#fcf9f5"};">
-        <td style="padding:11px 14px;border-bottom:1px solid #ece3d8;color:#2b1e18;font-size:14px;font-weight:600;">
+        <td align="left" style="padding:13px 14px;border-bottom:1px solid #ece3d8;color:#2b1e18;font-size:15px;font-weight:700;line-height:1.4;">
           ${escapeHtml(item.product_name)}
         </td>
-        <td align="center" style="padding:11px 10px;border-bottom:1px solid #ece3d8;color:#5a4a41;font-size:14px;white-space:nowrap;">
+        <td align="center" style="padding:13px 10px;border-bottom:1px solid #ece3d8;color:#4e3e36;font-size:15px;font-weight:600;white-space:nowrap;">
           ${item.quantity}
         </td>
-        <td align="right" style="padding:11px 14px;border-bottom:1px solid #ece3d8;color:#2b1e18;font-size:14px;font-weight:700;white-space:nowrap;">
+        <td align="right" style="padding:13px 14px;border-bottom:1px solid #ece3d8;color:#2b1e18;font-size:15px;font-weight:800;white-space:nowrap;">
           ${formatEur(item.subtotal_cents)}
         </td>
       </tr>`,
@@ -71,35 +71,35 @@ function buildItemsTableHtml(items: OrderItemRow[], totalCents: number): string 
     .join("");
 
   return `
-    <table role="presentation" width="100%" cellspacing="0" cellpadding="0" style="border:1px solid #e5dacd;border-radius:12px;overflow:hidden;border-collapse:separate;margin:18px 0;">
+    <table role="presentation" width="100%" cellspacing="0" cellpadding="0" border="0" style="width:100%;border:1px solid #e5dacd;border-radius:12px;overflow:hidden;border-collapse:separate;margin:18px 0;">
       <thead>
         <tr style="background:#f5ede3;">
-          <th align="left" style="padding:10px 14px;font-size:11px;font-weight:700;letter-spacing:0.06em;text-transform:uppercase;color:#6e5648;border-bottom:1px solid #e5dacd;">
+          <th align="left" style="padding:12px 14px;font-size:12px;font-weight:800;letter-spacing:0.06em;text-transform:uppercase;color:#6e5648;border-bottom:1px solid #e5dacd;">
             Produit
           </th>
-          <th align="center" style="padding:10px 10px;font-size:11px;font-weight:700;letter-spacing:0.06em;text-transform:uppercase;color:#6e5648;border-bottom:1px solid #e5dacd;">
+          <th align="center" style="padding:12px 10px;font-size:12px;font-weight:800;letter-spacing:0.06em;text-transform:uppercase;color:#6e5648;border-bottom:1px solid #e5dacd;">
             Qté
           </th>
-          <th align="right" style="padding:10px 14px;font-size:11px;font-weight:700;letter-spacing:0.06em;text-transform:uppercase;color:#6e5648;border-bottom:1px solid #e5dacd;">
-            Montant
+          <th align="right" style="padding:12px 14px;font-size:12px;font-weight:800;letter-spacing:0.06em;text-transform:uppercase;color:#6e5648;border-bottom:1px solid #e5dacd;">
+            Prix
           </th>
         </tr>
       </thead>
       <tbody>
         ${rows}
         <tr style="background:#faf6f1;">
-          <td colspan="2" style="padding:10px 14px;border-bottom:1px solid #ece3d8;font-size:13px;color:#5a4a41;">
-            🚚 Livraison sur rendez-vous (France, Belgique, Allemagne, Norvège)
+          <td colspan="2" align="left" style="padding:12px 14px;border-bottom:1px solid #ece3d8;font-size:14px;font-weight:600;color:#4e3e36;">
+            🚚 Livraison
           </td>
-          <td align="right" style="padding:10px 14px;border-bottom:1px solid #ece3d8;font-size:13px;font-weight:700;color:#15803d;white-space:nowrap;">
+          <td align="right" style="padding:12px 14px;border-bottom:1px solid #ece3d8;font-size:14px;font-weight:800;color:#15803d;white-space:nowrap;">
             Offerte (0,00 €)
           </td>
         </tr>
         <tr style="background:#2b1e18;">
-          <td colspan="2" style="padding:13px 14px;font-size:14px;font-weight:700;color:#f6eae5;">
-            Total TTC à régler
+          <td colspan="2" align="left" style="padding:15px 14px;font-size:16px;font-weight:800;color:#fff8f3;">
+            Total TTC
           </td>
-          <td align="right" style="padding:13px 14px;font-size:17px;font-weight:800;color:#fcd34d;white-space:nowrap;">
+          <td align="right" style="padding:15px 14px;font-size:20px;font-weight:800;color:#fcd34d;white-space:nowrap;">
             ${formatEur(totalCents)}
           </td>
         </tr>
@@ -115,10 +115,10 @@ function buildInfoTableHtml(
     .map(
       (r) => `
       <tr>
-        <td style="padding:8px 14px;border-bottom:1px solid #efe7dc;font-size:12px;font-weight:700;color:#786458;width:36%;vertical-align:top;">
+        <td align="left" style="padding:10px 14px;border-bottom:1px solid #efe7dc;font-size:13px;font-weight:700;color:#786458;width:36%;vertical-align:top;">
           ${escapeHtml(r.label)}
         </td>
-        <td style="padding:8px 14px;border-bottom:1px solid #efe7dc;font-size:13px;font-weight:600;color:#2b1e18;vertical-align:top;">
+        <td align="left" style="padding:10px 14px;border-bottom:1px solid #efe7dc;font-size:15px;font-weight:700;color:#2b1e18;vertical-align:top;word-break:break-word;">
           ${escapeHtml(r.value)}
         </td>
       </tr>`,
@@ -127,10 +127,10 @@ function buildInfoTableHtml(
 
   return `
     <div style="margin:18px 0;">
-      <div style="font-size:12px;font-weight:800;letter-spacing:0.08em;text-transform:uppercase;color:#8a4f1b;margin-bottom:8px;">
+      <div style="font-size:13px;font-weight:800;letter-spacing:0.06em;text-transform:uppercase;color:#8a4f1b;margin-bottom:8px;text-align:left;">
         ${escapeHtml(title)}
       </div>
-      <table role="presentation" width="100%" cellspacing="0" cellpadding="0" style="background:#fcfaf7;border:1px solid #e5dacd;border-radius:12px;overflow:hidden;border-collapse:separate;">
+      <table role="presentation" width="100%" cellspacing="0" cellpadding="0" border="0" style="width:100%;background:#fcfaf7;border:1px solid #e5dacd;border-radius:12px;overflow:hidden;border-collapse:separate;">
         <tbody>
           ${rowsHtml}
         </tbody>
@@ -154,63 +154,55 @@ function wrapEmailShell(params: {
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
     <title>${escapeHtml(params.subject)}</title>
   </head>
-  <body style="margin:0;padding:24px 12px;background-color:#f4ede5;font-family:-apple-system,BlinkMacSystemFont,'Segoe UI',Roboto,Helvetica,Arial,sans-serif;">
-    <table role="presentation" width="100%" cellspacing="0" cellpadding="0" style="max-width:620px;margin:0 auto;background:#ffffff;border-radius:18px;overflow:hidden;border:1px solid #e4d8ca;box-shadow:0 12px 30px rgba(43,30,24,0.08);">
+  <body style="margin:0;padding:0;background-color:#f4ede5;font-family:-apple-system,BlinkMacSystemFont,'Segoe UI',Roboto,Helvetica,Arial,sans-serif;">
+    <table role="presentation" width="100%" cellspacing="0" cellpadding="0" border="0" style="width:100%;background-color:#f4ede5;">
       <tr>
-        <td style="background:linear-gradient(135deg,#231916 0%,#3e291f 100%);padding:26px 28px;">
-          <table role="presentation" width="100%" cellspacing="0" cellpadding="0">
+        <td align="center" style="padding:24px 12px;">
+          <table role="presentation" width="600" cellspacing="0" cellpadding="0" border="0" style="width:100%;max-width:600px;margin:0 auto;background:#ffffff;border-radius:18px;overflow:hidden;border:1px solid #e4d8ca;">
             <tr>
-              <td style="vertical-align:middle;">
-                <table role="presentation" cellspacing="0" cellpadding="0">
-                  <tr>
-                    <td style="vertical-align:middle;padding-right:13px;">
-                      <img src="https://www.bois-premium.com/logo-bois-premium.png" alt="Bois Premium" width="44" height="44" style="display:block;border-radius:11px;border:1px solid rgba(252,211,77,0.4);" />
-                    </td>
-                    <td style="vertical-align:middle;">
-                      <div style="font-size:11px;font-weight:700;letter-spacing:0.12em;text-transform:uppercase;color:#fcd34d;margin-bottom:3px;">
-                        ${escapeHtml(params.badge)}
-                      </div>
-                      <div style="font-size:22px;font-weight:700;color:#fff8f3;font-family:Georgia,'Times New Roman',serif;">
-                        Bois Premium
-                      </div>
-                    </td>
-                  </tr>
-                </table>
+              <td align="center" style="background-color:#231916;background:linear-gradient(135deg,#231916 0%,#3e291f 100%);padding:28px 24px;text-align:center;">
+                <img src="https://www.bois-premium.com/logo-bois-premium.png" alt="Bois Premium" width="52" height="52" style="display:block;margin:0 auto 12px auto;border-radius:12px;border:1px solid rgba(252,211,77,0.45);" />
+                <div style="font-size:12px;font-weight:800;letter-spacing:0.12em;text-transform:uppercase;color:#fcd34d;margin-bottom:4px;">
+                  ${escapeHtml(params.badge)}
+                </div>
+                <div style="font-size:24px;font-weight:700;color:#fff8f3;font-family:Georgia,'Times New Roman',serif;">
+                  Bois Premium
+                </div>
+                ${
+                  params.orderNumber
+                    ? `<div style="margin-top:12px;">
+                        <span style="display:inline-block;background:rgba(255,255,255,0.12);border:1px solid rgba(252,211,77,0.4);border-radius:999px;padding:6px 14px;font-family:monospace;font-size:13px;font-weight:700;color:#fde68a;">
+                          ${escapeHtml(params.orderNumber)}
+                        </span>
+                      </div>`
+                    : ""
+                }
+                <div style="margin-top:14px;font-size:20px;font-weight:800;color:#fff8f3;line-height:1.35;">
+                  ${escapeHtml(params.headline)}
+                </div>
               </td>
-              ${
-                params.orderNumber
-                  ? `<td align="right" style="vertical-align:middle;">
-                      <span style="display:inline-block;background:rgba(255,255,255,0.12);border:1px solid rgba(252,211,77,0.35);border-radius:999px;padding:6px 12px;font-family:monospace;font-size:12px;font-weight:700;color:#fde68a;white-space:nowrap;">
-                        ${escapeHtml(params.orderNumber)}
-                      </span>
-                    </td>`
-                  : ""
-              }
+            </tr>
+
+            <tr>
+              <td align="left" style="padding:26px 24px;text-align:left;">
+                ${params.contentHtml}
+                <div style="margin-top:24px;text-align:center;">
+                  <a href="${params.ctaUrl}" style="display:inline-block;background:#b45309;color:#ffffff;text-decoration:none;font-weight:800;font-size:15px;padding:14px 28px;border-radius:999px;">
+                    ${escapeHtml(params.ctaLabel)}
+                  </a>
+                </div>
+              </td>
+            </tr>
+
+            <tr>
+              <td align="center" style="background:#faf6f1;padding:18px 24px;border-top:1px solid #e5dacd;text-align:center;font-size:13px;line-height:1.6;color:#786458;">
+                <strong style="color:#2b1e18;">Bois Premium</strong><br />
+                <a href="https://www.bois-premium.com" style="color:#9a4d12;text-decoration:none;font-weight:700;">www.bois-premium.com</a>
+                &nbsp;•&nbsp;
+                <a href="mailto:contact@bois-premium.com" style="color:#9a4d12;text-decoration:none;font-weight:700;">contact@bois-premium.com</a>
+              </td>
             </tr>
           </table>
-          <div style="margin-top:16px;font-size:18px;font-weight:700;color:#fff8f3;line-height:1.35;">
-            ${escapeHtml(params.headline)}
-          </div>
-        </td>
-      </tr>
-
-      <tr>
-        <td style="padding:26px 28px;">
-          ${params.contentHtml}
-          <div style="margin-top:24px;text-align:center;">
-            <a href="${params.ctaUrl}" style="display:inline-block;background:#b45309;color:#ffffff;text-decoration:none;font-weight:700;font-size:14px;padding:13px 26px;border-radius:999px;">
-              ${escapeHtml(params.ctaLabel)}
-            </a>
-          </div>
-        </td>
-      </tr>
-
-      <tr>
-        <td style="background:#faf6f1;padding:18px 28px;border-top:1px solid #e5dacd;text-align:center;font-size:12px;line-height:1.6;color:#786458;">
-          <strong style="color:#2b1e18;">Bois Premium</strong> — Bois de chauffage sec &amp; bois compressé haute densité<br />
-          <a href="https://www.bois-premium.com" style="color:#9a4d12;text-decoration:none;font-weight:600;">www.bois-premium.com</a>
-          &nbsp;•&nbsp;
-          <a href="mailto:contact@bois-premium.com" style="color:#9a4d12;text-decoration:none;font-weight:600;">contact@bois-premium.com</a>
         </td>
       </tr>
     </table>
@@ -228,33 +220,24 @@ function buildCustomerRecapHtml(order: OrderRow, items: OrderItemRow[], subject:
     },
   ];
   if (order.delivery_notes?.trim()) {
-    deliveryRows.push({ label: "Instructions", value: order.delivery_notes.trim() });
+    deliveryRows.push({ label: "Note", value: order.delivery_notes.trim() });
   }
 
   const contentHtml = `
-    <p style="margin:0 0 14px 0;font-size:15px;line-height:1.6;color:#2c211c;">
-      Bonjour <strong>${escapeHtml(order.customer_name)}</strong>,
-    </p>
-    <p style="margin:0 0 12px 0;font-size:14px;line-height:1.6;color:#4e3e36;">
-      Merci pour votre confiance ! Votre commande <strong>${escapeHtml(order.order_number)}</strong> a bien été transmise à notre équipe Bois Premium. Voici votre récapitulatif complet :
+    <p style="margin:0 0 12px 0;font-size:16px;line-height:1.55;color:#2c211c;">
+      Bonjour <strong>${escapeHtml(order.customer_name)}</strong>, votre commande <strong>${escapeHtml(order.order_number)}</strong> est bien enregistrée.
     </p>
     ${buildItemsTableHtml(items, order.total_cents)}
-    ${buildInfoTableHtml("📍 Coordonnées de livraison", deliveryRows)}
+    ${buildInfoTableHtml("📍 Livraison", deliveryRows)}
     <div style="margin-top:18px;background:#faf5ef;border:1px solid #eadcc9;border-radius:12px;padding:16px 18px;">
-      <div style="font-size:13px;font-weight:800;color:#2b1e18;margin-bottom:10px;">
+      <div style="font-size:15px;font-weight:800;color:#2b1e18;margin-bottom:8px;">
         ✨ Et maintenant ?
       </div>
-      <table role="presentation" width="100%" cellspacing="0" cellpadding="0" style="font-size:13px;line-height:1.55;color:#4e3e36;">
-        <tr>
-          <td style="padding:4px 0;">📩 <strong>1.</strong> Notre équipe vérifie votre commande et vous envoie les informations de paiement par mail.</td>
-        </tr>
-        <tr>
-          <td style="padding:4px 0;">🪵 <strong>2.</strong> Dès réception du règlement, votre palette est préparée et filmée.</td>
-        </tr>
-        <tr>
-          <td style="padding:4px 0;">🚚 <strong>3.</strong> Livraison offerte sous 48 h ouvrées.</td>
-        </tr>
-      </table>
+      <div style="font-size:14px;line-height:1.7;color:#4e3e36;">
+        📩 <strong>1.</strong> Vous recevrez les informations de paiement par mail.<br />
+        🪵 <strong>2.</strong> Dès réception du règlement, votre palette est préparée.<br />
+        🚚 <strong>3.</strong> Livraison offerte sous 48 h ouvrées.
+      </div>
     </div>`;
 
   const trackUrl = `https://www.bois-premium.com/suivi-commande?order=${encodeURIComponent(
@@ -264,7 +247,7 @@ function buildCustomerRecapHtml(order: OrderRow, items: OrderItemRow[], subject:
   return wrapEmailShell({
     subject,
     badge: "🎉 Confirmation de commande",
-    headline: `Merci pour votre commande, ${order.customer_name} !`,
+    headline: `Merci ${order.customer_name} !`,
     orderNumber: order.order_number,
     contentHtml,
     ctaUrl: trackUrl,
@@ -278,30 +261,30 @@ function buildAdminNotificationHtml(order: OrderRow, items: OrderItemRow[], subj
     { label: "Email client", value: order.customer_email },
     { label: "Téléphone", value: order.customer_phone },
     {
-      label: "Adresse livraison",
+      label: "Adresse",
       value: `${order.delivery_address}, ${order.delivery_postal_code} ${order.delivery_city}`,
     },
     {
-      label: "Notes livraison",
+      label: "Note client",
       value: order.delivery_notes?.trim() || "Aucune",
     },
   ];
 
   const contentHtml = `
-    <div style="background:#fef3c7;border:1px solid #f59e0b;border-radius:12px;padding:13px 16px;margin-bottom:16px;font-size:13px;line-height:1.5;color:#78350f;">
-      <strong>Action requise :</strong> vérifiez cette commande et envoyez les informations de paiement au client (<strong>${escapeHtml(order.customer_email)}</strong>) depuis votre espace administrateur.
+    <div style="background:#fef3c7;border:1px solid #f59e0b;border-radius:12px;padding:14px 16px;margin-bottom:16px;font-size:15px;line-height:1.5;color:#78350f;">
+      <strong>À faire :</strong> envoyez les informations de paiement à <strong>${escapeHtml(order.customer_email)}</strong> depuis l'admin.
     </div>
-    ${buildInfoTableHtml("👤 Informations client & livraison", clientRows)}
+    ${buildInfoTableHtml("👤 Client & Livraison", clientRows)}
     ${buildItemsTableHtml(items, order.total_cents)}`;
 
   return wrapEmailShell({
     subject,
-    badge: "🔔 Nouvelle commande boutique",
-    headline: `Commande ${order.order_number} — ${formatEur(order.total_cents)}`,
+    badge: "🔔 Nouvelle commande",
+    headline: `${order.customer_name} — ${formatEur(order.total_cents)}`,
     orderNumber: order.order_number,
     contentHtml,
     ctaUrl: "https://www.bois-premium.com/admin/commandes",
-    ctaLabel: "Ouvrir l'espace administrateur",
+    ctaLabel: "Envoyer le lien de paiement",
   });
 }
 
@@ -314,29 +297,23 @@ function buildPaymentInstructionsHtml(
   const reference = bank.paymentReference?.trim() || order.order_number;
 
   const bankRows = [
-    { label: "Titulaire du compte", value: bank.accountHolder.trim() },
-    { label: "Nom de la banque", value: bank.bankName.trim() },
+    { label: "Titulaire", value: bank.accountHolder.trim() },
+    { label: "Banque", value: bank.bankName.trim() },
     { label: "IBAN", value: bank.iban.trim() },
     { label: "BIC / SWIFT", value: bank.bic.trim() },
-    { label: "Montant à régler", value: formatEur(order.total_cents) },
-    { label: "Référence / Motif", value: reference },
+    { label: "Montant exact", value: formatEur(order.total_cents) },
+    { label: "Référence", value: reference },
   ];
 
   const contentHtml = `
-    <p style="margin:0 0 14px 0;font-size:15px;line-height:1.6;color:#2c211c;">
-      Bonjour <strong>${escapeHtml(order.customer_name)}</strong>,
+    <p style="margin:0 0 12px 0;font-size:16px;line-height:1.55;color:#2c211c;">
+      Bonjour <strong>${escapeHtml(order.customer_name)}</strong>, voici les coordonnées bancaires pour régler votre commande <strong>${escapeHtml(order.order_number)}</strong> :
     </p>
-    <p style="margin:0 0 12px 0;font-size:14px;line-height:1.6;color:#4e3e36;">
-      Votre commande <strong>${escapeHtml(order.order_number)}</strong> a bien été vérifiée par notre équipe. Vous trouverez ci-dessous nos coordonnées bancaires pour effectuer le règlement par virement :
-    </p>
-    ${buildInfoTableHtml("💳 Coordonnées bancaires pour le paiement", bankRows)}
-    <div style="background:#ecfdf5;border:1px solid #a7f3d0;border-radius:12px;padding:12px 16px;margin:14px 0;font-size:13px;line-height:1.55;color:#065f46;">
-      ℹ️ Merci d'indiquer la référence <strong>${escapeHtml(reference)}</strong> dans le libellé de votre virement afin d'accélérer la préparation de votre palette.
+    ${buildInfoTableHtml("💳 Virement bancaire", bankRows)}
+    <div style="background:#ecfdf5;border:1px solid #a7f3d0;border-radius:12px;padding:13px 16px;margin:14px 0;font-size:14px;line-height:1.55;color:#065f46;">
+      ℹ️ Indiquez la référence <strong>${escapeHtml(reference)}</strong> lors du virement. Expédition offerte sous 48 h ouvrées dès réception.
     </div>
-    ${buildItemsTableHtml(items, order.total_cents)}
-    <p style="margin:14px 0 0 0;font-size:13px;line-height:1.6;color:#5a4a41;">
-      Dès réception du virement, votre palette sera préparée, filmée et livrée gratuitement sous 48 h ouvrées à l'adresse : <strong>${escapeHtml(order.delivery_address)}, ${escapeHtml(order.delivery_postal_code)} ${escapeHtml(order.delivery_city)}</strong>.
-    </p>`;
+    ${buildItemsTableHtml(items, order.total_cents)}`;
 
   const trackUrl = `https://www.bois-premium.com/suivi-commande?order=${encodeURIComponent(
     order.order_number,
