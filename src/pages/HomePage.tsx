@@ -189,6 +189,14 @@ export function HomePage() {
       logo: "https://www.bois-premium.com/logo-bois-premium.png",
       image: "https://www.bois-premium.com/hero-bois.jpg",
       email: "contact@bois-premium.com",
+      telephone: "+4175731714",
+      address: {
+        "@type": "PostalAddress",
+        streetAddress: "9 route du Beauregard",
+        postalCode: "1180",
+        addressLocality: "Rolle",
+        addressCountry: "CH",
+      },
       description: t.seo.homeDescription,
       areaServed: [
         { "@type": "Country", name: "France" },

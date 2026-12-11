@@ -30,10 +30,10 @@ export const LEGAL_ENTITY = {
   legalForm: "[À compléter : Forme juridique, ex. SAS / Micro-entreprise]",
   siret: "[À compléter : Numéro SIRET]",
   vatNumber: "[À compléter : Numéro de TVA intracommunautaire, ou mention TVA non applicable]",
-  address: "[À compléter : Adresse complète du siège social]",
+  address: "9 route du Beauregard, 1180 Rolle, Suisse",
   director: "[À compléter : Nom et prénom du responsable de publication]",
   email: "contact@bois-premium.com",
-  phone: "[À compléter : Numéro de téléphone client]",
+  phone: "+4175731714",
   siteUrl: "https://www.bois-premium.com",
 };
 

@@ -653,8 +653,28 @@ function SiteLayoutInner({ children }: { children: ReactNode }) {
               <h3 className="font-sans text-base font-bold text-foreground">
                 {t.footer.contactTitle}
               </h3>
-              <p className="text-[15px] text-muted-foreground">commandes@bois-premium.fr</p>
-              <p className="font-mono text-sm text-muted-foreground tabular-nums">
+              <ul className="space-y-1.5 text-[15px] text-muted-foreground">
+                <li>
+                  <a
+                    href="mailto:contact@bois-premium.com"
+                    className="transition-colors hover:text-primary"
+                  >
+                    contact@bois-premium.com
+                  </a>
+                </li>
+                <li>
+                  <a
+                    href="tel:+4175731714"
+                    className="font-mono text-sm transition-colors hover:text-primary"
+                  >
+                    +4175731714
+                  </a>
+                </li>
+                <li className="text-sm">
+                  9 route du Beauregard, 1180 Rolle, Suisse
+                </li>
+              </ul>
+              <p className="font-mono text-xs text-muted-foreground tabular-nums">
                 {t.hero.trustDispatch}
               </p>
             </div>
