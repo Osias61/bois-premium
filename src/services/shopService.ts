@@ -1231,10 +1231,10 @@ export const INITIAL_CONTACT_INFO_ITEMS: ContactInfoItem[] = [
   {
     id: "33333333-3333-4333-8333-333333333301",
     iconType: "phone",
-    title: "Téléphone",
-    value: "+4175731714",
+    title: "Téléphone / WhatsApp",
+    value: "+33 6 77 71 00 25",
     subtitle: "Lun – Ven : 8h30 – 18h30 • Sam : 9h00 – 13h00",
-    href: "tel:+4175731714",
+    href: "https://wa.me/33677710025",
     sortOrder: 1,
     isActive: true,
     createdAt: CONTACT_NOW,
@@ -1387,6 +1387,36 @@ export async function fetchPublicContactInfo(): Promise<ContactInfoItem[]> {
   })();
 
   return contactInflight;
+}
+
+export async function sendContactMessage(payload: {
+  fullName: string;
+  email: string;
+  phone?: string;
+  subject: string;
+  orderNumber?: string;
+  message: string;
+}): Promise<void> {
+  if (isSupabaseConfigured && supabase) {
+    const { data, error } = await supabase.functions.invoke("send-order-emails", {
+      body: {
+        type: "contact_message",
+        ...payload,
+      },
+    });
+
+    if (error) {
+      throw new Error(
+        error.message || "Nous n'avons pas pu envoyer votre message pour le moment.",
+      );
+    }
+
+    const resp = data as { error?: string } | null;
+    if (resp?.error) {
+      throw new Error(resp.error);
+    }
+    return;
+  }
 }
 
 export async function fetchAllContactInfoAdmin(): Promise<ContactInfoItem[]> {

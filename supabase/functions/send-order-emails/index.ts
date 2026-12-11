@@ -457,13 +457,6 @@ Deno.serve(async (req) => {
     const orderId = payload?.orderId as string | undefined;
     const actionType = (payload?.type as string | undefined) ?? "order_created";
 
-    if (!orderId) {
-      return new Response(JSON.stringify({ error: "orderId requis" }), {
-        status: 400,
-        headers: { ...corsHeaders, "Content-Type": "application/json" },
-      });
-    }
-
     const supabaseUrl = Deno.env.get("SUPABASE_URL") ?? "";
     const serviceRoleKey = Deno.env.get("SUPABASE_SERVICE_ROLE_KEY") ?? "";
     const resendApiKey = Deno.env.get("RESEND_API_KEY") ?? "";
@@ -471,6 +464,106 @@ Deno.serve(async (req) => {
       Deno.env.get("ADMIN_NOTIFICATION_EMAIL") ?? "contact@bois-premium.com";
     const fromEmail =
       Deno.env.get("FROM_EMAIL") ?? "Bois Premium <contact@bois-premium.com>";
+
+    // Cas 3 : Message envoyé depuis la page Contact vers contact@bois-premium.com
+    if (actionType === "contact_message") {
+      const fullName = String(payload?.fullName ?? "").trim();
+      const senderEmail = String(payload?.email ?? "").trim();
+      const phone = String(payload?.phone ?? "").trim();
+      const subjectKey = String(payload?.subject ?? "").trim();
+      const orderNumber = String(payload?.orderNumber ?? "").trim();
+      const message = String(payload?.message ?? "").trim();
+
+      if (fullName.length < 2 || !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(senderEmail) || message.length < 10) {
+        return new Response(
+          JSON.stringify({
+            error: "Veuillez renseigner votre nom, un email valide et un message (min. 10 caractères).",
+          }),
+          { status: 400, headers: { ...corsHeaders, "Content-Type": "application/json" } },
+        );
+      }
+
+      if (!resendApiKey) {
+        return new Response(JSON.stringify({ error: "RESEND_API_KEY manquante" }), {
+          status: 500,
+          headers: { ...corsHeaders, "Content-Type": "application/json" },
+        });
+      }
+
+      const emailSubject = `[Contact Bois Premium] ${fullName}${orderNumber ? ` (${orderNumber})` : ""}`;
+      const rows = [
+        { label: "Nom", valueHtml: escapeHtml(fullName) },
+        { label: "Email", valueHtml: escapeHtml(senderEmail) },
+        { label: "Téléphone", valueHtml: escapeHtml(phone || "Non renseigné") },
+        { label: "Sujet", valueHtml: escapeHtml(subjectKey || "Demande client") },
+      ];
+      if (orderNumber) {
+        rows.push({ label: "Commande", valueHtml: escapeHtml(orderNumber) });
+      }
+      rows.push({
+        label: "Message",
+        valueHtml: escapeHtml(message).replaceAll("\n", "<br />"),
+      });
+
+      const html = wrapEmailShell({
+        subject: emailSubject,
+        badge: "📩 Message Page Contact",
+        headlineHtml: `Nouveau message de ${escapeHtml(fullName)}`,
+        orderNumber: orderNumber || undefined,
+        contentHtml: buildStackedBankTableHtml("💬 Détails du message", rows),
+        ctaUrl: `mailto:${encodeURIComponent(senderEmail)}?subject=${encodeURIComponent(`Re: ${emailSubject}`)}`,
+        ctaLabel: "Répondre au client",
+      });
+
+      const text = [
+        `Nouveau message depuis www.bois-premium.com/contact`,
+        `Nom : ${fullName}`,
+        `Email : ${senderEmail}`,
+        `Téléphone : ${phone || "Non renseigné"}`,
+        `Sujet : ${subjectKey || "Demande client"}`,
+        orderNumber ? `Commande : ${orderNumber}` : "",
+        "",
+        "Message :",
+        message,
+      ]
+        .filter(Boolean)
+        .join("\n");
+
+      const res = await fetch("https://api.resend.com/emails", {
+        method: "POST",
+        headers: {
+          Authorization: `Bearer ${resendApiKey}`,
+          "Content-Type": "application/json",
+        },
+        body: JSON.stringify({
+          from: fromEmail,
+          to: [adminEmail],
+          reply_to: senderEmail,
+          subject: emailSubject,
+          text,
+          html,
+        }),
+      });
+
+      if (!res.ok) {
+        const errText = await res.text().catch(() => `HTTP ${res.status}`);
+        return new Response(
+          JSON.stringify({ error: errText || "Échec de l'envoi du message" }),
+          { status: 502, headers: { ...corsHeaders, "Content-Type": "application/json" } },
+        );
+      }
+
+      return new Response(JSON.stringify({ mode: "sent" }), {
+        headers: { ...corsHeaders, "Content-Type": "application/json" },
+      });
+    }
+
+    if (!orderId) {
+      return new Response(JSON.stringify({ error: "orderId requis" }), {
+        status: 400,
+        headers: { ...corsHeaders, "Content-Type": "application/json" },
+      });
+    }
 
     const supabase = createClient(supabaseUrl, serviceRoleKey);
 

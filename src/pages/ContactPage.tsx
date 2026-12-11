@@ -24,6 +24,7 @@ import { useToast } from "@/context/ToastContext";
 import {
   fetchPublicContactInfo,
   INITIAL_CONTACT_INFO_ITEMS,
+  sendContactMessage,
 } from "@/services/shopService";
 import type { ContactIconType, ContactInfoItem } from "@/types";
 
@@ -47,6 +48,15 @@ const CONTACT_ICON_MAP: Record<ContactIconType, typeof Phone> = {
   other: Info,
 };
 
+const CONTACT_EMOJI_MAP: Record<ContactIconType, string> = {
+  phone: "📞💬",
+  email: "✉️",
+  address: "📍",
+  delivery: "🚚",
+  hours: "🕒",
+  other: "ℹ️",
+};
+
 export function ContactPage() {
   const { account } = useCustomerAccount();
   const { t } = useLanguage();
@@ -66,6 +76,7 @@ export function ContactPage() {
     message: "",
   });
   const [errors, setErrors] = useState<ContactErrors>({});
+  const [submitError, setSubmitError] = useState<string | null>(null);
   const [isSubmitting, setIsSubmitting] = useState(false);
   const [isSent, setIsSent] = useState(false);
 
@@ -107,8 +118,9 @@ export function ContactPage() {
     return next;
   };
 
-  const handleSubmit = (e: FormEvent) => {
+  const handleSubmit = async (e: FormEvent) => {
     e.preventDefault();
+    setSubmitError(null);
     const validationErrors = validate();
     if (Object.keys(validationErrors).length > 0) {
       setErrors(validationErrors);
@@ -116,11 +128,27 @@ export function ContactPage() {
     }
 
     setIsSubmitting(true);
-    window.setTimeout(() => {
-      setIsSubmitting(false);
+    try {
+      await sendContactMessage({
+        fullName: values.fullName.trim(),
+        email: values.email.trim(),
+        phone: values.phone.trim(),
+        subject: values.subject,
+        orderNumber: values.orderNumber.trim(),
+        message: values.message.trim(),
+      });
       setIsSent(true);
       showToast(t.contact.toastSuccess);
-    }, 300);
+    } catch (err) {
+      const msg =
+        err instanceof Error
+          ? err.message
+          : "Nous n’avons pas pu envoyer votre message. Vérifiez votre connexion puis réessayez.";
+      setSubmitError(msg);
+      showToast(msg, "error");
+    } finally {
+      setIsSubmitting(false);
+    }
   };
 
   const handleReset = () => {
@@ -140,7 +168,7 @@ export function ContactPage() {
         canonicalPath="/contact"
       />
 
-      <div className="mx-auto max-w-6xl px-4 py-8 sm:px-6 sm:py-12">
+      <div className="mx-auto max-w-6xl px-4 pt-24 pb-10 sm:px-6 sm:pt-28 sm:pb-14">
         <div className="max-w-3xl">
           <Badge variant="secondary">{t.contact.eyebrow}</Badge>
           <h1 className="mt-3 font-serif text-3xl font-extrabold tracking-tight text-wood sm:text-4xl">
@@ -187,10 +215,17 @@ export function ContactPage() {
                           <Icon className="h-4 w-4" aria-hidden="true" />
                         </span>
                         <div className="min-w-0">
-                          <p className="font-bold text-foreground">{item.title}</p>
+                          <p className="font-bold text-foreground">
+                            <span className="mr-1.5" aria-hidden="true">
+                              {CONTACT_EMOJI_MAP[item.iconType] ?? "ℹ️"}
+                            </span>
+                            {item.title}
+                          </p>
                           {item.href ? (
                             <a
                               href={item.href}
+                              target={item.href.startsWith("http") ? "_blank" : undefined}
+                              rel={item.href.startsWith("http") ? "noopener noreferrer" : undefined}
                               className="font-mono font-semibold text-primary hover:underline break-all"
                             >
                               {item.value}
@@ -234,7 +269,7 @@ export function ContactPage() {
             </Card>
           </div>
 
-          {/* Formulaire de contact (prêt pour raccordement mailing) */}
+          {/* Formulaire de contact (envoi direct vers contact@bois-premium.com) */}
           <div className="lg:col-span-7">
             <Card className="p-5 sm:p-8">
               <h2 className="font-serif text-xl font-bold text-wood sm:text-2xl">
@@ -267,6 +302,14 @@ export function ContactPage() {
                 </div>
               ) : (
                 <form onSubmit={handleSubmit} noValidate className="mt-6 space-y-4">
+                  {submitError && (
+                    <div
+                      role="alert"
+                      className="rounded-lg border border-destructive/40 bg-red-50 p-3 text-sm font-medium text-destructive"
+                    >
+                      {submitError}
+                    </div>
+                  )}
                   <div className="grid gap-4 sm:grid-cols-2">
                     <FormField
                       id="contact-name"

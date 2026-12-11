@@ -33,7 +33,7 @@ export const LEGAL_ENTITY = {
   address: "9 route du Beauregard, 1180 Rolle, Suisse",
   director: "[À compléter : Nom et prénom du responsable de publication]",
   email: "contact@bois-premium.com",
-  phone: "+4175731714",
+  phone: "+33 6 77 71 00 25",
   siteUrl: "https://www.bois-premium.com",
 };
 

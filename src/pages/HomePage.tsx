@@ -189,7 +189,7 @@ export function HomePage() {
       logo: "https://www.bois-premium.com/logo-bois-premium.png",
       image: "https://www.bois-premium.com/hero-bois.jpg",
       email: "contact@bois-premium.com",
-      telephone: "+4175731714",
+      telephone: "+33 6 77 71 00 25",
       address: {
         "@type": "PostalAddress",
         streetAddress: "9 route du Beauregard",
