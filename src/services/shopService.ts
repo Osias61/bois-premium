@@ -17,6 +17,7 @@ import type {
   Order,
   OrderCustomerDetails,
   OrderItem,
+  OrderLanguage,
   OrderStatus,
   PackagingOption,
   Product,
@@ -30,7 +31,7 @@ const LOCAL_COMPRESSED_KEY = "bois_premium_compressed_products_v3";
 const LOCAL_ORDERS_KEY = "bois_premium_orders_v1";
 const LOCAL_EMAILS_KEY = "bois_premium_emails_v1";
 const LOCAL_CONTACT_KEY = "bois_premium_contact_info_v1";
-const MERCHANT_EMAIL = "commandes@bois-premium.fr";
+const MERCHANT_EMAIL = "contact@bois-premium.com";
 
 let compressedTableMissing = false;
 
@@ -795,9 +796,13 @@ export async function deleteProductAdmin(
 export interface CreateOrderResult {
   orderId: string;
   orderNumber: string;
+  shippingCents: number;
   totalCents: number;
+  preferredLanguage: OrderLanguage;
   status: OrderStatus;
 }
+
+const FREE_DELIVERY_COUNTRY_CODES = new Set(["CH", "FR", "BE", "DE", "NO"]);
 
 export async function createCustomerOrder(
   customer: OrderCustomerDetails,
@@ -807,6 +812,12 @@ export async function createCustomerOrder(
   if (cartItems.length === 0) {
     throw new Error("Votre panier est vide.");
   }
+
+  const countryCode = (customer.deliveryCountryCode || "CH").trim().toUpperCase();
+  const preferredLanguage: OrderLanguage =
+    customer.preferredLanguage === "de" || customer.preferredLanguage === "nb"
+      ? customer.preferredLanguage
+      : "fr";
 
   if (isSupabaseConfigured && supabase) {
     const { data, error } = await supabase.rpc("create_order_secure", {
@@ -823,6 +834,8 @@ export async function createCustomerOrder(
         conditioning_id: item.selectedOptionId ?? null,
         custom_pack_count: item.customPackCount ?? null,
       })),
+      p_delivery_country_code: countryCode,
+      p_language: preferredLanguage,
     });
 
     if (error || !data) {
@@ -834,14 +847,19 @@ export async function createCustomerOrder(
     const result = data as {
       order_id: string;
       order_number: string;
+      shipping_cents?: number;
       total_cents: number;
+      preferred_language?: OrderLanguage;
       status: OrderStatus;
     };
 
     // Déclenche l'Edge Function d'envoi automatique (non bloquant pour la confirmation client)
     try {
       await supabase.functions.invoke("send-order-emails", {
-        body: { orderId: result.order_id },
+        body: {
+          orderId: result.order_id,
+          language: result.preferred_language ?? preferredLanguage,
+        },
       });
     } catch {
       // Les email_logs restent tracés en base en cas d'indisponibilité temporaire
@@ -850,7 +868,10 @@ export async function createCustomerOrder(
     return {
       orderId: result.order_id,
       orderNumber: result.order_number,
+      shippingCents:
+        result.shipping_cents ?? (FREE_DELIVERY_COUNTRY_CODES.has(countryCode) ? 0 : 2000),
       totalCents: result.total_cents,
+      preferredLanguage: result.preferred_language ?? preferredLanguage,
       status: result.status,
     };
   }
@@ -864,7 +885,8 @@ export async function createCustomerOrder(
     .slice(0, 5)
     .toUpperCase()}`;
 
-  let totalCents = 0;
+  const shippingCents = FREE_DELIVERY_COUNTRY_CODES.has(countryCode) ? 0 : 2000;
+  let subtotalCentsTotal = 0;
   const orderItems: OrderItem[] = [];
 
   for (const item of cartItems) {
@@ -896,7 +918,7 @@ export async function createCustomerOrder(
     }
 
     const subtotalCents = unitPriceCents * item.quantity;
-    totalCents += subtotalCents;
+    subtotalCentsTotal += subtotalCents;
     orderItems.push({
       id: crypto.randomUUID(),
       orderId,
@@ -922,6 +944,8 @@ export async function createCustomerOrder(
     }),
   );
 
+  const totalCents = subtotalCentsTotal + shippingCents;
+
   const newOrder: Order = {
     id: orderId,
     orderNumber,
@@ -932,6 +956,9 @@ export async function createCustomerOrder(
     deliveryPostalCode: customer.deliveryPostalCode.trim(),
     deliveryCity: customer.deliveryCity.trim(),
     deliveryNotes: customer.deliveryNotes.trim() || null,
+    shippingCents,
+    deliveryCountryCode: countryCode,
+    preferredLanguage,
     totalCents,
     status: "pending_payment",
     stripeLinkSentAt: null,
@@ -949,13 +976,34 @@ export async function createCustomerOrder(
     )
     .join("\n");
 
+  const shippingLabelFr =
+    shippingCents === 0 ? "Offerte (0,00 €)" : `${(shippingCents / 100).toFixed(2)} €`;
+  const shippingLabelDe =
+    shippingCents === 0 ? "Kostenlos (0,00 €)" : `${(shippingCents / 100).toFixed(2)} €`;
+  const shippingLabelNb =
+    shippingCents === 0 ? "Gratis (0,00 €)" : `${(shippingCents / 100).toFixed(2)} €`;
+
+  const customerSubject =
+    preferredLanguage === "de"
+      ? `Bestellbestätigung ${orderNumber} — Bois Premium`
+      : preferredLanguage === "nb"
+        ? `Ordrebekreftelse ${orderNumber} — Bois Premium`
+        : `Confirmation de votre commande ${orderNumber} — Bois Premium`;
+
+  const customerBody =
+    preferredLanguage === "de"
+      ? `Hallo ${newOrder.customerName},\n\nvielen Dank für Ihre Bestellung bei Bois Premium!\n\nBestellnummer: ${orderNumber}\n\nArtikel:\n${linesSummary}\n\nLieferung: ${shippingLabelDe}\nGesamtbetrag: ${(totalCents / 100).toFixed(2)} €\n\nLieferadresse:\n${newOrder.deliveryAddress}\n${newOrder.deliveryPostalCode} ${newOrder.deliveryCity}\nTelefon: ${newOrder.customerPhone}\n\nWir senden Ihnen in Kürze die Zahlungsinformationen per E-Mail.`
+      : preferredLanguage === "nb"
+        ? `Hei ${newOrder.customerName},\n\ntakk for din bestilling hos Bois Premium!\n\nOrdrenummer: ${orderNumber}\n\nVarer:\n${linesSummary}\n\nLevering: ${shippingLabelNb}\nTotalt: ${(totalCents / 100).toFixed(2)} €\n\nLeveringsadresse:\n${newOrder.deliveryAddress}\n${newOrder.deliveryPostalCode} ${newOrder.deliveryCity}\nTelefon: ${newOrder.customerPhone}\n\nVi sender deg betalingsinformasjon på e-post innen kort tid.`
+        : `Bonjour ${newOrder.customerName},\n\nMerci pour votre commande chez Bois Premium !\n\nNuméro : ${orderNumber}\n\nArticles :\n${linesSummary}\n\nLivraison : ${shippingLabelFr}\nTotal : ${(totalCents / 100).toFixed(2)} €\n\nAdresse de livraison :\n${newOrder.deliveryAddress}\n${newOrder.deliveryPostalCode} ${newOrder.deliveryCity}\nTél : ${newOrder.customerPhone}\n\nNous vous enverrons les informations de paiement par email très prochainement.`;
+
   const customerLog: EmailLog = {
     id: crypto.randomUUID(),
     orderId,
     recipientEmail: newOrder.customerEmail,
     emailType: "customer_recap",
-    subject: `Confirmation de votre commande ${orderNumber} — Bois Premium`,
-    bodyText: `Bonjour ${newOrder.customerName},\n\nMerci pour votre commande chez Bois Premium !\n\nNuméro : ${orderNumber}\n\nArticles :\n${linesSummary}\n\nLivraison : Offerte (0,00 €)\nTotal : ${(totalCents / 100).toFixed(2)} €\n\nAdresse de livraison :\n${newOrder.deliveryAddress}\n${newOrder.deliveryPostalCode} ${newOrder.deliveryCity}\nTél : ${newOrder.customerPhone}\n\nNous vous enverrons votre lien de paiement sécurisé Stripe par email très prochainement.`,
+    subject: customerSubject,
+    bodyText: customerBody,
     status: "simulated",
     createdAt: now,
   };
@@ -965,8 +1013,8 @@ export async function createCustomerOrder(
     orderId,
     recipientEmail: MERCHANT_EMAIL,
     emailType: "admin_notification",
-    subject: `[Bois Premium] Nouvelle commande ${orderNumber}`,
-    bodyText: `Nouvelle commande reçue !\n\nNuméro : ${orderNumber}\nClient : ${newOrder.customerName} (${newOrder.customerEmail} / ${newOrder.customerPhone})\nAdresse : ${newOrder.deliveryAddress}, ${newOrder.deliveryPostalCode} ${newOrder.deliveryCity}\nNotes : ${newOrder.deliveryNotes ?? "Aucune"}\n\nArticles :\n${linesSummary}\n\nTotal : ${(totalCents / 100).toFixed(2)} €\nAction : envoyer votre lien Stripe manuellement par email.`,
+    subject: `[Bois Premium] Nouvelle commande ${orderNumber} (${preferredLanguage.toUpperCase()})`,
+    bodyText: `Nouvelle commande reçue !\n\nNuméro : ${orderNumber}\nLangue : ${preferredLanguage.toUpperCase()} (${countryCode})\nClient : ${newOrder.customerName} (${newOrder.customerEmail} / ${newOrder.customerPhone})\nAdresse : ${newOrder.deliveryAddress}, ${newOrder.deliveryPostalCode} ${newOrder.deliveryCity}\nNotes : ${newOrder.deliveryNotes ?? "Aucune"}\n\nArticles :\n${linesSummary}\n\nLivraison : ${shippingLabelFr}\nTotal : ${(totalCents / 100).toFixed(2)} €`,
     status: "simulated",
     createdAt: now,
   };
@@ -976,7 +1024,9 @@ export async function createCustomerOrder(
   return {
     orderId,
     orderNumber,
+    shippingCents,
     totalCents,
+    preferredLanguage,
     status: "pending_payment",
   };
 }
@@ -1002,6 +1052,9 @@ export async function fetchOrdersAdmin(): Promise<Order[]> {
       deliveryPostalCode: row.delivery_postal_code,
       deliveryCity: row.delivery_city,
       deliveryNotes: row.delivery_notes,
+      shippingCents: Number(row.shipping_cents ?? 0),
+      deliveryCountryCode: row.delivery_country_code ?? "CH",
+      preferredLanguage: (row.preferred_language as OrderLanguage) ?? "fr",
       totalCents: row.total_cents,
       status: row.status as OrderStatus,
       stripeLinkSentAt: row.stripe_link_sent_at,
@@ -1065,13 +1118,15 @@ export async function updateOrderAdmin(
 export async function sendPaymentInstructionsAdmin(
   orderId: string,
   bankDetails: BankPaymentDetails,
-): Promise<{ recipient: string; sentAt: string }> {
+  templateLanguage: OrderLanguage = "fr",
+): Promise<{ recipient: string; sentAt: string; language?: OrderLanguage }> {
   if (isSupabaseConfigured && supabase) {
     const { data, error } = await supabase.functions.invoke("send-order-emails", {
       body: {
         type: "payment_instructions",
         orderId,
         bankDetails,
+        language: templateLanguage,
       },
     });
 
@@ -1085,6 +1140,7 @@ export async function sendPaymentInstructionsAdmin(
       error?: string;
       recipient?: string;
       sentAt?: string;
+      language?: OrderLanguage;
     } | null;
 
     if (payload?.error) {
@@ -1094,6 +1150,7 @@ export async function sendPaymentInstructionsAdmin(
     return {
       recipient: payload?.recipient ?? "",
       sentAt: payload?.sentAt ?? new Date().toISOString(),
+      language: payload?.language ?? templateLanguage,
     };
   }
 
@@ -1168,6 +1225,8 @@ export async function trackCustomerOrder(
       customer_name: string;
       delivery_postal_code: string;
       delivery_city: string;
+      shipping_cents?: number;
+      preferred_language?: OrderLanguage;
       total_cents: number;
       status: OrderStatus;
       stripe_link_sent_at: string | null;
@@ -1184,6 +1243,8 @@ export async function trackCustomerOrder(
       customerName: row.customer_name,
       deliveryPostalCode: row.delivery_postal_code,
       deliveryCity: row.delivery_city,
+      shippingCents: Number(row.shipping_cents ?? 0),
+      preferredLanguage: row.preferred_language ?? "fr",
       totalCents: row.total_cents,
       status: row.status,
       stripeLinkSentAt: row.stripe_link_sent_at,
@@ -1209,6 +1270,8 @@ export async function trackCustomerOrder(
     customerName: found.customerName,
     deliveryPostalCode: found.deliveryPostalCode,
     deliveryCity: found.deliveryCity,
+    shippingCents: found.shippingCents ?? 0,
+    preferredLanguage: found.preferredLanguage ?? "fr",
     totalCents: found.totalCents,
     status: found.status,
     stripeLinkSentAt: found.stripeLinkSentAt,

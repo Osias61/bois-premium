@@ -8,6 +8,7 @@ import { formatPrice } from "@/lib/utils";
 
 interface ConfirmationState {
   orderNumber?: string;
+  shippingCents?: number;
   totalCents?: number;
   customerName?: string;
   customerEmail?: string;
@@ -16,8 +17,17 @@ interface ConfirmationState {
 
 export function OrderConfirmedPage() {
   const location = useLocation();
-  const { t } = useLanguage();
+  const { language, t } = useLanguage();
   const state = (location.state ?? {}) as ConfirmationState;
+  const hasPaidShipping = (state.shippingCents ?? 0) > 0;
+
+  const step3Text = hasPaidShipping
+    ? language === "de"
+      ? "Lieferung in 3–5 Werktagen (Versand: 20,00 €)."
+      : language === "nb"
+        ? "Levering på 3–5 virkedager (frakt: 20,00 €)."
+        : "Livraison sous 3 à 5 jours ouvrés (frais de port : 20,00 €)."
+    : t.cart.nextStep3;
 
   const steps = [
     {
@@ -36,7 +46,7 @@ export function OrderConfirmedPage() {
       num: "3",
       emoji: "🚚",
       icon: Truck,
-      text: t.cart.nextStep3,
+      text: step3Text,
     },
   ];
 
@@ -92,6 +102,9 @@ export function OrderConfirmedPage() {
                   <div className="flex flex-col justify-center rounded-xl bg-card/80 p-3.5 shadow-2xs">
                     <span className="text-xs font-semibold text-muted-foreground">
                       💳 {t.cart.totalConfirmedLabel}
+                      {hasPaidShipping && state.shippingCents
+                        ? ` (${formatPrice(state.shippingCents)} ${t.cart.deliveryLabel.toLowerCase()})`
+                        : ` (${t.cart.freeValue.toLowerCase()})`}
                     </span>
                     <span className="mt-1 font-serif text-xl font-extrabold text-wood tabular-nums sm:text-2xl">
                       {formatPrice(state.totalCents)}

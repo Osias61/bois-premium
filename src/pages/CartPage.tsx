@@ -177,6 +177,9 @@ export function CartPage() {
   const [isSubmitting, setIsSubmitting] = useState(false);
   const validationMessages = getValidationMessages(language);
 
+  const shippingCents = FREE_DELIVERY_COUNTRIES.has(country) ? 0 : 2000;
+  const finalTotalCents = totalCents + shippingCents;
+
   const handleFieldChange = (
     field: keyof OrderCustomerDetails,
     value: string,
@@ -192,6 +195,16 @@ export function CartPage() {
     setSubmitError(null);
 
     const errors = validateForm(formValues, language);
+    if (country === "OTHER" && customCountry.trim().length < 2) {
+      setSubmitError(
+        language === "de"
+          ? "Bitte geben Sie Ihr Lieferland an."
+          : language === "nb"
+            ? "Vennligst oppgi leveringslandet ditt."
+            : "Veuillez préciser votre pays de livraison.",
+      );
+      return;
+    }
     if (Object.keys(errors).length > 0) {
       setFieldErrors(errors);
       return;
@@ -200,10 +213,12 @@ export function CartPage() {
     const countryLabel =
       country === "OTHER"
         ? customCountry.trim() || "Autre pays"
-        : DELIVERY_COUNTRIES.find((c) => c.code === country)?.labels.fr ?? "Suisse";
+        : DELIVERY_COUNTRIES.find((c) => c.code === country)?.labels[language] ?? "Suisse";
     const orderPayload: OrderCustomerDetails = {
       ...formValues,
       deliveryCity: `${formValues.deliveryCity.trim()} (${countryLabel})`,
+      deliveryCountryCode: country,
+      preferredLanguage: language,
     };
 
     setIsSubmitting(true);
@@ -221,6 +236,7 @@ export function CartPage() {
       navigate("/commande-confirmee", {
         state: {
           orderNumber: result.orderNumber,
+          shippingCents: result.shippingCents,
           totalCents: result.totalCents,
           customerName: formValues.customerName.trim(),
           customerEmail: formValues.customerEmail.trim(),
@@ -267,12 +283,10 @@ export function CartPage() {
                 {items.reduce((s, i) => s + i.quantity, 0)}{" "}
                 {t.cart.selectedItems.toLowerCase()}
               </span>
-              {FREE_DELIVERY_COUNTRIES.has(country) && (
-                <span className="inline-flex items-center gap-1.5 rounded-full border border-primary/25 bg-secondary px-3 py-1.5 text-xs font-bold text-primary">
-                  <Truck className="h-3.5 w-3.5" aria-hidden="true" />
-                  {t.cart.freeValue}
-                </span>
-              )}
+              <span className="inline-flex items-center gap-1.5 rounded-full border border-primary/25 bg-secondary px-3 py-1.5 text-xs font-bold text-primary">
+                <Truck className="h-3.5 w-3.5" aria-hidden="true" />
+                {shippingCents === 0 ? t.cart.freeValue : `${t.cart.deliveryLabel} : ${formatPrice(shippingCents)}`}
+              </span>
             </div>
           )}
         </div>
@@ -302,7 +316,7 @@ export function CartPage() {
                   {t.cart.selectedItems} ({items.reduce((s, i) => s + i.quantity, 0)})
                 </h2>
                 <span className="text-sm font-extrabold text-wood tabular-nums md:hidden">
-                  {formatPrice(totalCents)}
+                  {formatPrice(finalTotalCents)}
                 </span>
               </div>
 
@@ -416,11 +430,13 @@ export function CartPage() {
                       <Truck className="h-4 w-4 text-primary" aria-hidden="true" />
                       {t.cart.deliveryLabel}
                     </span>
-                    <span className="font-bold text-primary">{t.cart.freeValue}</span>
+                    <span className={shippingCents === 0 ? "font-bold text-primary" : "font-bold text-foreground tabular-nums"}>
+                      {shippingCents === 0 ? t.cart.freeValue : formatPrice(shippingCents)}
+                    </span>
                   </div>
                   <div className="flex items-center justify-between border-t border-border pt-3 text-base font-bold text-wood">
                     <span>{t.cart.totalTtc}</span>
-                    <span className="text-xl tabular-nums">{formatPrice(totalCents)}</span>
+                    <span className="text-xl tabular-nums">{formatPrice(finalTotalCents)}</span>
                   </div>
                 </div>
                 <a
@@ -448,11 +464,13 @@ export function CartPage() {
                       <Truck className="h-4 w-4 text-primary" aria-hidden="true" />
                       {t.cart.deliveryLabel}
                     </span>
-                    <span className="font-bold text-primary">{t.cart.freeValue}</span>
+                    <span className={shippingCents === 0 ? "font-bold text-primary" : "font-bold text-foreground tabular-nums"}>
+                      {shippingCents === 0 ? t.cart.freeValue : formatPrice(shippingCents)}
+                    </span>
                   </div>
                   <div className="flex items-center justify-between border-t border-border pt-3 text-base font-bold text-wood">
                     <span>{t.cart.totalTtc}</span>
-                    <span className="text-xl tabular-nums">{formatPrice(totalCents)}</span>
+                    <span className="text-xl tabular-nums">{formatPrice(finalTotalCents)}</span>
                   </div>
                 </div>
                 <a
@@ -566,15 +584,15 @@ export function CartPage() {
                       <optgroup
                         label={
                           language === "de"
-                            ? "Weitere Länder"
+                            ? "Weitere Länder (+20,00 € Versand)"
                             : language === "nb"
-                              ? "Andre destinasjoner"
-                              : "Autres destinations"
+                              ? "Andre destinasjoner (+20,00 € frakt)"
+                              : "Autres destinations (+20,00 €)"
                         }
                       >
                         {DELIVERY_COUNTRIES.filter((item) => !item.isFree).map((item) => (
                           <option key={item.code} value={item.code}>
-                            {item.labels[language]}
+                            {item.labels[language]} — +20,00 €
                           </option>
                         ))}
                       </optgroup>

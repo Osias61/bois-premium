@@ -1,7 +1,8 @@
 // Supabase Edge Function pour l'envoi automatique des emails de commande (Resend + réception Zoho Mail)
 // Gère :
-// 1. Les emails automatiques à la création de commande (récap client + notification boutique)
-// 2. L'envoi manuel des coordonnées bancaires depuis l'espace admin ("Envoyer lien de paiement")
+// 1. Les emails automatiques à la création de commande (récap client dans la langue du client + notification boutique)
+// 2. L'envoi manuel des coordonnées bancaires depuis l'espace admin ("Envoyer lien de paiement") selon le template choisi (FR / DE / NB)
+// 3. Les messages envoyés depuis la page Contact
 
 import { createClient } from "https://esm.sh/@supabase/supabase-js@2";
 
@@ -9,6 +10,8 @@ const corsHeaders = {
   "Access-Control-Allow-Origin": "*",
   "Access-Control-Allow-Headers": "authorization, x-client-info, apikey, content-type",
 };
+
+type EmailLang = "fr" | "de" | "nb";
 
 interface OrderItemRow {
   product_name: string;
@@ -27,6 +30,9 @@ interface OrderRow {
   delivery_postal_code: string;
   delivery_city: string;
   delivery_notes: string | null;
+  shipping_cents?: number | null;
+  delivery_country_code?: string | null;
+  preferred_language?: string | null;
   total_cents: number;
   created_at: string;
 }
@@ -37,6 +43,254 @@ interface BankPaymentDetails {
   bic: string;
   bankName: string;
   paymentReference?: string;
+}
+
+interface EmailCopy {
+  htmlLang: string;
+  itemsSectionTitle: string;
+  colProduct: string;
+  colQty: string;
+  colPrice: string;
+  shippingLabel: string;
+  shippingFree: string;
+  totalTtcLabel: string;
+  recapBadge: string;
+  recapSubject: (orderNumber: string) => string;
+  recapHeadline: (name: string) => string;
+  recapIntro: (name: string, orderNumber: string) => string;
+  deliverySectionTitle: string;
+  labelClient: string;
+  labelPhone: string;
+  labelAddress: string;
+  labelNote: string;
+  nextTitle: string;
+  nextStep1: string;
+  nextStep2: string;
+  nextStep3Free: string;
+  nextStep3Paid: (shippingHtml: string) => string;
+  ctaTrackOrder: string;
+  trackUrl: (orderNumber: string, email: string) => string;
+  paymentBadge: string;
+  paymentSubject: (orderNumber: string) => string;
+  paymentHeadline: (amountHtml: string) => string;
+  paymentIntro: (name: string, orderNumber: string) => string;
+  bankSectionTitle: string;
+  labelAccountHolder: string;
+  labelBankName: string;
+  labelIban: string;
+  labelBic: string;
+  labelExactAmount: string;
+  labelReference: string;
+  paymentInfoBannerFree: (ref: string) => string;
+  paymentInfoBannerPaid: (ref: string) => string;
+  paymentTextGreeting: (name: string) => string;
+  paymentTextVerified: (orderNumber: string, totalText: string) => string;
+  paymentTextBankIntro: string;
+  paymentTextHolder: string;
+  paymentTextBank: string;
+  paymentTextAmount: string;
+  paymentTextReference: string;
+  paymentTextFooterFree: string;
+  paymentTextFooterPaid: string;
+  paymentTextSignature: string;
+}
+
+const EMAIL_COPY: Record<EmailLang, EmailCopy> = {
+  fr: {
+    htmlLang: "fr",
+    itemsSectionTitle: "🪵 Articles commandés",
+    colProduct: "Produit",
+    colQty: "Quantité",
+    colPrice: "Prix",
+    shippingLabel: "🚚 Livraison",
+    shippingFree: 'Offerte (<span style="white-space:nowrap;">0,00&nbsp;€</span>)',
+    totalTtcLabel: "Total TTC",
+    recapBadge: "🎉 Confirmation de commande",
+    recapSubject: (num) => `Confirmation de votre commande ${num} — Bois Premium`,
+    recapHeadline: (name) => `Merci ${escapeHtml(name)} !`,
+    recapIntro: (name, num) =>
+      `Bonjour <strong>${escapeHtml(name)}</strong>, votre commande <strong>${escapeHtml(num)}</strong> est bien enregistrée.`,
+    deliverySectionTitle: "📍 Livraison",
+    labelClient: "Client",
+    labelPhone: "Téléphone",
+    labelAddress: "Adresse",
+    labelNote: "Note",
+    nextTitle: "✨ Et maintenant ?",
+    nextStep1: "Vous recevrez les informations de paiement par mail.",
+    nextStep2: "Dès réception du règlement, votre palette est préparée.",
+    nextStep3Free: "Livraison offerte sous 3 à 5 jours ouvrés.",
+    nextStep3Paid: (shipHtml) =>
+      `Livraison sous 3 à 5 jours ouvrés (frais de port : ${shipHtml}).`,
+    ctaTrackOrder: "Suivre ma commande",
+    trackUrl: (num, email) =>
+      `https://www.bois-premium.com/suivi-commande?order=${encodeURIComponent(num)}&email=${encodeURIComponent(email)}`,
+    paymentBadge: "💳 Informations de paiement",
+    paymentSubject: (num) => `Informations de paiement — Commande ${num} (Bois Premium)`,
+    paymentHeadline: (amountHtml) => `Règlement — ${amountHtml}`,
+    paymentIntro: (name, num) =>
+      `Bonjour <strong>${escapeHtml(name)}</strong>, voici les coordonnées bancaires pour régler votre commande <strong>${escapeHtml(num)}</strong> :`,
+    bankSectionTitle: "💳 Coordonnées bancaires",
+    labelAccountHolder: "Titulaire du compte",
+    labelBankName: "Nom de la banque",
+    labelIban: "IBAN",
+    labelBic: "BIC / SWIFT",
+    labelExactAmount: "Montant exact à régler",
+    labelReference: "Référence à indiquer",
+    paymentInfoBannerFree: (ref) =>
+      `ℹ️ Indiquez la référence <strong>${escapeHtml(ref)}</strong> lors du virement. Livraison offerte sous 3 à 5 jours ouvrés dès réception.`,
+    paymentInfoBannerPaid: (ref) =>
+      `ℹ️ Indiquez la référence <strong>${escapeHtml(ref)}</strong> lors du virement. Livraison sous 3 à 5 jours ouvrés dès réception.`,
+    paymentTextGreeting: (name) => `Bonjour ${name},`,
+    paymentTextVerified: (num, total) =>
+      `Votre commande ${num} (${total}) a bien été vérifiée par notre équipe Bois Premium.`,
+    paymentTextBankIntro:
+      "Voici les coordonnées bancaires pour effectuer le règlement par virement :",
+    paymentTextHolder: "Titulaire du compte",
+    paymentTextBank: "Banque",
+    paymentTextAmount: "Montant exact",
+    paymentTextReference: "Référence à indiquer",
+    paymentTextFooterFree:
+      "Dès réception du règlement, votre palette est préparée et filmée (livraison offerte sous 3 à 5 jours ouvrés).",
+    paymentTextFooterPaid:
+      "Dès réception du règlement, votre palette est préparée et filmée (livraison sous 3 à 5 jours ouvrés).",
+    paymentTextSignature: "L'équipe Bois Premium — contact@bois-premium.com",
+  },
+  de: {
+    htmlLang: "de",
+    itemsSectionTitle: "🪵 Bestellte Artikel",
+    colProduct: "Produkt",
+    colQty: "Menge",
+    colPrice: "Preis",
+    shippingLabel: "🚚 Lieferung",
+    shippingFree: 'Kostenlos (<span style="white-space:nowrap;">0,00&nbsp;€</span>)',
+    totalTtcLabel: "Gesamtbetrag inkl. MwSt.",
+    recapBadge: "🎉 Bestellbestätigung",
+    recapSubject: (num) => `Bestellbestätigung ${num} — Bois Premium`,
+    recapHeadline: (name) => `Vielen Dank, ${escapeHtml(name)}!`,
+    recapIntro: (name, num) =>
+      `Hallo <strong>${escapeHtml(name)}</strong>, Ihre Bestellung <strong>${escapeHtml(num)}</strong> wurde erfolgreich erfasst.`,
+    deliverySectionTitle: "📍 Lieferadresse",
+    labelClient: "Kunde",
+    labelPhone: "Telefon",
+    labelAddress: "Adresse",
+    labelNote: "Hinweis",
+    nextTitle: "✨ Wie geht es weiter?",
+    nextStep1: "Sie erhalten die Zahlungsinformationen in Kürze per E-Mail.",
+    nextStep2: "Nach Zahlungseingang wird Ihre Palette sorgfältig verpackt.",
+    nextStep3Free: "Kostenlose Lieferung in 3–5 Werktagen.",
+    nextStep3Paid: (shipHtml) => `Lieferung in 3–5 Werktagen (Versandkosten: ${shipHtml}).`,
+    ctaTrackOrder: "Bestellung verfolgen",
+    trackUrl: (num, email) =>
+      `https://www.bois-premium.com/de/suivi-commande?order=${encodeURIComponent(num)}&email=${encodeURIComponent(email)}`,
+    paymentBadge: "💳 Zahlungsinformationen",
+    paymentSubject: (num) => `Zahlungsinformationen — Bestellung ${num} (Bois Premium)`,
+    paymentHeadline: (amountHtml) => `Überweisung — ${amountHtml}`,
+    paymentIntro: (name, num) =>
+      `Hallo <strong>${escapeHtml(name)}</strong>, hier sind unsere Bankdaten zur Begleichung Ihrer Bestellung <strong>${escapeHtml(num)}</strong>:`,
+    bankSectionTitle: "💳 Bankverbindung",
+    labelAccountHolder: "Kontoinhaber",
+    labelBankName: "Name der Bank",
+    labelIban: "IBAN",
+    labelBic: "BIC / SWIFT",
+    labelExactAmount: "Exakter Zahlungsbetrag",
+    labelReference: "Verwendungszweck",
+    paymentInfoBannerFree: (ref) =>
+      `ℹ️ Bitte geben Sie bei der Überweisung den Verwendungszweck <strong>${escapeHtml(ref)}</strong> an. Kostenlose Lieferung in 3–5 Werktagen nach Zahlungseingang.`,
+    paymentInfoBannerPaid: (ref) =>
+      `ℹ️ Bitte geben Sie bei der Überweisung den Verwendungszweck <strong>${escapeHtml(ref)}</strong> an. Lieferung in 3–5 Werktagen nach Zahlungseingang.`,
+    paymentTextGreeting: (name) => `Hallo ${name},`,
+    paymentTextVerified: (num, total) =>
+      `Ihre Bestellung ${num} (${total}) wurde von unserem Bois Premium Team geprüft.`,
+    paymentTextBankIntro:
+      "Hier sind unsere Bankdaten für Ihre Überweisung:",
+    paymentTextHolder: "Kontoinhaber",
+    paymentTextBank: "Bank",
+    paymentTextAmount: "Exakter Betrag",
+    paymentTextReference: "Verwendungszweck",
+    paymentTextFooterFree:
+      "Nach Zahlungseingang wird Ihre Palette vorbereitet und foliert (kostenlose Lieferung in 3–5 Werktagen).",
+    paymentTextFooterPaid:
+      "Nach Zahlungseingang wird Ihre Palette vorbereitet und foliert (Lieferung in 3–5 Werktagen).",
+    paymentTextSignature: "Ihr Bois Premium Team — contact@bois-premium.com",
+  },
+  nb: {
+    htmlLang: "nb",
+    itemsSectionTitle: "🪵 Bestilte varer",
+    colProduct: "Produkt",
+    colQty: "Antall",
+    colPrice: "Pris",
+    shippingLabel: "🚚 Levering",
+    shippingFree: 'Gratis (<span style="white-space:nowrap;">0,00&nbsp;€</span>)',
+    totalTtcLabel: "Totalt inkl. mva",
+    recapBadge: "🎉 Ordrebekreftelse",
+    recapSubject: (num) => `Ordrebekreftelse ${num} — Bois Premium`,
+    recapHeadline: (name) => `Takk, ${escapeHtml(name)}!`,
+    recapIntro: (name, num) =>
+      `Hei <strong>${escapeHtml(name)}</strong>, bestillingen din <strong>${escapeHtml(num)}</strong> er registrert.`,
+    deliverySectionTitle: "📍 Levering",
+    labelClient: "Kunde",
+    labelPhone: "Telefon",
+    labelAddress: "Adresse",
+    labelNote: "Kommentar",
+    nextTitle: "✨ Hva skjer nå?",
+    nextStep1: "Du mottar betalingsinformasjonen på e-post innen kort tid.",
+    nextStep2: "Så snart betalingen er registrert, pakkes pallen din.",
+    nextStep3Free: "Gratis levering på 3–5 virkedager.",
+    nextStep3Paid: (shipHtml) => `Levering på 3–5 virkedager (frakt: ${shipHtml}).`,
+    ctaTrackOrder: "Spor bestillingen",
+    trackUrl: (num, email) =>
+      `https://www.bois-premium.com/nb/suivi-commande?order=${encodeURIComponent(num)}&email=${encodeURIComponent(email)}`,
+    paymentBadge: "💳 Betalingsinformasjon",
+    paymentSubject: (num) => `Betalingsinformasjon — Bestilling ${num} (Bois Premium)`,
+    paymentHeadline: (amountHtml) => `Betaling — ${amountHtml}`,
+    paymentIntro: (name, num) =>
+      `Hei <strong>${escapeHtml(name)}</strong>, her er bankopplysningene for å betale bestillingen din <strong>${escapeHtml(num)}</strong>:`,
+    bankSectionTitle: "💳 Bankopplysninger",
+    labelAccountHolder: "Kontoinnehaver",
+    labelBankName: "Banknavn",
+    labelIban: "IBAN",
+    labelBic: "BIC / SWIFT",
+    labelExactAmount: "Nøyaktig beløp å betale",
+    labelReference: "Betalingsreferanse",
+    paymentInfoBannerFree: (ref) =>
+      `ℹ️ Oppgi referansen <strong>${escapeHtml(ref)}</strong> ved bankoverføring. Gratis levering på 3–5 virkedager etter mottatt betaling.`,
+    paymentInfoBannerPaid: (ref) =>
+      `ℹ️ Oppgi referansen <strong>${escapeHtml(ref)}</strong> ved bankoverføring. Levering på 3–5 virkedager etter mottatt betaling.`,
+    paymentTextGreeting: (name) => `Hei ${name},`,
+    paymentTextVerified: (num, total) =>
+      `Bestillingen din ${num} (${total}) er kontrollert av vårt Bois Premium-team.`,
+    paymentTextBankIntro:
+      "Her er bankopplysningene for å gjennomføre overføringen:",
+    paymentTextHolder: "Kontoinnehaver",
+    paymentTextBank: "Bank",
+    paymentTextAmount: "Nøyaktig beløp",
+    paymentTextReference: "Referanse",
+    paymentTextFooterFree:
+      "Så snart betalingen er mottatt, pakkes pallen og sendes (gratis levering på 3–5 virkedager).",
+    paymentTextFooterPaid:
+      "Så snart betalingen er mottatt, pakkes pallen og sendes (levering på 3–5 virkedager).",
+    paymentTextSignature: "Bois Premium-teamet — contact@bois-premium.com",
+  },
+};
+
+function normalizeLang(value: unknown): EmailLang | null {
+  if (typeof value !== "string") return null;
+  const clean = value.trim().toLowerCase();
+  if (clean === "de") return "de";
+  if (clean === "nb" || clean === "no" || clean === "nn") return "nb";
+  if (clean === "fr") return "fr";
+  return null;
+}
+
+function resolveOrderLang(order: OrderRow | null, payloadLang?: unknown): EmailLang {
+  const fromPayload = normalizeLang(payloadLang);
+  if (fromPayload) return fromPayload;
+  const fromOrder = normalizeLang(order?.preferred_language);
+  if (fromOrder) return fromOrder;
+  const country = (order?.delivery_country_code ?? "").trim().toUpperCase();
+  if (country === "DE" || country === "AT") return "de";
+  if (country === "NO") return "nb";
+  return "fr";
 }
 
 function escapeHtml(value: string): string {
@@ -56,7 +310,12 @@ function formatEurHtml(cents: number): string {
   return `<span style="white-space:nowrap;">${(cents / 100).toFixed(2).replace(".", ",")}&nbsp;€</span>`;
 }
 
-function buildItemsTableHtml(items: OrderItemRow[], totalCents: number): string {
+function buildItemsTableHtml(
+  items: OrderItemRow[],
+  shippingCents: number,
+  totalCents: number,
+  copy: EmailCopy,
+): string {
   const itemCards = items
     .map(
       (item, idx) => `
@@ -65,7 +324,7 @@ function buildItemsTableHtml(items: OrderItemRow[], totalCents: number): string 
           <tr>
             <td align="left" style="padding:12px 16px;border-bottom:1px solid #efe7dc;">
               <div style="font-size:11px;font-weight:800;letter-spacing:0.08em;text-transform:uppercase;color:#8a4f1b;margin-bottom:4px;">
-                Produit
+                ${escapeHtml(copy.colProduct)}
               </div>
               <div style="font-size:16px;font-weight:700;color:#2b1e18;line-height:1.4;word-break:break-word;">
                 ${escapeHtml(item.product_name)}
@@ -75,7 +334,7 @@ function buildItemsTableHtml(items: OrderItemRow[], totalCents: number): string 
           <tr>
             <td align="left" style="padding:12px 16px;border-bottom:1px solid #efe7dc;">
               <div style="font-size:11px;font-weight:800;letter-spacing:0.08em;text-transform:uppercase;color:#8a4f1b;margin-bottom:4px;">
-                Quantité
+                ${escapeHtml(copy.colQty)}
               </div>
               <div style="font-size:16px;font-weight:700;color:#2b1e18;line-height:1.4;">
                 ${item.quantity}
@@ -85,7 +344,7 @@ function buildItemsTableHtml(items: OrderItemRow[], totalCents: number): string 
           <tr>
             <td align="left" style="padding:12px 16px;">
               <div style="font-size:11px;font-weight:800;letter-spacing:0.08em;text-transform:uppercase;color:#8a4f1b;margin-bottom:4px;">
-                Prix
+                ${escapeHtml(copy.colPrice)}
               </div>
               <div style="font-size:17px;font-weight:800;color:#2b1e18;line-height:1.4;white-space:nowrap;">
                 ${formatEurHtml(item.subtotal_cents)}
@@ -97,10 +356,15 @@ function buildItemsTableHtml(items: OrderItemRow[], totalCents: number): string 
     )
     .join("");
 
+  const shippingValueHtml =
+    shippingCents > 0
+      ? `<span style="color:#2b1e18;font-weight:800;">${formatEurHtml(shippingCents)}</span>`
+      : copy.shippingFree;
+
   return `
     <div style="margin:18px 0;">
       <div style="font-size:13px;font-weight:800;letter-spacing:0.06em;text-transform:uppercase;color:#8a4f1b;margin-bottom:8px;text-align:left;">
-        🪵 Articles commandés
+        ${escapeHtml(copy.itemsSectionTitle)}
       </div>
       ${itemCards}
       <table role="presentation" width="100%" cellspacing="0" cellpadding="0" border="0" style="width:100%;background:#faf6f1;border:1px solid #e5dacd;border-radius:12px;overflow:hidden;border-collapse:separate;">
@@ -108,17 +372,17 @@ function buildItemsTableHtml(items: OrderItemRow[], totalCents: number): string 
           <tr>
             <td align="left" style="padding:12px 16px;border-bottom:1px solid #e5dacd;">
               <div style="font-size:11px;font-weight:800;letter-spacing:0.08em;text-transform:uppercase;color:#8a4f1b;margin-bottom:4px;">
-                🚚 Livraison
+                ${escapeHtml(copy.shippingLabel)}
               </div>
-              <div style="font-size:15px;font-weight:800;color:#15803d;">
-                Offerte (<span style="white-space:nowrap;">0,00&nbsp;€</span>)
+              <div style="font-size:15px;font-weight:800;color:${shippingCents > 0 ? "#2b1e18" : "#15803d"};">
+                ${shippingValueHtml}
               </div>
             </td>
           </tr>
           <tr style="background:#f5ede3;">
             <td align="left" style="padding:14px 16px;">
               <div style="font-size:11px;font-weight:800;letter-spacing:0.08em;text-transform:uppercase;color:#6e5648;margin-bottom:4px;">
-                Total TTC
+                ${escapeHtml(copy.totalTtcLabel)}
               </div>
               <div style="font-size:21px;font-weight:800;color:#9a4d12;white-space:nowrap;">
                 ${formatEurHtml(totalCents)}
@@ -195,6 +459,7 @@ function buildStackedBankTableHtml(
 }
 
 function wrapEmailShell(params: {
+  htmlLang?: string;
   subject: string;
   badge: string;
   headlineHtml: string;
@@ -204,7 +469,7 @@ function wrapEmailShell(params: {
   ctaLabel: string;
 }): string {
   return `<!DOCTYPE html>
-<html lang="fr">
+<html lang="${params.htmlLang ?? "fr"}">
   <head>
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
@@ -271,53 +536,80 @@ function wrapEmailShell(params: {
 </html>`;
 }
 
-function buildCustomerRecapHtml(order: OrderRow, items: OrderItemRow[], subject: string): string {
+function buildCustomerRecapHtml(
+  order: OrderRow,
+  items: OrderItemRow[],
+  lang: EmailLang,
+): { html: string; subject: string } {
+  const copy = EMAIL_COPY[lang];
+  const shippingCents = Number(order.shipping_cents ?? 0);
+  const subject = copy.recapSubject(order.order_number);
+
   const deliveryRows = [
-    { label: "Client", value: order.customer_name },
-    { label: "Téléphone", value: order.customer_phone },
+    { label: copy.labelClient, value: order.customer_name },
+    { label: copy.labelPhone, value: order.customer_phone },
     {
-      label: "Adresse",
+      label: copy.labelAddress,
       value: `${order.delivery_address}, ${order.delivery_postal_code} ${order.delivery_city}`,
     },
   ];
   if (order.delivery_notes?.trim()) {
-    deliveryRows.push({ label: "Note", value: order.delivery_notes.trim() });
+    deliveryRows.push({ label: copy.labelNote, value: order.delivery_notes.trim() });
   }
+
+  const step3Line =
+    shippingCents > 0
+      ? copy.nextStep3Paid(formatEurHtml(shippingCents))
+      : copy.nextStep3Free;
 
   const contentHtml = `
     <p style="margin:0 0 12px 0;font-size:16px;line-height:1.55;color:#2c211c;">
-      Bonjour <strong>${escapeHtml(order.customer_name)}</strong>, votre commande <strong>${escapeHtml(order.order_number)}</strong> est bien enregistrée.
+      ${copy.recapIntro(order.customer_name, order.order_number)}
     </p>
-    ${buildItemsTableHtml(items, order.total_cents)}
-    ${buildInfoTableHtml("📍 Livraison", deliveryRows)}
+    ${buildItemsTableHtml(items, shippingCents, order.total_cents, copy)}
+    ${buildInfoTableHtml(copy.deliverySectionTitle, deliveryRows)}
     <div style="margin-top:18px;background:#faf5ef;border:1px solid #eadcc9;border-radius:12px;padding:16px 18px;">
       <div style="font-size:15px;font-weight:800;color:#2b1e18;margin-bottom:8px;">
-        ✨ Et maintenant ?
+        ${escapeHtml(copy.nextTitle)}
       </div>
       <div style="font-size:14px;line-height:1.7;color:#4e3e36;">
-        📩 <strong>1.</strong> Vous recevrez les informations de paiement par mail.<br />
-        🪵 <strong>2.</strong> Dès réception du règlement, votre palette est préparée.<br />
-        🚚 <strong>3.</strong> Livraison offerte sous 3 à 5 jours ouvrés.
+        📩 <strong>1.</strong> ${escapeHtml(copy.nextStep1)}<br />
+        🪵 <strong>2.</strong> ${escapeHtml(copy.nextStep2)}<br />
+        🚚 <strong>3.</strong> ${step3Line}
       </div>
     </div>`;
 
-  const trackUrl = `https://www.bois-premium.com/suivi-commande?order=${encodeURIComponent(
-    order.order_number,
-  )}&email=${encodeURIComponent(order.customer_email)}`;
-
-  return wrapEmailShell({
+  const html = wrapEmailShell({
+    htmlLang: copy.htmlLang,
     subject,
-    badge: "🎉 Confirmation de commande",
-    headlineHtml: `Merci ${escapeHtml(order.customer_name)} !`,
+    badge: copy.recapBadge,
+    headlineHtml: copy.recapHeadline(order.customer_name),
     orderNumber: order.order_number,
     contentHtml,
-    ctaUrl: trackUrl,
-    ctaLabel: "Suivre ma commande",
+    ctaUrl: copy.trackUrl(order.order_number, order.customer_email),
+    ctaLabel: copy.ctaTrackOrder,
   });
+
+  return { html, subject };
 }
 
-function buildAdminNotificationHtml(order: OrderRow, items: OrderItemRow[], subject: string): string {
+function buildAdminNotificationHtml(
+  order: OrderRow,
+  items: OrderItemRow[],
+  subject: string,
+  customerLang: EmailLang,
+): string {
+  const shippingCents = Number(order.shipping_cents ?? 0);
+  const langLabel =
+    customerLang === "de"
+      ? "🇩🇪 Allemand (DE)"
+      : customerLang === "nb"
+        ? "🇳🇴 Norvégien (NO)"
+        : "🇫🇷 Français (FR)";
+
   const clientRows = [
+    { label: "Langue client", value: langLabel },
+    { label: "Pays code", value: (order.delivery_country_code ?? "CH").toUpperCase() },
     { label: "Client", value: order.customer_name },
     { label: "Email client", value: order.customer_email },
     { label: "Téléphone", value: order.customer_phone },
@@ -333,12 +625,13 @@ function buildAdminNotificationHtml(order: OrderRow, items: OrderItemRow[], subj
 
   const contentHtml = `
     <div style="background:#fef3c7;border:1px solid #f59e0b;border-radius:12px;padding:14px 16px;margin-bottom:16px;font-size:15px;line-height:1.5;color:#78350f;">
-      <strong>À faire :</strong> envoyez les informations de paiement à <strong>${escapeHtml(order.customer_email)}</strong> depuis l'admin.
+      <strong>À faire :</strong> envoyez les informations de paiement à <strong>${escapeHtml(order.customer_email)}</strong> depuis l'admin (template recommandé : <strong>${langLabel}</strong>).
     </div>
     ${buildInfoTableHtml("👤 Client & Livraison", clientRows)}
-    ${buildItemsTableHtml(items, order.total_cents)}`;
+    ${buildItemsTableHtml(items, shippingCents, order.total_cents, EMAIL_COPY.fr)}`;
 
   return wrapEmailShell({
+    htmlLang: "fr",
     subject,
     badge: "🔔 Nouvelle commande",
     headlineHtml: `${escapeHtml(order.customer_name)} — ${formatEurHtml(order.total_cents)}`,
@@ -353,77 +646,88 @@ function buildPaymentInstructionsHtml(
   order: OrderRow,
   items: OrderItemRow[],
   bank: BankPaymentDetails,
-  subject: string,
-): { html: string; text: string } {
+  lang: EmailLang,
+): { html: string; text: string; subject: string } {
+  const copy = EMAIL_COPY[lang];
+  const shippingCents = Number(order.shipping_cents ?? 0);
   const reference = bank.paymentReference?.trim() || order.order_number;
+  const subject = copy.paymentSubject(order.order_number);
 
   const bankRows = [
-    { label: "Titulaire du compte", valueHtml: escapeHtml(bank.accountHolder.trim()) },
-    { label: "Nom de la banque", valueHtml: escapeHtml(bank.bankName.trim()) },
+    { label: copy.labelAccountHolder, valueHtml: escapeHtml(bank.accountHolder.trim()) },
+    { label: copy.labelBankName, valueHtml: escapeHtml(bank.bankName.trim()) },
     {
-      label: "IBAN",
+      label: copy.labelIban,
       valueHtml: `<span style="font-family:monospace;">${escapeHtml(bank.iban.trim())}</span>`,
     },
     {
-      label: "BIC / SWIFT",
+      label: copy.labelBic,
       valueHtml: `<span style="font-family:monospace;">${escapeHtml(bank.bic.trim())}</span>`,
     },
     {
-      label: "Montant exact à régler",
+      label: copy.labelExactAmount,
       valueHtml: `<span style="color:#9a4d12;font-size:18px;font-weight:800;">${formatEurHtml(order.total_cents)}</span>`,
     },
     {
-      label: "Référence à indiquer",
+      label: copy.labelReference,
       valueHtml: `<span style="font-family:monospace;">${escapeHtml(reference)}</span>`,
     },
   ];
 
+  const bannerHtml =
+    shippingCents > 0
+      ? copy.paymentInfoBannerPaid(reference)
+      : copy.paymentInfoBannerFree(reference);
+
   const contentHtml = `
     <p style="margin:0 0 12px 0;font-size:16px;line-height:1.55;color:#2c211c;">
-      Bonjour <strong>${escapeHtml(order.customer_name)}</strong>, voici les coordonnées bancaires pour régler votre commande <strong>${escapeHtml(order.order_number)}</strong> :
+      ${copy.paymentIntro(order.customer_name, order.order_number)}
     </p>
-    ${buildStackedBankTableHtml("💳 Coordonnées bancaires", bankRows)}
+    ${buildStackedBankTableHtml(copy.bankSectionTitle, bankRows)}
     <div style="background:#ecfdf5;border:1px solid #a7f3d0;border-radius:12px;padding:13px 16px;margin:14px 0;font-size:14px;line-height:1.55;color:#065f46;">
-      ℹ️ Indiquez la référence <strong>${escapeHtml(reference)}</strong> lors du virement. Livraison offerte sous 3 à 5 jours ouvrés dès réception.
+      ${bannerHtml}
     </div>
-    ${buildItemsTableHtml(items, order.total_cents)}`;
-
-  const trackUrl = `https://www.bois-premium.com/suivi-commande?order=${encodeURIComponent(
-    order.order_number,
-  )}&email=${encodeURIComponent(order.customer_email)}`;
+    ${buildItemsTableHtml(items, shippingCents, order.total_cents, copy)}`;
 
   const html = wrapEmailShell({
+    htmlLang: copy.htmlLang,
     subject,
-    badge: "💳 Informations de paiement",
-    headlineHtml: `Règlement — ${formatEurHtml(order.total_cents)}`,
+    badge: copy.paymentBadge,
+    headlineHtml: copy.paymentHeadline(formatEurHtml(order.total_cents)),
     orderNumber: order.order_number,
     contentHtml,
-    ctaUrl: trackUrl,
-    ctaLabel: "Suivre ma commande",
+    ctaUrl: copy.trackUrl(order.order_number, order.customer_email),
+    ctaLabel: copy.ctaTrackOrder,
   });
 
   const text = [
-    `Bonjour ${order.customer_name},`,
+    copy.paymentTextGreeting(order.customer_name),
     "",
-    `Votre commande ${order.order_number} (${formatEur(order.total_cents)}) a bien été vérifiée par notre équipe Bois Premium.`,
-    "Voici les coordonnées bancaires pour effectuer le règlement par virement :",
+    copy.paymentTextVerified(order.order_number, formatEur(order.total_cents)),
+    copy.paymentTextBankIntro,
     "",
-    `- Titulaire du compte : ${bank.accountHolder.trim()}`,
-    `- Banque : ${bank.bankName.trim()}`,
+    `- ${copy.paymentTextHolder} : ${bank.accountHolder.trim()}`,
+    `- ${copy.paymentTextBank} : ${bank.bankName.trim()}`,
     `- IBAN : ${bank.iban.trim()}`,
     `- BIC / SWIFT : ${bank.bic.trim()}`,
-    `- Montant exact : ${formatEur(order.total_cents)}`,
-    `- Référence à indiquer : ${reference}`,
+    `- ${copy.paymentTextAmount} : ${formatEur(order.total_cents)}`,
+    `- ${copy.paymentTextReference} : ${reference}`,
     "",
-    "Dès réception du règlement, votre palette est préparée et filmée (livraison offerte sous 3 à 5 jours ouvrés).",
+    shippingCents > 0 ? copy.paymentTextFooterPaid : copy.paymentTextFooterFree,
     "",
-    "L'équipe Bois Premium — contact@bois-premium.com",
+    copy.paymentTextSignature,
   ].join("\n");
 
-  return { html, text };
+  return { html, text, subject };
 }
 
-function buildFallbackHtml(subject: string, bodyText: string, isAdminNotification: boolean): string {
+function buildFallbackHtml(
+  subject: string,
+  bodyText: string,
+  isAdminNotification: boolean,
+  lang: EmailLang,
+): string {
+  const copy = EMAIL_COPY[lang];
   const paragraphs = bodyText
     .split(/\n{2,}/)
     .map((block) => {
@@ -436,14 +740,15 @@ function buildFallbackHtml(subject: string, bodyText: string, isAdminNotificatio
     .join("");
 
   return wrapEmailShell({
+    htmlLang: isAdminNotification ? "fr" : copy.htmlLang,
     subject,
-    badge: isAdminNotification ? "🔔 Nouvelle commande boutique" : "🎉 Confirmation de commande",
+    badge: isAdminNotification ? "🔔 Nouvelle commande boutique" : copy.recapBadge,
     headlineHtml: escapeHtml(subject),
     contentHtml: paragraphs,
     ctaUrl: isAdminNotification
       ? "https://www.bois-premium.com/admin/commandes"
-      : "https://www.bois-premium.com/suivi-commande",
-    ctaLabel: isAdminNotification ? "Ouvrir l'espace administrateur" : "Suivre ma commande",
+      : copy.trackUrl("", ""),
+    ctaLabel: isAdminNotification ? "Ouvrir l'espace administrateur" : copy.ctaTrackOrder,
   });
 }
 
@@ -474,10 +779,15 @@ Deno.serve(async (req) => {
       const orderNumber = String(payload?.orderNumber ?? "").trim();
       const message = String(payload?.message ?? "").trim();
 
-      if (fullName.length < 2 || !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(senderEmail) || message.length < 10) {
+      if (
+        fullName.length < 2 ||
+        !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(senderEmail) ||
+        message.length < 10
+      ) {
         return new Response(
           JSON.stringify({
-            error: "Veuillez renseigner votre nom, un email valide et un message (min. 10 caractères).",
+            error:
+              "Veuillez renseigner votre nom, un email valide et un message (min. 10 caractères).",
           }),
           { status: 400, headers: { ...corsHeaders, "Content-Type": "application/json" } },
         );
@@ -506,6 +816,7 @@ Deno.serve(async (req) => {
       });
 
       const html = wrapEmailShell({
+        htmlLang: "fr",
         subject: emailSubject,
         badge: "📩 Message Page Contact",
         headlineHtml: `Nouveau message de ${escapeHtml(fullName)}`,
@@ -567,7 +878,6 @@ Deno.serve(async (req) => {
 
     const supabase = createClient(supabaseUrl, serviceRoleKey);
 
-    // Charge la commande et ses lignes pour construire un tableau HTML complet
     const [{ data: orderData }, { data: itemsData }] = await Promise.all([
       supabase.from("orders").select("*").eq("id", orderId).maybeSingle(),
       supabase.from("order_items").select("*").eq("order_id", orderId),
@@ -576,7 +886,7 @@ Deno.serve(async (req) => {
     const order = orderData as OrderRow | null;
     const items = (itemsData ?? []) as OrderItemRow[];
 
-    // Cas 2 : Envoi manuel des coordonnées bancaires depuis l'espace administrateur
+    // Cas 2 : Envoi manuel des coordonnées bancaires depuis l'espace administrateur (FR / DE / NB)
     if (actionType === "payment_instructions") {
       const authHeader = req.headers.get("Authorization") ?? "";
       const jwt = authHeader.replace(/^Bearer\s+/i, "").trim();
@@ -631,8 +941,13 @@ Deno.serve(async (req) => {
         );
       }
 
-      const subject = `Informations de paiement — Commande ${order.order_number} (Bois Premium)`;
-      const { html, text } = buildPaymentInstructionsHtml(order, items, bank, subject);
+      const templateLang = resolveOrderLang(order, payload?.language);
+      const { html, text, subject } = buildPaymentInstructionsHtml(
+        order,
+        items,
+        bank,
+        templateLang,
+      );
 
       if (!resendApiKey) {
         return new Response(JSON.stringify({ error: "RESEND_API_KEY manquante" }), {
@@ -685,6 +1000,7 @@ Deno.serve(async (req) => {
         JSON.stringify({
           mode: "sent",
           recipient: order.customer_email,
+          language: templateLang,
           sentAt,
         }),
         { headers: { ...corsHeaders, "Content-Type": "application/json" } },
@@ -692,6 +1008,8 @@ Deno.serve(async (req) => {
     }
 
     // Cas 1 : Emails automatiques générés à la validation de la commande
+    const customerLang = resolveOrderLang(order, payload?.language);
+
     const { data: logs, error } = await supabase
       .from("email_logs")
       .select("*")
@@ -706,7 +1024,12 @@ Deno.serve(async (req) => {
 
     if (!resendApiKey) {
       return new Response(
-        JSON.stringify({ mode: "simulated", count: logs.length, adminEmail }),
+        JSON.stringify({
+          mode: "simulated",
+          count: logs.length,
+          language: customerLang,
+          adminEmail,
+        }),
         { headers: { ...corsHeaders, "Content-Type": "application/json" } },
       );
     }
@@ -723,11 +1046,19 @@ Deno.serve(async (req) => {
       const isAdminNotification = log.email_type === "admin_notification";
       const recipient = isAdminNotification ? adminEmail : log.recipient_email;
 
-      const html = order
-        ? isAdminNotification
-          ? buildAdminNotificationHtml(order, items, log.subject)
-          : buildCustomerRecapHtml(order, items, log.subject)
-        : buildFallbackHtml(log.subject, log.body_text, isAdminNotification);
+      let finalSubject = log.subject;
+      let html: string;
+      if (order) {
+        if (isAdminNotification) {
+          html = buildAdminNotificationHtml(order, items, log.subject, customerLang);
+        } else {
+          const recap = buildCustomerRecapHtml(order, items, customerLang);
+          html = recap.html;
+          finalSubject = recap.subject;
+        }
+      } else {
+        html = buildFallbackHtml(log.subject, log.body_text, isAdminNotification, customerLang);
+      }
 
       const res = await fetch("https://api.resend.com/emails", {
         method: "POST",
@@ -739,7 +1070,7 @@ Deno.serve(async (req) => {
           from: fromEmail,
           to: [recipient],
           reply_to: adminEmail,
-          subject: log.subject,
+          subject: finalSubject,
           text: log.body_text,
           html,
         }),
@@ -756,6 +1087,7 @@ Deno.serve(async (req) => {
         .from("email_logs")
         .update({
           recipient_email: recipient,
+          subject: finalSubject,
           status: res.ok ? "sent" : "failed",
         })
         .eq("id", log.id);
@@ -765,6 +1097,7 @@ Deno.serve(async (req) => {
       JSON.stringify({
         mode: errors.length === 0 ? "sent" : sentCount > 0 ? "partial" : "failed",
         count: sentCount,
+        language: customerLang,
         adminEmail,
         errors,
       }),

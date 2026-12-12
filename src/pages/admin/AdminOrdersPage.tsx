@@ -17,9 +17,99 @@ import {
   sendPaymentInstructionsAdmin,
   updateOrderAdmin,
 } from "@/services/shopService";
-import type { BankPaymentDetails, Order, OrderStatus } from "@/types";
+import type { BankPaymentDetails, Order, OrderLanguage, OrderStatus } from "@/types";
 
 const BANK_STORAGE_KEY = "bois_premium_bank_details_v1";
+
+interface PaymentTemplateMeta {
+  lang: OrderLanguage;
+  flag: string;
+  shortLabel: string;
+  fullLabel: string;
+  subjectPrefix: string;
+  badge: string;
+  intro: (customerName: string, orderNumber: string) => string;
+  holderLabel: string;
+  bankLabel: string;
+  ibanLabel: string;
+  bicLabel: string;
+  amountLabel: string;
+  referenceLabel: string;
+  deliveryBanner: (reference: string, shippingCents: number) => string;
+}
+
+const PAYMENT_TEMPLATES: Record<OrderLanguage, PaymentTemplateMeta> = {
+  fr: {
+    lang: "fr",
+    flag: "🇫🇷",
+    shortLabel: "Français",
+    fullLabel: "Template Français",
+    subjectPrefix: "Informations de paiement — Commande",
+    badge: "💳 Informations de paiement",
+    intro: (name, num) =>
+      `Bonjour ${name}, voici les coordonnées bancaires pour régler votre commande ${num} :`,
+    holderLabel: "Titulaire du compte",
+    bankLabel: "Nom de la banque",
+    ibanLabel: "IBAN",
+    bicLabel: "BIC / SWIFT",
+    amountLabel: "Montant exact à régler",
+    referenceLabel: "Référence à indiquer",
+    deliveryBanner: (ref, shipCents) =>
+      shipCents > 0
+        ? `ℹ️ Référence : ${ref} • Livraison sous 3 à 5 jours ouvrés dès réception.`
+        : `ℹ️ Référence : ${ref} • Livraison offerte sous 3 à 5 jours ouvrés dès réception.`,
+  },
+  de: {
+    lang: "de",
+    flag: "🇩🇪",
+    shortLabel: "Deutsch",
+    fullLabel: "Template Deutsch",
+    subjectPrefix: "Zahlungsinformationen — Bestellung",
+    badge: "💳 Zahlungsinformationen",
+    intro: (name, num) =>
+      `Hallo ${name}, hier sind unsere Bankdaten zur Begleichung Ihrer Bestellung ${num}:`,
+    holderLabel: "Kontoinhaber",
+    bankLabel: "Name der Bank",
+    ibanLabel: "IBAN",
+    bicLabel: "BIC / SWIFT",
+    amountLabel: "Exakter Zahlungsbetrag",
+    referenceLabel: "Verwendungszweck",
+    deliveryBanner: (ref, shipCents) =>
+      shipCents > 0
+        ? `ℹ️ Verwendungszweck: ${ref} • Lieferung in 3–5 Werktagen nach Zahlungseingang.`
+        : `ℹ️ Verwendungszweck: ${ref} • Kostenlose Lieferung in 3–5 Werktagen nach Zahlungseingang.`,
+  },
+  nb: {
+    lang: "nb",
+    flag: "🇳🇴",
+    shortLabel: "Norsk",
+    fullLabel: "Template Norsk",
+    subjectPrefix: "Betalingsinformasjon — Bestilling",
+    badge: "💳 Betalingsinformasjon",
+    intro: (name, num) =>
+      `Hei ${name}, her er bankopplysningene for å betale bestillingen din ${num}:`,
+    holderLabel: "Kontoinnehaver",
+    bankLabel: "Banknavn",
+    ibanLabel: "IBAN",
+    bicLabel: "BIC / SWIFT",
+    amountLabel: "Nøyaktig beløp å betale",
+    referenceLabel: "Betalingsreferanse",
+    deliveryBanner: (ref, shipCents) =>
+      shipCents > 0
+        ? `ℹ️ Referanse: ${ref} • Levering på 3–5 virkedager etter mottatt betaling.`
+        : `ℹ️ Referanse: ${ref} • Gratis levering på 3–5 virkedager etter mottatt betaling.`,
+  },
+};
+
+function inferOrderTemplateLanguage(order: Order): OrderLanguage {
+  if (order.preferredLanguage === "de" || order.preferredLanguage === "nb" || order.preferredLanguage === "fr") {
+    return order.preferredLanguage;
+  }
+  const code = (order.deliveryCountryCode ?? "").trim().toUpperCase();
+  if (code === "DE" || code === "AT") return "de";
+  if (code === "NO") return "nb";
+  return "fr";
+}
 
 function loadSavedBankDetails(): Omit<BankPaymentDetails, "paymentReference"> {
   try {
@@ -52,6 +142,7 @@ export function AdminOrdersPage() {
   const [error, setError] = useState<string | null>(null);
   const [statusFilter, setStatusFilter] = useState<string>("all");
   const [paymentModalOrder, setPaymentModalOrder] = useState<Order | null>(null);
+  const [templateLang, setTemplateLang] = useState<OrderLanguage>("fr");
   const [bankDetails, setBankDetails] = useState<BankPaymentDetails>(() => ({
     ...loadSavedBankDetails(),
     paymentReference: "",
@@ -102,6 +193,7 @@ export function AdminOrdersPage() {
       ...saved,
       paymentReference: order.orderNumber,
     });
+    setTemplateLang(inferOrderTemplateLanguage(order));
     setBankError(null);
     setPaymentModalOrder(order);
   };
@@ -139,9 +231,13 @@ export function AdminOrdersPage() {
         // Ignore storage quota errors
       }
 
-      const result = await sendPaymentInstructionsAdmin(paymentModalOrder.id, bankDetails);
+      const result = await sendPaymentInstructionsAdmin(
+        paymentModalOrder.id,
+        bankDetails,
+        templateLang,
+      );
       showToast(
-        `Informations de paiement envoyées à ${result.recipient || paymentModalOrder.customerEmail}.`,
+        `Template ${PAYMENT_TEMPLATES[templateLang].shortLabel} envoyé à ${result.recipient || paymentModalOrder.customerEmail}.`,
       );
       setPaymentModalOrder(null);
       await loadOrders();
@@ -217,6 +313,10 @@ export function AdminOrdersPage() {
                           )}
                         >
                           {meta.label}
+                        </span>
+                        <span className="inline-flex items-center rounded-full border border-border bg-secondary px-2 py-0.5 text-[11px] font-bold text-wood">
+                          {PAYMENT_TEMPLATES[inferOrderTemplateLanguage(order)].flag}{" "}
+                          {inferOrderTemplateLanguage(order).toUpperCase()}
                         </span>
                         {order.stripeLinkSentAt && (
                           <span className="inline-flex items-center gap-1 text-xs font-medium text-emerald-700">
@@ -304,7 +404,13 @@ export function AdminOrdersPage() {
                         ))}
                       </ul>
                       <div className="flex items-center justify-between pt-1 font-bold text-foreground">
-                        <span>Total TTC (livraison offerte)</span>
+                        <span>
+                          Total TTC (
+                          {(order.shippingCents ?? 0) > 0
+                            ? `livraison ${formatPrice(order.shippingCents ?? 2000)}`
+                            : "livraison offerte"}
+                          )
+                        </span>
                         <span className="text-lg">{formatPrice(order.totalCents)}</span>
                       </div>
                     </div>
@@ -351,6 +457,40 @@ export function AdminOrdersPage() {
 
             <form onSubmit={handleSendPaymentEmail} className="grid gap-6 p-5 sm:p-6 lg:grid-cols-12">
               <div className="space-y-4 lg:col-span-5">
+                <div className="rounded-xl border border-border bg-secondary/40 p-3">
+                  <p className="text-xs font-bold uppercase tracking-wider text-muted-foreground">
+                    Choisir le template de langue (3 modèles)
+                  </p>
+                  <div
+                    role="radiogroup"
+                    aria-label="Template de langue de l'email"
+                    className="mt-2 grid grid-cols-3 gap-2"
+                  >
+                    {(["fr", "de", "nb"] as OrderLanguage[]).map((langCode) => {
+                      const tpl = PAYMENT_TEMPLATES[langCode];
+                      const active = templateLang === langCode;
+                      return (
+                        <button
+                          key={langCode}
+                          type="button"
+                          role="radio"
+                          aria-checked={active}
+                          onClick={() => setTemplateLang(langCode)}
+                          className={cn(
+                            "flex flex-col items-center justify-center rounded-lg border px-2 py-2 text-center transition-all",
+                            active
+                              ? "border-primary bg-primary text-primary-foreground shadow-xs"
+                              : "border-border bg-card text-foreground hover:bg-muted",
+                          )}
+                        >
+                          <span className="text-base leading-none">{tpl.flag}</span>
+                          <span className="mt-1 text-xs font-bold">{tpl.shortLabel}</span>
+                        </button>
+                      );
+                    })}
+                  </div>
+                </div>
+
                 {bankError && (
                   <div
                     role="alert"
@@ -443,86 +583,102 @@ export function AdminOrdersPage() {
 
               {/* Aperçu en direct du template email envoyé au client */}
               <div className="lg:col-span-7">
-                <p className="mb-2 text-xs font-bold uppercase tracking-wider text-muted-foreground">
-                  Aperçu du mail client
-                </p>
-                <div className="overflow-hidden rounded-2xl border border-border bg-[#f4ede5] p-3 sm:p-4">
-                  <div className="overflow-hidden rounded-xl border border-[#e4d8ca] bg-white shadow-sm">
-                    <div className="bg-[#faf6f1] border-b border-[#e5dacd] px-5 py-4 text-center">
-                      <img
-                        src="/logo-bois-premium.png"
-                        alt="Bois Premium"
-                        className="mx-auto mb-2 h-10 w-10 rounded-lg border border-[#d9c7b4] object-cover"
-                      />
-                      <p className="text-[10px] font-bold uppercase tracking-widest text-[#9a4d12]">
-                        💳 Informations de paiement
-                      </p>
-                      <p className="font-serif text-lg font-bold text-[#2b1e18]">
-                        Bois Premium
-                      </p>
-                      <span className="mt-2 inline-block rounded-full border border-[#d9c7b4] bg-[#f5ede3] px-3 py-0.5 font-mono text-[11px] font-bold text-[#2b1e18]">
-                        {paymentModalOrder.orderNumber}
-                      </span>
-                    </div>
+                {(() => {
+                  const tpl = PAYMENT_TEMPLATES[templateLang];
+                  const refValue = bankDetails.paymentReference || paymentModalOrder.orderNumber;
+                  const shipCents = paymentModalOrder.shippingCents ?? 0;
+                  return (
+                    <>
+                      <div className="mb-2 flex flex-wrap items-center justify-between gap-2">
+                        <p className="text-xs font-bold uppercase tracking-wider text-muted-foreground">
+                          Aperçu du mail ({tpl.flag} {tpl.fullLabel})
+                        </p>
+                        <span className="truncate text-[11px] font-semibold text-primary">
+                          Objet : {tpl.subjectPrefix} {paymentModalOrder.orderNumber}
+                        </span>
+                      </div>
+                      <div className="overflow-hidden rounded-2xl border border-border bg-[#f4ede5] p-3 sm:p-4">
+                        <div className="overflow-hidden rounded-xl border border-[#e4d8ca] bg-white shadow-sm">
+                          <div className="border-b border-[#e5dacd] bg-[#faf6f1] px-5 py-4 text-center">
+                            <img
+                              src="/logo-bois-premium.png"
+                              alt="Bois Premium"
+                              className="mx-auto mb-2 h-10 w-10 rounded-lg border border-[#d9c7b4] object-cover"
+                            />
+                            <p className="text-[10px] font-bold uppercase tracking-widest text-[#9a4d12]">
+                              {tpl.badge}
+                            </p>
+                            <p className="font-serif text-lg font-bold text-[#2b1e18]">
+                              Bois Premium
+                            </p>
+                            <span className="mt-2 inline-block rounded-full border border-[#d9c7b4] bg-[#f5ede3] px-3 py-0.5 font-mono text-[11px] font-bold text-[#2b1e18]">
+                              {paymentModalOrder.orderNumber}
+                            </span>
+                          </div>
 
-                    <div className="space-y-3 p-4 text-xs text-[#2c211c] sm:p-5 sm:text-sm">
-                      <p>
-                        Bonjour <strong>{paymentModalOrder.customerName}</strong>, voici les coordonnées bancaires pour régler votre commande <strong>{paymentModalOrder.orderNumber}</strong> :
-                      </p>
+                          <div className="space-y-3 p-4 text-xs text-[#2c211c] sm:p-5 sm:text-sm">
+                            <p>{tpl.intro(paymentModalOrder.customerName, paymentModalOrder.orderNumber)}</p>
 
-                      <div className="overflow-hidden rounded-xl border border-[#e5dacd] bg-white">
-                        <div className="border-b border-[#efe7dc] px-3.5 py-2.5">
-                          <p className="text-[10px] font-bold uppercase tracking-wider text-[#8a4f1b]">
-                            Titulaire du compte
-                          </p>
-                          <p className="mt-0.5 text-sm font-bold text-[#2b1e18] break-words">
-                            {bankDetails.accountHolder || "—"}
-                          </p>
-                        </div>
-                        <div className="border-b border-[#efe7dc] bg-[#fcfaf7] px-3.5 py-2.5">
-                          <p className="text-[10px] font-bold uppercase tracking-wider text-[#8a4f1b]">
-                            Nom de la banque
-                          </p>
-                          <p className="mt-0.5 text-sm font-bold text-[#2b1e18] break-words">
-                            {bankDetails.bankName || "—"}
-                          </p>
-                        </div>
-                        <div className="border-b border-[#efe7dc] px-3.5 py-2.5">
-                          <p className="text-[10px] font-bold uppercase tracking-wider text-[#8a4f1b]">
-                            IBAN
-                          </p>
-                          <p className="mt-0.5 font-mono text-sm font-bold text-[#2b1e18] break-all">
-                            {bankDetails.iban || "—"}
-                          </p>
-                        </div>
-                        <div className="border-b border-[#efe7dc] bg-[#fcfaf7] px-3.5 py-2.5">
-                          <p className="text-[10px] font-bold uppercase tracking-wider text-[#8a4f1b]">
-                            BIC / SWIFT
-                          </p>
-                          <p className="mt-0.5 font-mono text-sm font-bold text-[#2b1e18]">
-                            {bankDetails.bic || "—"}
-                          </p>
-                        </div>
-                        <div className="border-b border-[#efe7dc] px-3.5 py-2.5">
-                          <p className="text-[10px] font-bold uppercase tracking-wider text-[#8a4f1b]">
-                            Montant exact à régler
-                          </p>
-                          <p className="mt-0.5 whitespace-nowrap text-base font-extrabold text-[#9a4d12]">
-                            {formatPrice(paymentModalOrder.totalCents)}
-                          </p>
-                        </div>
-                        <div className="bg-[#fcfaf7] px-3.5 py-2.5">
-                          <p className="text-[10px] font-bold uppercase tracking-wider text-[#8a4f1b]">
-                            Référence à indiquer
-                          </p>
-                          <p className="mt-0.5 font-mono text-sm font-bold text-[#2b1e18]">
-                            {bankDetails.paymentReference || paymentModalOrder.orderNumber}
-                          </p>
+                            <div className="overflow-hidden rounded-xl border border-[#e5dacd] bg-white">
+                              <div className="border-b border-[#efe7dc] px-3.5 py-2.5">
+                                <p className="text-[10px] font-bold uppercase tracking-wider text-[#8a4f1b]">
+                                  {tpl.holderLabel}
+                                </p>
+                                <p className="mt-0.5 break-words text-sm font-bold text-[#2b1e18]">
+                                  {bankDetails.accountHolder || "—"}
+                                </p>
+                              </div>
+                              <div className="border-b border-[#efe7dc] bg-[#fcfaf7] px-3.5 py-2.5">
+                                <p className="text-[10px] font-bold uppercase tracking-wider text-[#8a4f1b]">
+                                  {tpl.bankLabel}
+                                </p>
+                                <p className="mt-0.5 break-words text-sm font-bold text-[#2b1e18]">
+                                  {bankDetails.bankName || "—"}
+                                </p>
+                              </div>
+                              <div className="border-b border-[#efe7dc] px-3.5 py-2.5">
+                                <p className="text-[10px] font-bold uppercase tracking-wider text-[#8a4f1b]">
+                                  {tpl.ibanLabel}
+                                </p>
+                                <p className="mt-0.5 break-all font-mono text-sm font-bold text-[#2b1e18]">
+                                  {bankDetails.iban || "—"}
+                                </p>
+                              </div>
+                              <div className="border-b border-[#efe7dc] bg-[#fcfaf7] px-3.5 py-2.5">
+                                <p className="text-[10px] font-bold uppercase tracking-wider text-[#8a4f1b]">
+                                  {tpl.bicLabel}
+                                </p>
+                                <p className="mt-0.5 font-mono text-sm font-bold text-[#2b1e18]">
+                                  {bankDetails.bic || "—"}
+                                </p>
+                              </div>
+                              <div className="border-b border-[#efe7dc] px-3.5 py-2.5">
+                                <p className="text-[10px] font-bold uppercase tracking-wider text-[#8a4f1b]">
+                                  {tpl.amountLabel}
+                                </p>
+                                <p className="mt-0.5 whitespace-nowrap text-base font-extrabold text-[#9a4d12]">
+                                  {formatPrice(paymentModalOrder.totalCents)}
+                                </p>
+                              </div>
+                              <div className="bg-[#fcfaf7] px-3.5 py-2.5">
+                                <p className="text-[10px] font-bold uppercase tracking-wider text-[#8a4f1b]">
+                                  {tpl.referenceLabel}
+                                </p>
+                                <p className="mt-0.5 font-mono text-sm font-bold text-[#2b1e18]">
+                                  {refValue}
+                                </p>
+                              </div>
+                            </div>
+
+                            <div className="rounded-lg border border-[#a7f3d0] bg-[#ecfdf5] px-3 py-2 text-xs text-[#065f46]">
+                              {tpl.deliveryBanner(refValue, shipCents)}
+                            </div>
+                          </div>
                         </div>
                       </div>
-                    </div>
-                  </div>
-                </div>
+                    </>
+                  );
+                })()}
               </div>
             </form>
           </div>

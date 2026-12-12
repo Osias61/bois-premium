@@ -87,6 +87,8 @@ export interface CartItem {
   weightKg?: number | null;
 }
 
+export type OrderLanguage = "fr" | "de" | "nb";
+
 export interface OrderCustomerDetails {
   customerName: string;
   customerEmail: string;
@@ -95,6 +97,8 @@ export interface OrderCustomerDetails {
   deliveryPostalCode: string;
   deliveryCity: string;
   deliveryNotes: string;
+  deliveryCountryCode?: string;
+  preferredLanguage?: OrderLanguage;
 }
 
 export interface OrderItem {
@@ -117,6 +121,9 @@ export interface Order {
   deliveryPostalCode: string;
   deliveryCity: string;
   deliveryNotes: string | null;
+  shippingCents?: number;
+  deliveryCountryCode?: string;
+  preferredLanguage?: OrderLanguage;
   totalCents: number;
   status: OrderStatus;
   stripeLinkSentAt: string | null;
@@ -148,6 +155,8 @@ export interface TrackedOrder {
   customerName: string;
   deliveryPostalCode: string;
   deliveryCity: string;
+  shippingCents?: number;
+  preferredLanguage?: OrderLanguage;
   totalCents: number;
   status: OrderStatus;
   stripeLinkSentAt: string | null;
