@@ -676,7 +676,7 @@ function SiteLayoutInner({ children }: { children: ReactNode }) {
                 </li>
                 <li className="flex items-start gap-2 text-sm">
                   <span aria-hidden="true">📍</span>
-                  <span>9 route du Beauregard, 1180 Rolle, Suisse</span>
+                  <span>1 Allée des Acacias, 42155 Saint-Léger-sur-Roanne, France</span>
                 </li>
               </ul>
               <p className="font-mono text-xs text-muted-foreground tabular-nums">
@@ -687,7 +687,10 @@ function SiteLayoutInner({ children }: { children: ReactNode }) {
 
           <div className="flex flex-col items-center justify-between gap-3 pt-6 text-sm text-muted-foreground sm:flex-row">
             <p>
-              © {new Date().getFullYear()} {t.footer.copyright}
+              © {new Date().getFullYear()} {t.footer.copyright}{" "}
+              <span className="text-xs text-muted-foreground/80">
+                • SIREN 514 665 629 • SIRET 514 665 629 00028
+              </span>
             </p>
             <p>{t.footer.deliveryFooterNote}</p>
           </div>

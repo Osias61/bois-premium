@@ -192,10 +192,10 @@ export function HomePage() {
       telephone: "+33 6 77 71 00 25",
       address: {
         "@type": "PostalAddress",
-        streetAddress: "9 route du Beauregard",
-        postalCode: "1180",
-        addressLocality: "Rolle",
-        addressCountry: "CH",
+        streetAddress: "1 Allée des Acacias",
+        postalCode: "42155",
+        addressLocality: "Saint-Léger-sur-Roanne",
+        addressCountry: "FR",
       },
       description: t.seo.homeDescription,
       areaServed: [

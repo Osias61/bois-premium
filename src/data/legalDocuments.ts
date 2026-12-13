@@ -29,7 +29,9 @@ export const LEGAL_ENTITY = {
   brandName: "Bois Premium",
   companyName: "Bois Premium",
   legalForm: "Commerce spécialisé de bois énergie",
-  address: "9 route du Beauregard, 1180 Rolle, Suisse",
+  siren: "514 665 629",
+  siret: "514 665 629 00028",
+  address: "1 Allée des Acacias, 42155 Saint-Léger-sur-Roanne, France",
   email: "contact@bois-premium.com",
   phone: "+33 6 77 71 00 25",
   siteUrl: "https://www.bois-premium.com",
@@ -48,7 +50,8 @@ const FR_DOCUMENTS: Record<LegalDocSlug, LegalDocument> = {
         title: "1. Éditeur du site",
         paragraphs: [
           `Le site ${LEGAL_ENTITY.siteUrl} est édité par ${LEGAL_ENTITY.brandName} (${LEGAL_ENTITY.legalForm}).`,
-          `Adresse : ${LEGAL_ENTITY.address}.`,
+          `Adresse du siège : ${LEGAL_ENTITY.address}.`,
+          `Identification : SIREN ${LEGAL_ENTITY.siren} • SIRET ${LEGAL_ENTITY.siret}.`,
           `E-mail : ${LEGAL_ENTITY.email} • Téléphone / WhatsApp : ${LEGAL_ENTITY.phone}.`,
         ],
       },
@@ -102,7 +105,7 @@ const FR_DOCUMENTS: Record<LegalDocSlug, LegalDocument> = {
         title: "4. Droit de rétractation et réclamations",
         paragraphs: [
           `Conformément à la réglementation en vigueur, le consommateur dispose d'un délai légal de 14 jours à compter de la réception de sa commande pour exercer son droit de rétractation, sous réserve que la palette demeure intacte et filmée (voir la Politique de retour).`,
-          `Pour toute demande, contactez notre service client à l'adresse ${LEGAL_ENTITY.email}.`,
+          `Pour toute demande, contactez notre service client à l'adresse ${LEGAL_ENTITY.email} (Bois Premium — ${LEGAL_ENTITY.address}, SIRET ${LEGAL_ENTITY.siret}).`,
         ],
       },
     ],
@@ -161,7 +164,7 @@ const FR_DOCUMENTS: Record<LegalDocSlug, LegalDocument> = {
       {
         title: "3. Vos droits",
         paragraphs: [
-          `Vous disposez d'un droit d'accès, de rectification, de portabilité et de suppression de vos données. Vous pouvez exercer vos droits à tout moment en écrivant à ${LEGAL_ENTITY.email}.`,
+          `Vous disposez d'un droit d'accès, de rectification, de portabilité et de suppression de vos données auprès de Bois Premium (${LEGAL_ENTITY.address}, SIREN ${LEGAL_ENTITY.siren}). Vous pouvez exercer vos droits à tout moment en écrivant à ${LEGAL_ENTITY.email}.`,
         ],
       },
     ],
@@ -240,7 +243,8 @@ const DE_DOCUMENTS: Record<LegalDocSlug, LegalDocument> = {
         title: "1. Betreiber der Website",
         paragraphs: [
           `Die Website ${LEGAL_ENTITY.siteUrl} wird betrieben von ${LEGAL_ENTITY.brandName} (Fachhandel für Energieholz).`,
-          `Adresse: ${LEGAL_ENTITY.address}.`,
+          `Unternehmenssitz: ${LEGAL_ENTITY.address}.`,
+          `Unternehmensregister: SIREN ${LEGAL_ENTITY.siren} • SIRET ${LEGAL_ENTITY.siret}.`,
           `E-Mail: ${LEGAL_ENTITY.email} • Telefon / WhatsApp: ${LEGAL_ENTITY.phone}.`,
         ],
       },
@@ -294,7 +298,7 @@ const DE_DOCUMENTS: Record<LegalDocSlug, LegalDocument> = {
         title: "4. Widerrufsrecht und Reklamationen",
         paragraphs: [
           "Verbraucher haben ein gesetzliches 14-tägiges Widerrufsrecht ab Erhalt der Ware, sofern die Palette unversehrt und original foliert bleibt (siehe Rückgaberichtlinie).",
-          `Bei Fragen wenden Sie sich bitte an unseren Kundenservice unter ${LEGAL_ENTITY.email}.`,
+          `Bei Fragen wenden Sie sich bitte an unseren Kundenservice unter ${LEGAL_ENTITY.email} (Bois Premium, ${LEGAL_ENTITY.address}, SIRET ${LEGAL_ENTITY.siret}).`,
         ],
       },
     ],
@@ -353,7 +357,7 @@ const DE_DOCUMENTS: Record<LegalDocSlug, LegalDocument> = {
       {
         title: "3. Ihre Rechte",
         paragraphs: [
-          `Sie haben jederzeit das Recht auf Auskunft, Berichtigung, Übertragbarkeit und Löschung Ihrer Daten. Kontaktieren Sie uns hierfür unter ${LEGAL_ENTITY.email}.`,
+          `Sie haben jederzeit das Recht auf Auskunft, Berichtigung, Übertragbarkeit und Löschung Ihrer Daten gegenüber Bois Premium (${LEGAL_ENTITY.address}, SIREN ${LEGAL_ENTITY.siren}). Kontaktieren Sie uns hierfür unter ${LEGAL_ENTITY.email}.`,
         ],
       },
     ],
@@ -432,7 +436,8 @@ const NB_DOCUMENTS: Record<LegalDocSlug, LegalDocument> = {
         title: "1. Utgiver av nettstedet",
         paragraphs: [
           `Nettstedet ${LEGAL_ENTITY.siteUrl} drives av ${LEGAL_ENTITY.brandName} (spesialist på trebrensel og ved).`,
-          `Adresse: ${LEGAL_ENTITY.address}.`,
+          `Forretningsadresse: ${LEGAL_ENTITY.address}.`,
+          `Foretaksregistrering: SIREN ${LEGAL_ENTITY.siren} • SIRET ${LEGAL_ENTITY.siret}.`,
           `E-post: ${LEGAL_ENTITY.email} • Telefon / WhatsApp: ${LEGAL_ENTITY.phone}.`,
         ],
       },
@@ -486,7 +491,7 @@ const NB_DOCUMENTS: Record<LegalDocSlug, LegalDocument> = {
         title: "4. Angrerett og reklamasjon",
         paragraphs: [
           "Forbrukere har 14 dagers lovfestet angrerett fra varen mottas, forutsatt at pallen er intakt og originalemballert (se Retur- og refusjonspolicy).",
-          `Kontakt kundeservice på ${LEGAL_ENTITY.email} ved eventuelle henvendelser.`,
+          `Kontakt kundeservice på ${LEGAL_ENTITY.email} (Bois Premium, ${LEGAL_ENTITY.address}, SIRET ${LEGAL_ENTITY.siret}) ved eventuelle henvendelser.`,
         ],
       },
     ],
@@ -545,7 +550,7 @@ const NB_DOCUMENTS: Record<LegalDocSlug, LegalDocument> = {
       {
         title: "3. Dine rettigheter",
         paragraphs: [
-          `Du har rett til innsyn, retting, dataportabilitet og sletting av opplysninger når som helst ved å kontakte ${LEGAL_ENTITY.email}.`,
+          `Du har rett til innsyn, retting, dataportabilitet og sletting av opplysninger hos Bois Premium (${LEGAL_ENTITY.address}, SIREN ${LEGAL_ENTITY.siren}) når som helst ved å kontakte ${LEGAL_ENTITY.email}.`,
         ],
       },
     ],

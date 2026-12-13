@@ -72,7 +72,7 @@ export function OrderConfirmedPage() {
               </span>
 
               <h1 className="mt-4 break-words font-serif text-2xl font-extrabold tracking-tight text-[#fff8f3] sm:text-3xl">
-                🎉 {t.cart.confirmedTitle}
+                {t.cart.confirmedTitle}
                 {state.customerName ? `, ${state.customerName}` : ""} !
               </h1>
 
