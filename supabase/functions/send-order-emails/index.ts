@@ -655,7 +655,6 @@ function buildPaymentInstructionsHtml(
 
   const bankRows = [
     { label: copy.labelAccountHolder, valueHtml: escapeHtml(bank.accountHolder.trim()) },
-    { label: copy.labelBankName, valueHtml: escapeHtml(bank.bankName.trim()) },
     {
       label: copy.labelIban,
       valueHtml: `<span style="font-family:monospace;">${escapeHtml(bank.iban.trim())}</span>`,
@@ -707,7 +706,6 @@ function buildPaymentInstructionsHtml(
     copy.paymentTextBankIntro,
     "",
     `- ${copy.paymentTextHolder} : ${bank.accountHolder.trim()}`,
-    `- ${copy.paymentTextBank} : ${bank.bankName.trim()}`,
     `- IBAN : ${bank.iban.trim()}`,
     `- BIC / SWIFT : ${bank.bic.trim()}`,
     `- ${copy.paymentTextAmount} : ${formatEur(order.total_cents)}`,
@@ -930,12 +928,11 @@ Deno.serve(async (req) => {
       if (
         !bank?.accountHolder?.trim() ||
         !bank?.iban?.trim() ||
-        !bank?.bic?.trim() ||
-        !bank?.bankName?.trim()
+        !bank?.bic?.trim()
       ) {
         return new Response(
           JSON.stringify({
-            error: "Veuillez renseigner le titulaire, l'IBAN, le BIC/SWIFT et la banque.",
+            error: "Veuillez renseigner le titulaire, l'IBAN et le BIC/SWIFT.",
           }),
           { status: 400, headers: { ...corsHeaders, "Content-Type": "application/json" } },
         );

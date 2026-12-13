@@ -30,7 +30,6 @@ interface PaymentTemplateMeta {
   badge: string;
   intro: (customerName: string, orderNumber: string) => string;
   holderLabel: string;
-  bankLabel: string;
   ibanLabel: string;
   bicLabel: string;
   amountLabel: string;
@@ -49,7 +48,6 @@ const PAYMENT_TEMPLATES: Record<OrderLanguage, PaymentTemplateMeta> = {
     intro: (name, num) =>
       `Bonjour ${name}, voici les coordonnées bancaires pour régler votre commande ${num} :`,
     holderLabel: "Titulaire du compte",
-    bankLabel: "Nom de la banque",
     ibanLabel: "IBAN",
     bicLabel: "BIC / SWIFT",
     amountLabel: "Montant exact à régler",
@@ -69,7 +67,6 @@ const PAYMENT_TEMPLATES: Record<OrderLanguage, PaymentTemplateMeta> = {
     intro: (name, num) =>
       `Hallo ${name}, hier sind unsere Bankdaten zur Begleichung Ihrer Bestellung ${num}:`,
     holderLabel: "Kontoinhaber",
-    bankLabel: "Name der Bank",
     ibanLabel: "IBAN",
     bicLabel: "BIC / SWIFT",
     amountLabel: "Exakter Zahlungsbetrag",
@@ -89,7 +86,6 @@ const PAYMENT_TEMPLATES: Record<OrderLanguage, PaymentTemplateMeta> = {
     intro: (name, num) =>
       `Hei ${name}, her er bankopplysningene for å betale bestillingen din ${num}:`,
     holderLabel: "Kontoinnehaver",
-    bankLabel: "Banknavn",
     ibanLabel: "IBAN",
     bicLabel: "BIC / SWIFT",
     amountLabel: "Nøyaktig beløp å betale",
@@ -114,16 +110,15 @@ function inferOrderTemplateLanguage(order: Order): OrderLanguage {
 function loadSavedBankDetails(): Omit<BankPaymentDetails, "paymentReference"> {
   try {
     const raw = localStorage.getItem(BANK_STORAGE_KEY);
-    if (!raw) return { accountHolder: "", iban: "", bic: "", bankName: "" };
+    if (!raw) return { accountHolder: "", iban: "", bic: "" };
     const parsed = JSON.parse(raw) as Partial<BankPaymentDetails>;
     return {
       accountHolder: parsed.accountHolder ?? "",
       iban: parsed.iban ?? "",
       bic: parsed.bic ?? "",
-      bankName: parsed.bankName ?? "",
     };
   } catch {
-    return { accountHolder: "", iban: "", bic: "", bankName: "" };
+    return { accountHolder: "", iban: "", bic: "" };
   }
 }
 
@@ -205,11 +200,10 @@ export function AdminOrdersPage() {
     if (
       !bankDetails.accountHolder.trim() ||
       !bankDetails.iban.trim() ||
-      !bankDetails.bic.trim() ||
-      !bankDetails.bankName.trim()
+      !bankDetails.bic.trim()
     ) {
       setBankError(
-        "Veuillez remplir le titulaire du compte, l'IBAN, le BIC / SWIFT et le nom de la banque.",
+        "Veuillez remplir le titulaire du compte, l'IBAN et le BIC / SWIFT.",
       );
       return;
     }
@@ -224,7 +218,6 @@ export function AdminOrdersPage() {
             accountHolder: bankDetails.accountHolder.trim(),
             iban: bankDetails.iban.trim(),
             bic: bankDetails.bic.trim(),
-            bankName: bankDetails.bankName.trim(),
           }),
         );
       } catch {
@@ -511,17 +504,6 @@ export function AdminOrdersPage() {
                   />
                 </FormField>
 
-                <FormField id="bankName" label="Nom de la banque" required>
-                  <Input
-                    id="bankName"
-                    value={bankDetails.bankName}
-                    onChange={(e) =>
-                      setBankDetails((prev) => ({ ...prev, bankName: e.target.value }))
-                    }
-                    placeholder="Ex. Crédit Agricole / Qonto"
-                  />
-                </FormField>
-
                 <FormField id="iban" label="IBAN" required>
                   <Input
                     id="iban"
@@ -630,21 +612,13 @@ export function AdminOrdersPage() {
                               </div>
                               <div className="border-b border-[#efe7dc] bg-[#fcfaf7] px-3.5 py-2.5">
                                 <p className="text-[10px] font-bold uppercase tracking-wider text-[#8a4f1b]">
-                                  {tpl.bankLabel}
-                                </p>
-                                <p className="mt-0.5 break-words text-sm font-bold text-[#2b1e18]">
-                                  {bankDetails.bankName || "—"}
-                                </p>
-                              </div>
-                              <div className="border-b border-[#efe7dc] px-3.5 py-2.5">
-                                <p className="text-[10px] font-bold uppercase tracking-wider text-[#8a4f1b]">
                                   {tpl.ibanLabel}
                                 </p>
                                 <p className="mt-0.5 break-all font-mono text-sm font-bold text-[#2b1e18]">
                                   {bankDetails.iban || "—"}
                                 </p>
                               </div>
-                              <div className="border-b border-[#efe7dc] bg-[#fcfaf7] px-3.5 py-2.5">
+                              <div className="border-b border-[#efe7dc] px-3.5 py-2.5">
                                 <p className="text-[10px] font-bold uppercase tracking-wider text-[#8a4f1b]">
                                   {tpl.bicLabel}
                                 </p>
@@ -652,7 +626,7 @@ export function AdminOrdersPage() {
                                   {bankDetails.bic || "—"}
                                 </p>
                               </div>
-                              <div className="border-b border-[#efe7dc] px-3.5 py-2.5">
+                              <div className="border-b border-[#efe7dc] bg-[#fcfaf7] px-3.5 py-2.5">
                                 <p className="text-[10px] font-bold uppercase tracking-wider text-[#8a4f1b]">
                                   {tpl.amountLabel}
                                 </p>
@@ -660,7 +634,7 @@ export function AdminOrdersPage() {
                                   {formatPrice(paymentModalOrder.totalCents)}
                                 </p>
                               </div>
-                              <div className="bg-[#fcfaf7] px-3.5 py-2.5">
+                              <div className="px-3.5 py-2.5">
                                 <p className="text-[10px] font-bold uppercase tracking-wider text-[#8a4f1b]">
                                   {tpl.referenceLabel}
                                 </p>

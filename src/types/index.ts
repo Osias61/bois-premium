@@ -195,6 +195,6 @@ export interface BankPaymentDetails {
   accountHolder: string;
   iban: string;
   bic: string;
-  bankName: string;
+  bankName?: string;
   paymentReference?: string;
 }
