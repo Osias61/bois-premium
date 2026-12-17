@@ -24,10 +24,10 @@ export function CategoryCatalogPage() {
   const { t } = useLanguage();
 
   const normalizedSlug: CategorySlug | null =
-    category === "bois-compresse"
-      ? "bois-compresse"
-      : category === "bois-chauffage"
-        ? "bois-chauffage"
+    !category || category === "bois-chauffage"
+      ? "bois-chauffage"
+      : category === "bois-compresse"
+        ? "bois-compresse"
         : null;
 
   const [products, setProducts] = useState<Product[]>([]);

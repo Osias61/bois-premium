@@ -1,5 +1,6 @@
 import { lazy, Suspense, useEffect } from "react";
-import { BrowserRouter, Navigate, Outlet, Route, Routes } from "react-router-dom";
+import { BrowserRouter, Link, Outlet, Route, Routes } from "react-router-dom";
+import { SeoHead } from "@/components/seo/SeoHead";
 import { AuthProvider } from "@/context/AuthContext";
 import { CartProvider } from "@/context/CartContext";
 import { CookieConsentProvider } from "@/context/CookieConsentContext";
@@ -86,6 +87,40 @@ function PublicShell() {
   );
 }
 
+function NotFoundPage() {
+  const { language, t } = useLanguage();
+  const title =
+    language === "de"
+      ? "Seite nicht gefunden"
+      : language === "nb"
+        ? "Siden ble ikke funnet"
+        : "Page introuvable";
+  const desc =
+    language === "de"
+      ? "Die angeforderte Seite existiert nicht oder wurde verschoben."
+      : language === "nb"
+        ? "Siden du leter etter finnes ikke eller har blitt flyttet."
+        : "La page demandée n'existe pas ou a été déplacée.";
+  return (
+    <SiteLayout>
+      <SeoHead title={`${title} | Bois Premium`} description={desc} noIndex />
+      <div className="mx-auto flex min-h-[55vh] max-w-xl flex-col items-center justify-center px-4 py-16 text-center">
+        <p className="font-mono text-sm font-bold text-primary">404</p>
+        <h1 className="mt-2 font-serif text-3xl font-bold text-wood">{title}</h1>
+        <p className="mt-3 text-sm text-muted-foreground">{desc}</p>
+        <div className="mt-6 flex flex-wrap justify-center gap-3">
+          <Link
+            to="/"
+            className="inline-flex h-11 items-center justify-center rounded-full bg-primary px-6 text-sm font-bold text-primary-foreground btn-glow"
+          >
+            {t.cart.backHome}
+          </Link>
+        </div>
+      </div>
+    </SiteLayout>
+  );
+}
+
 function LocalizedRouter() {
   const { routeBasename } = useLanguage();
   return (
@@ -93,10 +128,7 @@ function LocalizedRouter() {
       <Routes>
         <Route element={<PublicShell />}>
           <Route path="/" element={<HomePage />} />
-          <Route
-            path="/catalogue"
-            element={<Navigate to="/catalogue/bois-chauffage" replace />}
-          />
+          <Route path="/catalogue" element={<CategoryCatalogPage />} />
           <Route path="/catalogue/:category" element={<CategoryCatalogPage />} />
           <Route path="/produit/:slug" element={<ProductDetailPage />} />
           <Route path="/panier" element={<CartPage />} />
@@ -169,7 +201,7 @@ function LocalizedRouter() {
           }
         />
 
-        <Route path="*" element={<Navigate to="/" replace />} />
+        <Route path="*" element={<NotFoundPage />} />
       </Routes>
       <CookieBanner />
     </BrowserRouter>

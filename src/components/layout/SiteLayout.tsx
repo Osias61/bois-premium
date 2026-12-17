@@ -273,6 +273,7 @@ function SiteLayoutInner({ children }: { children: ReactNode }) {
             <div className="flex shrink-0 items-center gap-1.5 sm:gap-2">
               <Link
                 to="/compte"
+                rel="nofollow"
                 onMouseEnter={() => prefetchRoute("/compte")}
                 onFocus={() => prefetchRoute("/compte")}
                 title={
@@ -309,6 +310,7 @@ function SiteLayoutInner({ children }: { children: ReactNode }) {
 
               <Link
                 to="/panier"
+                rel="nofollow"
                 onMouseEnter={() => prefetchRoute("/panier")}
                 onFocus={() => prefetchRoute("/panier")}
                 title={t.nav.cart}
@@ -518,6 +520,7 @@ function SiteLayoutInner({ children }: { children: ReactNode }) {
 
               <Link
                 to="/compte"
+                rel="nofollow"
                 onClick={() => setMobileMenuOpen(false)}
                 className="inline-flex min-h-[44px] items-center gap-2.5 rounded-xl px-3.5 py-2 text-sm font-semibold text-foreground hover:bg-secondary"
               >
@@ -527,6 +530,7 @@ function SiteLayoutInner({ children }: { children: ReactNode }) {
 
               <Link
                 to="/panier"
+                rel="nofollow"
                 onClick={() => setMobileMenuOpen(false)}
                 className="inline-flex min-h-[44px] items-center gap-2.5 rounded-xl px-3.5 py-2 text-sm font-semibold text-primary hover:bg-secondary"
               >
@@ -614,7 +618,7 @@ function SiteLayoutInner({ children }: { children: ReactNode }) {
                   </Link>
                 </li>
                 <li>
-                  <Link to="/compte" className="transition-colors hover:text-primary">
+                  <Link to="/compte" rel="nofollow" className="transition-colors hover:text-primary">
                     {t.nav.account}
                   </Link>
                 </li>
