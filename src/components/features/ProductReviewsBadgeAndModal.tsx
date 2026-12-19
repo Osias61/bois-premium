@@ -24,7 +24,6 @@ const MODAL_UI: Record<
     prevPage: string;
     nextPage: string;
     pageLabel: string;
-    illustrativeNote: string;
   }
 > = {
   fr: {
@@ -37,7 +36,6 @@ const MODAL_UI: Record<
     prevPage: "Page précédente",
     nextPage: "Page suivante",
     pageLabel: "Page",
-    illustrativeNote: "Exemples d'avis clients présentés à titre illustratif.",
   },
   de: {
     reviewsWord: "Bewertungen",
@@ -49,7 +47,6 @@ const MODAL_UI: Record<
     prevPage: "Vorherige Seite",
     nextPage: "Nächste Seite",
     pageLabel: "Seite",
-    illustrativeNote: "Beispielhafte Kundenbewertungen zur Veranschaulichung.",
   },
   nb: {
     reviewsWord: "anmeldelser",
@@ -61,7 +58,6 @@ const MODAL_UI: Record<
     prevPage: "Forrige side",
     nextPage: "Neste side",
     pageLabel: "Side",
-    illustrativeNote: "Eksempler på kundeanmeldelser til illustrasjon.",
   },
 };
 
@@ -289,10 +285,6 @@ function ProductReviewsModal({
               </article>
             ))}
           </div>
-
-          <p className="pt-1 text-center text-[11px] text-muted-foreground">
-            {ui.illustrativeNote}
-          </p>
         </div>
 
         {/* Barre de pagination (Pages 1 à 5) */}
