@@ -208,13 +208,13 @@ export function FirewoodCustomizer({
           type="button"
           variant="outline"
           onClick={handleOpen}
-          className="h-auto min-h-[46px] w-full justify-between gap-3 rounded-xl border-2 border-primary/35 bg-card px-4 py-2.5 text-left hover:border-primary hover:bg-primary/5"
+          className="h-auto min-h-[46px] w-full flex-wrap justify-between gap-2 whitespace-normal rounded-xl border-2 border-primary/35 bg-card px-3.5 py-2.5 text-left hover:border-primary hover:bg-primary/5 sm:px-4"
         >
-          <span className="inline-flex items-center gap-2 text-sm font-bold text-foreground">
+          <span className="inline-flex min-w-0 items-center gap-2 text-sm font-bold text-foreground">
             <SlidersHorizontal className="h-4 w-4 shrink-0 text-primary" aria-hidden="true" />
             <span>{t.product.customizerTitle}</span>
           </span>
-          <span className="rounded-full bg-primary/10 px-2.5 py-0.5 font-mono text-xs font-bold text-primary">
+          <span className="shrink-0 rounded-full bg-primary/10 px-2.5 py-0.5 font-mono text-xs font-bold text-primary">
             {currentSummaryParts.join(" • ")}
           </span>
         </Button>
@@ -223,14 +223,14 @@ export function FirewoodCustomizer({
       {isOpen &&
         createPortal(
           <div
-            className="fixed inset-0 z-[100] flex items-center justify-center bg-black/50 p-4 backdrop-blur-xs"
+            className="fixed inset-0 z-[100] flex items-center justify-center bg-black/50 p-3 backdrop-blur-xs sm:p-4"
             onClick={() => setIsOpen(false)}
           >
             <div
               role="dialog"
               aria-modal="true"
               aria-labelledby="firewood-customizer-title"
-              className="w-full max-w-md rounded-2xl border border-border bg-card p-4 shadow-2xl sm:p-5"
+              className="flex max-h-[88vh] w-full max-w-lg flex-col overflow-hidden rounded-2xl border border-border bg-card p-4 shadow-2xl sm:p-5"
               onClick={(e) => e.stopPropagation()}
             >
               <div className="flex items-start justify-between gap-3">
@@ -256,7 +256,7 @@ export function FirewoodCustomizer({
                 </button>
               </div>
 
-              <div className="mt-3 max-h-[55vh] space-y-3 overflow-y-auto pr-1">
+              <div className="mt-3 min-h-0 flex-1 space-y-3 overflow-y-auto pr-1">
               {essences.length > 1 && (
                 <div>
                   <p className="mb-1.5 text-xs font-semibold uppercase tracking-wide text-muted-foreground">
@@ -370,13 +370,13 @@ export function FirewoodCustomizer({
               )}
             </div>
 
-            <div className="mt-5 flex flex-col gap-3 border-t border-border pt-4 sm:flex-row sm:items-center sm:justify-between">
-              <div>
-                <p className="line-clamp-1 text-xs font-semibold text-muted-foreground">
+            <div className="mt-4 flex flex-col gap-3 border-t border-border pt-4 sm:flex-row sm:items-center sm:justify-between">
+              <div className="min-w-0 flex-1">
+                <p className="truncate text-xs font-semibold text-muted-foreground">
                   {draftLocalized.name}
                 </p>
-                <div className="mt-0.5 flex items-baseline gap-2">
-                  <span className="font-mono text-2xl font-extrabold text-foreground tabular-nums">
+                <div className="mt-0.5 flex flex-wrap items-baseline gap-2">
+                  <span className="font-mono text-xl font-extrabold text-foreground tabular-nums sm:text-2xl">
                     {formatPrice(draftProduct.priceCents)}
                   </span>
                   {draftProduct.compareAtPriceCents &&
@@ -391,12 +391,12 @@ export function FirewoodCustomizer({
                 </div>
               </div>
 
-              <div className="flex items-center gap-2">
+              <div className="flex shrink-0 items-center justify-end gap-2">
                 <Button
                   type="button"
                   variant="ghost"
                   onClick={() => setIsOpen(false)}
-                  className="min-h-[44px]"
+                  className="min-h-[42px]"
                 >
                   {t.product.customizerCancel}
                 </Button>
@@ -404,7 +404,7 @@ export function FirewoodCustomizer({
                   type="button"
                   variant="primary"
                   onClick={handleValidate}
-                  className="min-h-[44px] flex-1 sm:flex-initial"
+                  className="min-h-[42px]"
                 >
                   <Check className="h-4 w-4" aria-hidden="true" />
                   <span>{t.product.customizerValidate}</span>

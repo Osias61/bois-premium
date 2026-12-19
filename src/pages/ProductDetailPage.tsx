@@ -322,7 +322,7 @@ export function ProductDetailPage() {
         ) : (
           <>
             <div className="mt-5 grid gap-8 lg:grid-cols-2 lg:grid-rows-[auto_1fr] lg:items-start lg:gap-x-10 lg:gap-y-8">
-              <div className="space-y-3 lg:col-start-1 lg:row-start-1">
+              <div className="min-w-0 space-y-3 lg:col-start-1 lg:row-start-1">
               <Card className="overflow-hidden border-2 border-primary/20 shadow-lg">
                 <div className="relative aspect-[4/3] bg-[#FAF7F2]">
                   <img
@@ -385,7 +385,7 @@ export function ProductDetailPage() {
               )}
             </div>
 
-            <div className="lg:col-start-2 lg:row-start-1 lg:row-span-2 lg:sticky lg:top-24">
+            <div className="min-w-0 lg:col-start-2 lg:row-start-1 lg:row-span-2 lg:sticky lg:top-24">
               <div className="flex flex-wrap items-center gap-2">
                 <Badge variant="secondary">{localized.category}</Badge>
                 <Badge variant="success">{localized.availability}</Badge>
@@ -544,7 +544,7 @@ export function ProductDetailPage() {
               </div>
             </div>
 
-              <div className="space-y-8 lg:col-start-1 lg:row-start-2">
+              <div className="min-w-0 space-y-8 lg:col-start-1 lg:row-start-2">
                 <div>
                   <h2 className="text-xl font-bold text-foreground">
                     {t.product.specsTitle}
