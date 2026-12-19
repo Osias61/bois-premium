@@ -126,6 +126,11 @@ export interface TranslationDictionary {
     saveLabel: string;
     limitedSeasonalStock: string;
     dispatch48h: string;
+    customizerTitle: string;
+    customizerHint: string;
+    customizerEssence: string;
+    customizerLength: string;
+    customizerVolume: string;
     deliveryLine: string;
     stripeLine: string;
     stockCountLine: string;
@@ -479,6 +484,11 @@ const fr: TranslationDictionary = {
     saveLabel: "Économisez",
     limitedSeasonalStock: "Stock disponible — quantités limitées",
     dispatch48h: "Livraison 3–5 jours",
+    customizerTitle: "Personnalisez votre palette",
+    customizerHint: "Prix actualisé automatiquement selon les formats disponibles",
+    customizerEssence: "Essence",
+    customizerLength: "Longueur de bûche",
+    customizerVolume: "Volume",
     deliveryLine:
       "Livraison offerte en palette filmée (Suisse, France, Belgique, Allemagne, Norvège) sous 3 à 5 jours ouvrés",
     stripeLine: "Paiement 100 % sécurisé après validation de commande",
@@ -930,6 +940,11 @@ const de: TranslationDictionary = {
     saveLabel: "Sie sparen",
     limitedSeasonalStock: "Auf Lager — begrenzter Saisonbestand",
     dispatch48h: "Lieferung 3–5 Tage",
+    customizerTitle: "Palette konfigurieren",
+    customizerHint: "Preis wird automatisch nach verfügbaren Formaten aktualisiert",
+    customizerEssence: "Holzart",
+    customizerLength: "Scheitlänge",
+    customizerVolume: "Volumen",
     deliveryLine:
       "Kostenlose Palettenlieferung (Schweiz, Frankreich, Belgien, Deutschland, Norwegen) in 3–5 Werktagen",
     stripeLine: "100 % sichere Zahlung nach Bestellprüfung",
@@ -1376,6 +1391,11 @@ const nb: TranslationDictionary = {
     saveLabel: "Du sparer",
     limitedSeasonalStock: "På lager — begrenset sesonglager",
     dispatch48h: "Levering 3–5 dager",
+    customizerTitle: "Tilpass pallen din",
+    customizerHint: "Prisen oppdateres automatisk etter tilgjengelige formater",
+    customizerEssence: "Tresort",
+    customizerLength: "Vedlengde",
+    customizerVolume: "Volum",
     deliveryLine:
       "Gratis pallelevering (Sveits, Frankrike, Belgia, Tyskland, Norge) på 3–5 virkedager",
     stripeLine: "100 % trygg betaling etter bestillingsbekreftelse",

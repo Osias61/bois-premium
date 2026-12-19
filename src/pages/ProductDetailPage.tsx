@@ -12,6 +12,7 @@ import {
   Truck,
 } from "lucide-react";
 import { ProductRatingPill } from "@/components/features/ProductReviewsBadgeAndModal";
+import { FirewoodCustomizer } from "@/components/features/FirewoodCustomizer";
 import {
   PackagingSelector,
   type PackagingSelection,
@@ -50,6 +51,7 @@ export function ProductDetailPage() {
   const { showToast } = useToast();
 
   const [product, setProduct] = useState<Product | null>(null);
+  const [firewoodCatalog, setFirewoodCatalog] = useState<Product[]>([]);
   const [similarProducts, setSimilarProducts] = useState<Product[]>([]);
   const [isLoading, setIsLoading] = useState(true);
   const [error, setError] = useState<string | null>(null);
@@ -81,6 +83,7 @@ export function ProductDetailPage() {
         const categoryList = isComp
           ? await fetchPublicCompressedProducts()
           : await fetchPublicFirewoodProducts();
+        setFirewoodCatalog(isComp ? [] : categoryList);
         setSimilarProducts(
           categoryList.filter((item) => item.id !== data.id).slice(0, 3),
         );
@@ -95,8 +98,25 @@ export function ProductDetailPage() {
   }, [slug]);
 
   useEffect(() => {
+    if (product?.slug === slug) return;
     loadProduct();
-  }, [loadProduct]);
+  }, [slug, product?.slug, loadProduct]);
+
+  const handleSelectFirewoodProduct = useCallback(
+    (next: Product) => {
+      if (next.id === product?.id) return;
+      setProduct(next);
+      setActiveImageUrl(null);
+      setQuantity(1);
+      setJustAdded(false);
+      setPackagingSelection(null);
+      setSimilarProducts(
+        firewoodCatalog.filter((item) => item.id !== next.id).slice(0, 3),
+      );
+      navigate(`/produit/${next.slug}`, { replace: true });
+    },
+    [product?.id, firewoodCatalog, navigate],
+  );
 
   const localized = product ? localizeProductDisplay(product, language) : null;
 
@@ -424,21 +444,12 @@ export function ProductDetailPage() {
                 </span>
               </div>
 
-              {product.stock > 0 && (
-                <div className="mt-4 rounded-xl border border-amber-300/70 bg-amber-50/75 p-3.5 text-xs">
-                  <div className="flex items-center justify-between gap-2 font-bold text-wood">
-                    <span>{t.product.limitedSeasonalStock}</span>
-                    <span className="text-primary">{t.product.dispatch48h}</span>
-                  </div>
-                  <div className="mt-2 h-2 w-full overflow-hidden rounded-full bg-amber-200/80">
-                    <div
-                      className="h-full rounded-full bg-gradient-to-r from-wood via-primary to-amber-500 transition-all duration-500"
-                      style={{
-                        width: `${Math.min(100, Math.max(15, Math.round((product.stock / 35) * 100)))}%`,
-                      }}
-                    />
-                  </div>
-                </div>
+              {!isCompressed && firewoodCatalog.length > 1 && (
+                <FirewoodCustomizer
+                  currentProduct={product}
+                  catalog={firewoodCatalog}
+                  onSelectProduct={handleSelectFirewoodProduct}
+                />
               )}
 
               <p className="mt-4 text-base leading-relaxed text-muted-foreground sm:text-lg">
