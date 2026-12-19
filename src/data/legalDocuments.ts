@@ -83,7 +83,7 @@ const FR_DOCUMENTS: Record<LegalDocSlug, LegalDocument> = {
         title: "1. Produits et prix",
         paragraphs: [
           "Bois Premium commercialise des palettes de bois de chauffage sec prêt à brûler (mélange de feuillus durs et hêtre 100 %) ainsi que du bois compressé haute densité (bûches de jour, briquettes 100 % chêne, bûches de nuit).",
-          "Les prix sont affichés en euros TTC. Sauf mention contraire, la livraison est offerte en Suisse, France, Belgique, Allemagne et Norvège.",
+          "Les prix sont affichés en francs suisses (CHF) TTC. Sauf mention contraire, la livraison est offerte en Suisse, France, Belgique, Allemagne et Norvège.",
         ],
       },
       {
@@ -276,7 +276,7 @@ const DE_DOCUMENTS: Record<LegalDocSlug, LegalDocument> = {
         title: "1. Produkte und Preise",
         paragraphs: [
           "Bois Premium vertreibt ofenfertige Brennholzpaletten (Hartholz-Mix und 100 % Buche) sowie hochverdichtetes Pressholz (Tag-Holzbriketts, 100 % Eichen-Briketts, Nacht-Holzbriketts).",
-          "Alle Preise verstehen sich in Euro inkl. gesetzlicher MwSt. Sofern nicht anders angegeben, ist die Lieferung in der Schweiz, Frankreich, Belgien, Deutschland und Norwegen kostenlos.",
+          "Alle Preise verstehen sich in Schweizer Franken (CHF) inkl. gesetzlicher MwSt. Sofern nicht anders angegeben, ist die Lieferung in der Schweiz, Frankreich, Belgien, Deutschland und Norwegen kostenlos.",
         ],
       },
       {
@@ -469,7 +469,7 @@ const NB_DOCUMENTS: Record<LegalDocSlug, LegalDocument> = {
         title: "1. Produkter og priser",
         paragraphs: [
           "Bois Premium selger tørre, fyringsklare vedpaller (blandet løvved og 100 % bøk) samt høykomprimerte trebriketter (dagved, 100 % eikebriketter og nattbriketter).",
-          "Prisene oppgis i euro inkludert avgifter. Med mindre annet er oppgitt er levering gratis til Sveits, Frankrike, Belgia, Tyskland og Norge.",
+          "Prisene oppgis i sveitsiske franc (CHF) inkludert avgifter. Med mindre annet er oppgitt er levering gratis til Sveits, Frankrike, Belgia, Tyskland og Norge.",
         ],
       },
       {

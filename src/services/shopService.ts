@@ -869,7 +869,7 @@ export async function createCustomerOrder(
       orderId: result.order_id,
       orderNumber: result.order_number,
       shippingCents:
-        result.shipping_cents ?? (FREE_DELIVERY_COUNTRY_CODES.has(countryCode) ? 0 : 2000),
+        result.shipping_cents ?? (FREE_DELIVERY_COUNTRY_CODES.has(countryCode) ? 0 : 1900),
       totalCents: result.total_cents,
       preferredLanguage: result.preferred_language ?? preferredLanguage,
       status: result.status,
@@ -885,7 +885,7 @@ export async function createCustomerOrder(
     .slice(0, 5)
     .toUpperCase()}`;
 
-  const shippingCents = FREE_DELIVERY_COUNTRY_CODES.has(countryCode) ? 0 : 2000;
+  const shippingCents = FREE_DELIVERY_COUNTRY_CODES.has(countryCode) ? 0 : 1900;
   let subtotalCentsTotal = 0;
   const orderItems: OrderItem[] = [];
 
@@ -972,16 +972,16 @@ export async function createCustomerOrder(
   const linesSummary = orderItems
     .map(
       (i) =>
-        `- ${i.quantity} x ${i.productName} (${(i.subtotalCents / 100).toFixed(2)} €)`,
+        `- ${i.quantity} x ${i.productName} (${(i.subtotalCents / 100).toFixed(2)} CHF)`,
     )
     .join("\n");
 
   const shippingLabelFr =
-    shippingCents === 0 ? "Offerte (0,00 €)" : `${(shippingCents / 100).toFixed(2)} €`;
+    shippingCents === 0 ? "Offerte (0,00 CHF)" : `${(shippingCents / 100).toFixed(2)} CHF`;
   const shippingLabelDe =
-    shippingCents === 0 ? "Kostenlos (0,00 €)" : `${(shippingCents / 100).toFixed(2)} €`;
+    shippingCents === 0 ? "Kostenlos (0,00 CHF)" : `${(shippingCents / 100).toFixed(2)} CHF`;
   const shippingLabelNb =
-    shippingCents === 0 ? "Gratis (0,00 €)" : `${(shippingCents / 100).toFixed(2)} €`;
+    shippingCents === 0 ? "Gratis (0,00 CHF)" : `${(shippingCents / 100).toFixed(2)} CHF`;
 
   const customerSubject =
     preferredLanguage === "de"
@@ -992,10 +992,10 @@ export async function createCustomerOrder(
 
   const customerBody =
     preferredLanguage === "de"
-      ? `Hallo ${newOrder.customerName},\n\nvielen Dank für Ihre Bestellung bei Bois Premium!\n\nBestellnummer: ${orderNumber}\n\nArtikel:\n${linesSummary}\n\nLieferung: ${shippingLabelDe}\nGesamtbetrag: ${(totalCents / 100).toFixed(2)} €\n\nLieferadresse:\n${newOrder.deliveryAddress}\n${newOrder.deliveryPostalCode} ${newOrder.deliveryCity}\nTelefon: ${newOrder.customerPhone}\n\nWir senden Ihnen in Kürze die Zahlungsinformationen per E-Mail.`
+      ? `Hallo ${newOrder.customerName},\n\nvielen Dank für Ihre Bestellung bei Bois Premium!\n\nBestellnummer: ${orderNumber}\n\nArtikel:\n${linesSummary}\n\nLieferung: ${shippingLabelDe}\nGesamtbetrag: ${(totalCents / 100).toFixed(2)} CHF\n\nLieferadresse:\n${newOrder.deliveryAddress}\n${newOrder.deliveryPostalCode} ${newOrder.deliveryCity}\nTelefon: ${newOrder.customerPhone}\n\nWir senden Ihnen in Kürze die Zahlungsinformationen per E-Mail.`
       : preferredLanguage === "nb"
-        ? `Hei ${newOrder.customerName},\n\ntakk for din bestilling hos Bois Premium!\n\nOrdrenummer: ${orderNumber}\n\nVarer:\n${linesSummary}\n\nLevering: ${shippingLabelNb}\nTotalt: ${(totalCents / 100).toFixed(2)} €\n\nLeveringsadresse:\n${newOrder.deliveryAddress}\n${newOrder.deliveryPostalCode} ${newOrder.deliveryCity}\nTelefon: ${newOrder.customerPhone}\n\nVi sender deg betalingsinformasjon på e-post innen kort tid.`
-        : `Bonjour ${newOrder.customerName},\n\nMerci pour votre commande chez Bois Premium !\n\nNuméro : ${orderNumber}\n\nArticles :\n${linesSummary}\n\nLivraison : ${shippingLabelFr}\nTotal : ${(totalCents / 100).toFixed(2)} €\n\nAdresse de livraison :\n${newOrder.deliveryAddress}\n${newOrder.deliveryPostalCode} ${newOrder.deliveryCity}\nTél : ${newOrder.customerPhone}\n\nNous vous enverrons les informations de paiement par email très prochainement.`;
+        ? `Hei ${newOrder.customerName},\n\ntakk for din bestilling hos Bois Premium!\n\nOrdrenummer: ${orderNumber}\n\nVarer:\n${linesSummary}\n\nLevering: ${shippingLabelNb}\nTotalt: ${(totalCents / 100).toFixed(2)} CHF\n\nLeveringsadresse:\n${newOrder.deliveryAddress}\n${newOrder.deliveryPostalCode} ${newOrder.deliveryCity}\nTelefon: ${newOrder.customerPhone}\n\nVi sender deg betalingsinformasjon på e-post innen kort tid.`
+        : `Bonjour ${newOrder.customerName},\n\nMerci pour votre commande chez Bois Premium !\n\nNuméro : ${orderNumber}\n\nArticles :\n${linesSummary}\n\nLivraison : ${shippingLabelFr}\nTotal : ${(totalCents / 100).toFixed(2)} CHF\n\nAdresse de livraison :\n${newOrder.deliveryAddress}\n${newOrder.deliveryPostalCode} ${newOrder.deliveryCity}\nTél : ${newOrder.customerPhone}\n\nNous vous enverrons les informations de paiement par email très prochainement.`;
 
   const customerLog: EmailLog = {
     id: crypto.randomUUID(),
@@ -1014,7 +1014,7 @@ export async function createCustomerOrder(
     recipientEmail: MERCHANT_EMAIL,
     emailType: "admin_notification",
     subject: `[Bois Premium] Nouvelle commande ${orderNumber} (${preferredLanguage.toUpperCase()})`,
-    bodyText: `Nouvelle commande reçue !\n\nNuméro : ${orderNumber}\nLangue : ${preferredLanguage.toUpperCase()} (${countryCode})\nClient : ${newOrder.customerName} (${newOrder.customerEmail} / ${newOrder.customerPhone})\nAdresse : ${newOrder.deliveryAddress}, ${newOrder.deliveryPostalCode} ${newOrder.deliveryCity}\nNotes : ${newOrder.deliveryNotes ?? "Aucune"}\n\nArticles :\n${linesSummary}\n\nLivraison : ${shippingLabelFr}\nTotal : ${(totalCents / 100).toFixed(2)} €`,
+    bodyText: `Nouvelle commande reçue !\n\nNuméro : ${orderNumber}\nLangue : ${preferredLanguage.toUpperCase()} (${countryCode})\nClient : ${newOrder.customerName} (${newOrder.customerEmail} / ${newOrder.customerPhone})\nAdresse : ${newOrder.deliveryAddress}, ${newOrder.deliveryPostalCode} ${newOrder.deliveryCity}\nNotes : ${newOrder.deliveryNotes ?? "Aucune"}\n\nArticles :\n${linesSummary}\n\nLivraison : ${shippingLabelFr}\nTotal : ${(totalCents / 100).toFixed(2)} CHF`,
     status: "simulated",
     createdAt: now,
   };

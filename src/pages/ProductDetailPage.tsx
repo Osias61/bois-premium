@@ -147,7 +147,7 @@ export function ProductDetailPage() {
           offers: {
             "@type": "Offer",
             url: productUrl,
-            priceCurrency: "EUR",
+            priceCurrency: "CHF",
             price: (product.priceCents / 100).toFixed(2),
             itemCondition: "https://schema.org/NewCondition",
             availability:

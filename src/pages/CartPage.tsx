@@ -177,7 +177,7 @@ export function CartPage() {
   const [isSubmitting, setIsSubmitting] = useState(false);
   const validationMessages = getValidationMessages(language);
 
-  const shippingCents = FREE_DELIVERY_COUNTRIES.has(country) ? 0 : 2000;
+  const shippingCents = FREE_DELIVERY_COUNTRIES.has(country) ? 0 : 1900;
   const finalTotalCents = totalCents + shippingCents;
 
   const handleFieldChange = (
@@ -584,15 +584,15 @@ export function CartPage() {
                       <optgroup
                         label={
                           language === "de"
-                            ? "Weitere Länder (+20,00 € Versand)"
+                            ? "Weitere Länder (+19,00 CHF Versand)"
                             : language === "nb"
-                              ? "Andre destinasjoner (+20,00 € frakt)"
-                              : "Autres destinations (+20,00 €)"
+                              ? "Andre destinasjoner (+19,00 CHF frakt)"
+                              : "Autres destinations (+19,00 CHF)"
                         }
                       >
                         {DELIVERY_COUNTRIES.filter((item) => !item.isFree).map((item) => (
                           <option key={item.code} value={item.code}>
-                            {item.labels[language]} — +20,00 €
+                            {item.labels[language]} — +19,00 CHF
                           </option>
                         ))}
                       </optgroup>

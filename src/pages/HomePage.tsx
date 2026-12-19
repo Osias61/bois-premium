@@ -219,7 +219,7 @@ export function HomePage() {
             url: `https://www.bois-premium.com/produit/${p.slug}`,
             offers: {
               "@type": "Offer",
-              priceCurrency: "EUR",
+              priceCurrency: "CHF",
               price: (p.priceCents / 100).toFixed(2),
               availability:
                 p.stock > 0

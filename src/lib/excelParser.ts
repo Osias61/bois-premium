@@ -22,7 +22,7 @@ function readCell(row: RawRow, keys: string[]): string {
 
 function parseFrenchNumber(value: string): number | null {
   if (!value) return null;
-  const normalized = value.replace(/\s/g, "").replace("€", "").replace(",", ".");
+  const normalized = value.replace(/\s/g, "").replace(/CHF|€/gi, "").replace(",", ".");
   const parsed = Number.parseFloat(normalized);
   return Number.isFinite(parsed) ? parsed : null;
 }
@@ -54,13 +54,13 @@ export async function parseProductsSpreadsheet(
       errors.push("Nom du produit manquant");
     }
 
-    const priceStr = readCell(row, ["Prix de vente (€)", "Prix (€)", "Prix", "price"]);
+    const priceStr = readCell(row, ["Prix de vente (CHF)", "Prix (CHF)", "Prix de vente (€)", "Prix (€)", "Prix", "price"]);
     const priceEuros = parseFrenchNumber(priceStr);
     if (priceEuros === null || priceEuros < 0) {
-      errors.push("Prix de vente (€) invalide ou manquant");
+      errors.push("Prix de vente (CHF) invalide ou manquant");
     }
 
-    const compareStr = readCell(row, ["Prix barré (€)", "Prix barré", "compare_at_price"]);
+    const compareStr = readCell(row, ["Prix barré (CHF)", "Prix barré (€)", "Prix barré", "compare_at_price"]);
     const compareEuros = parseFrenchNumber(compareStr);
 
     const discountRaw = readCell(row, ["Réduction (%)", "Reduction", "discount_percent"]);
@@ -153,8 +153,8 @@ export async function downloadExcelTemplate(): Promise<void> {
     {
       "Catégorie": "Bois de chauffage",
       "Nom du produit": "Mélange de bois durs – 33cm – Palette de 2 stères",
-      "Prix de vente (€)": 115,
-      "Prix barré (€)": 159,
+      "Prix de vente (CHF)": 107,
+      "Prix barré (CHF)": 148,
       "Réduction (%)": 28,
       "Disponibilité": "En stock — expédition rapide",
       "Essence / Type de bois": "100% feuillus durs : chêne – charme – hêtre – frêne",

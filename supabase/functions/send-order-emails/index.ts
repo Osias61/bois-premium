@@ -103,7 +103,7 @@ const EMAIL_COPY: Record<EmailLang, EmailCopy> = {
     colQty: "Quantité",
     colPrice: "Prix",
     shippingLabel: "🚚 Livraison",
-    shippingFree: 'Offerte (<span style="white-space:nowrap;">0,00&nbsp;€</span>)',
+    shippingFree: 'Offerte (<span style="white-space:nowrap;">0,00&nbsp;CHF</span>)',
     totalTtcLabel: "Total TTC",
     recapBadge: "🎉 Confirmation de commande",
     recapSubject: (num) => `Confirmation de votre commande ${num} — Bois Premium`,
@@ -162,7 +162,7 @@ const EMAIL_COPY: Record<EmailLang, EmailCopy> = {
     colQty: "Menge",
     colPrice: "Preis",
     shippingLabel: "🚚 Lieferung",
-    shippingFree: 'Kostenlos (<span style="white-space:nowrap;">0,00&nbsp;€</span>)',
+    shippingFree: 'Kostenlos (<span style="white-space:nowrap;">0,00&nbsp;CHF</span>)',
     totalTtcLabel: "Gesamtbetrag inkl. MwSt.",
     recapBadge: "🎉 Bestellbestätigung",
     recapSubject: (num) => `Bestellbestätigung ${num} — Bois Premium`,
@@ -220,7 +220,7 @@ const EMAIL_COPY: Record<EmailLang, EmailCopy> = {
     colQty: "Antall",
     colPrice: "Pris",
     shippingLabel: "🚚 Levering",
-    shippingFree: 'Gratis (<span style="white-space:nowrap;">0,00&nbsp;€</span>)',
+    shippingFree: 'Gratis (<span style="white-space:nowrap;">0,00&nbsp;CHF</span>)',
     totalTtcLabel: "Totalt inkl. mva",
     recapBadge: "🎉 Ordrebekreftelse",
     recapSubject: (num) => `Ordrebekreftelse ${num} — Bois Premium`,
@@ -303,11 +303,11 @@ function escapeHtml(value: string): string {
 }
 
 function formatEur(cents: number): string {
-  return `${(cents / 100).toFixed(2).replace(".", ",")}\u00A0€`;
+  return `${(cents / 100).toFixed(2).replace(".", ",")}\u00A0CHF`;
 }
 
 function formatEurHtml(cents: number): string {
-  return `<span style="white-space:nowrap;">${(cents / 100).toFixed(2).replace(".", ",")}&nbsp;€</span>`;
+  return `<span style="white-space:nowrap;">${(cents / 100).toFixed(2).replace(".", ",")}&nbsp;CHF</span>`;
 }
 
 function buildItemsTableHtml(

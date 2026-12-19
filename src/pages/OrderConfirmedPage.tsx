@@ -23,10 +23,10 @@ export function OrderConfirmedPage() {
 
   const step3Text = hasPaidShipping
     ? language === "de"
-      ? "Lieferung in 3–5 Werktagen (Versand: 20,00 €)."
+      ? "Lieferung in 3–5 Werktagen (Versand: 19,00 CHF)."
       : language === "nb"
-        ? "Levering på 3–5 virkedager (frakt: 20,00 €)."
-        : "Livraison sous 3 à 5 jours ouvrés (frais de port : 20,00 €)."
+        ? "Levering på 3–5 virkedager (frakt: 19,00 CHF)."
+        : "Livraison sous 3 à 5 jours ouvrés (frais de port : 19,00 CHF)."
     : t.cart.nextStep3;
 
   const steps = [

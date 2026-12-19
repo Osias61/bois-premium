@@ -616,7 +616,7 @@ const fr: TranslationDictionary = {
     perOptionUnit: "/ lot",
     subtotal: "Sous-total produits",
     deliveryLabel: "Livraison",
-    freeValue: "Offerte (0,00 €)",
+    freeValue: "Offerte (0,00 CHF)",
     totalTtc: "Total TTC",
     shippingTitle: "Coordonnées de livraison",
     shippingSubtitle:
@@ -629,7 +629,7 @@ const fr: TranslationDictionary = {
     emailHint: "Pour le récapitulatif et le lien Stripe",
     phone: "Téléphone",
     phoneHint: "Pour convenir du créneau de livraison",
-    country: "Pays de livraison (offerte : CH, FR, BE, DE, NO • autres : 20 €)",
+    country: "Pays de livraison (offerte : CH, FR, BE, DE, NO • autres : 19 CHF)",
     address: "Adresse de livraison",
     postalCode: "Code postal",
     city: "Ville",
@@ -692,7 +692,7 @@ const fr: TranslationDictionary = {
         category: "Livraison",
         question: "Dans quels pays la livraison est-elle gratuite ?",
         answer:
-          "La livraison sur palette filmée est 100 % offerte (0,00 €) en Suisse, France, Belgique, Allemagne et Norvège. Nos livraisons s'effectuent sous 3 à 5 jours ouvrés sur rendez-vous.",
+          "La livraison sur palette filmée est 100 % offerte (0,00 CHF) en Suisse, France, Belgique, Allemagne et Norvège. Nos livraisons s'effectuent sous 3 à 5 jours ouvrés sur rendez-vous.",
       },
       {
         category: "Livraison",
@@ -1066,7 +1066,7 @@ const de: TranslationDictionary = {
     perOptionUnit: "/ Einheit",
     subtotal: "Zwischensumme",
     deliveryLabel: "Lieferung",
-    freeValue: "Kostenlos (0,00 €)",
+    freeValue: "Kostenlos (0,00 CHF)",
     totalTtc: "Gesamtbetrag inkl. MwSt.",
     shippingTitle: "Lieferadresse",
     shippingSubtitle: "Geben Sie Ihre Daten ein, um die Bestellung abzuschließen.",
@@ -1078,7 +1078,7 @@ const de: TranslationDictionary = {
     emailHint: "Für die Bestätigung und den Stripe-Link",
     phone: "Telefonnummer",
     phoneHint: "Zur Abstimmung des Liefertermins",
-    country: "Lieferland (gratis: CH, FR, BE, DE, NO • andere: 20 €)",
+    country: "Lieferland (gratis: CH, FR, BE, DE, NO • andere: 19 CHF)",
     address: "Straße und Hausnummer",
     postalCode: "Postleitzahl",
     city: "Stadt",
@@ -1140,7 +1140,7 @@ const de: TranslationDictionary = {
         category: "Lieferung",
         question: "In welche Länder liefern Sie kostenlos?",
         answer:
-          "Die Lieferung per Palette ist zu 100 % kostenlos (0,00 €) in Schweiz, Frankreich, Belgien, Deutschland und Norwegen.",
+          "Die Lieferung per Palette ist zu 100 % kostenlos (0,00 CHF) in Schweiz, Frankreich, Belgien, Deutschland und Norwegen.",
       },
       {
         category: "Lieferung",
@@ -1512,7 +1512,7 @@ const nb: TranslationDictionary = {
     perOptionUnit: "/ enhet",
     subtotal: "Delsum produkter",
     deliveryLabel: "Levering",
-    freeValue: "Gratis (0,00 €)",
+    freeValue: "Gratis (0,00 CHF)",
     totalTtc: "Totalt inkl. mva",
     shippingTitle: "Leveringsopplysninger",
     shippingSubtitle: "Fyll ut kontakt- og adresseinformasjon for å sende bestillingen.",
@@ -1524,7 +1524,7 @@ const nb: TranslationDictionary = {
     emailHint: "For ordrebekreftelse og Stripe-lenke",
     phone: "Telefonnummer",
     phoneHint: "For å avtale leveringstidspunkt",
-    country: "Leveringsland (gratis: CH, FR, BE, DE, NO • andre: 20 €)",
+    country: "Leveringsland (gratis: CH, FR, BE, DE, NO • andre: 19 CHF)",
     address: "Gateadresse",
     postalCode: "Postnummer",
     city: "Poststed / By",
@@ -1585,7 +1585,7 @@ const nb: TranslationDictionary = {
         category: "Levering",
         question: "Hvilke land har gratis levering?",
         answer:
-          "Levering på pall er 100 % gratis (0,00 €) i Sveits, Frankrike, Belgia, Tyskland og Norge.",
+          "Levering på pall er 100 % gratis (0,00 CHF) i Sveits, Frankrike, Belgia, Tyskland og Norge.",
       },
       {
         category: "Levering",

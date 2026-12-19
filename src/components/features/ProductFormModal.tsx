@@ -247,7 +247,7 @@ export function ProductFormModal({
           )}
 
           <div className="grid gap-4 sm:grid-cols-3">
-            <FormField id="prod-price" label="Prix de vente (€)" required>
+            <FormField id="prod-price" label="Prix de vente (CHF)" required>
               <Input
                 id="prod-price"
                 type="number"
@@ -255,10 +255,10 @@ export function ProductFormModal({
                 min="0"
                 value={priceEuros}
                 onChange={(e) => setPriceEuros(e.target.value)}
-                placeholder="115"
+                placeholder="107"
               />
             </FormField>
-            <FormField id="prod-compare" label="Prix barré (€)">
+            <FormField id="prod-compare" label="Prix barré (CHF)">
               <Input
                 id="prod-compare"
                 type="number"
@@ -266,7 +266,7 @@ export function ProductFormModal({
                 min="0"
                 value={compareEuros}
                 onChange={(e) => setCompareEuros(e.target.value)}
-                placeholder="159"
+                placeholder="148"
               />
             </FormField>
             <FormField id="prod-stock" label="Stock (palettes)" required>

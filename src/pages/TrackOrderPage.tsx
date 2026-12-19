@@ -484,7 +484,7 @@ export function TrackOrderPage() {
                     <p className="mt-1 inline-flex items-center gap-1 text-xs text-primary">
                       <Truck className="h-3.5 w-3.5" aria-hidden="true" />
                       {(trackedOrder.shippingCents ?? 0) > 0
-                        ? `${t.cart.deliveryLabel} : ${formatPrice(trackedOrder.shippingCents ?? 2000)}`
+                        ? `${t.cart.deliveryLabel} : ${formatPrice(trackedOrder.shippingCents ?? 1900)}`
                         : ui.freePalletNote}
                     </p>
                   </div>
