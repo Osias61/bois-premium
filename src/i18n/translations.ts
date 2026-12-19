@@ -477,7 +477,7 @@ const fr: TranslationDictionary = {
     promoWinterBadge: "Offre Hiver",
     promoDecemberTitle: "Promotion Spéciale Décembre",
     saveLabel: "Économisez",
-    limitedSeasonalStock: "Stock saisonnier limité : plus que",
+    limitedSeasonalStock: "Stock disponible — quantités limitées",
     dispatch48h: "Livraison 3–5 jours",
     deliveryLine:
       "Livraison offerte en palette filmée (Suisse, France, Belgique, Allemagne, Norvège) sous 3 à 5 jours ouvrés",
@@ -928,7 +928,7 @@ const de: TranslationDictionary = {
     promoWinterBadge: "Winter-Angebot",
     promoDecemberTitle: "Dezember-Sonderaktion",
     saveLabel: "Sie sparen",
-    limitedSeasonalStock: "Begrenzter Saisonbestand: nur noch",
+    limitedSeasonalStock: "Auf Lager — begrenzter Saisonbestand",
     dispatch48h: "Lieferung 3–5 Tage",
     deliveryLine:
       "Kostenlose Palettenlieferung (Schweiz, Frankreich, Belgien, Deutschland, Norwegen) in 3–5 Werktagen",
@@ -1374,7 +1374,7 @@ const nb: TranslationDictionary = {
     promoWinterBadge: "Vintertilbud",
     promoDecemberTitle: "Desemberkampanje",
     saveLabel: "Du sparer",
-    limitedSeasonalStock: "Begrenset sesonglager: kun",
+    limitedSeasonalStock: "På lager — begrenset sesonglager",
     dispatch48h: "Levering 3–5 dager",
     deliveryLine:
       "Gratis pallelevering (Sveits, Frankrike, Belgia, Tyskland, Norge) på 3–5 virkedager",

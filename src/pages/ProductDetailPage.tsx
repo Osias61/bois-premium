@@ -322,7 +322,7 @@ export function ProductDetailPage() {
                     ) : null}
                     {product.stock > 0 && product.stock <= 30 && (
                       <Badge className="border-amber-300 bg-amber-100 text-xs text-amber-950 shadow-sm">
-                        {t.product.stockLimited} : {product.stock}
+                        {t.product.stockLimited}
                       </Badge>
                     )}
                   </div>
@@ -427,10 +427,7 @@ export function ProductDetailPage() {
               {product.stock > 0 && (
                 <div className="mt-4 rounded-xl border border-amber-300/70 bg-amber-50/75 p-3.5 text-xs">
                   <div className="flex items-center justify-between gap-2 font-bold text-wood">
-                    <span>
-                      {t.product.limitedSeasonalStock} {product.stock}{" "}
-                      {t.product.palettesUnit}
-                    </span>
+                    <span>{t.product.limitedSeasonalStock}</span>
                     <span className="text-primary">{t.product.dispatch48h}</span>
                   </div>
                   <div className="mt-2 h-2 w-full overflow-hidden rounded-full bg-amber-200/80">
@@ -531,7 +528,7 @@ export function ProductDetailPage() {
                 </div>
                 <div className="flex items-center gap-2.5 text-foreground">
                   <CheckCircle2 className="h-4 w-4 shrink-0 text-accent" aria-hidden="true" />
-                  {t.product.stockCountLine} : {product.stock} {t.product.palettesUnit}
+                  {product.stock > 0 ? t.product.stockCountLine : t.product.outOfStock}
                 </div>
               </div>
             </div>

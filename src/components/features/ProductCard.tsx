@@ -160,8 +160,8 @@ export function ProductCard({
               <div className="flex items-center justify-between gap-2 font-bold text-wood">
                 <span>
                   {product.stock <= 25
-                    ? `${t.product.stockLimited} : ${product.stock} ${t.product.palettesUnit}`
-                    : `${t.product.stockAvailable} (${product.stock})`}
+                    ? t.product.stockLimited
+                    : t.product.limitedSeasonalStock}
                 </span>
                 {product.compareAtPriceCents &&
                 product.compareAtPriceCents > product.priceCents ? (
