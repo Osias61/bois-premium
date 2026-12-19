@@ -1,4 +1,5 @@
 import { useEffect, useMemo, useState } from "react";
+import { createPortal } from "react-dom";
 import { Check, SlidersHorizontal, X } from "lucide-react";
 import { Button } from "@/components/ui/Button";
 import { useLanguage } from "@/context/LanguageContext";
@@ -57,13 +58,18 @@ export function FirewoodCustomizer({
 
   useEffect(() => {
     if (!isOpen) return;
+    const prevOverflow = document.body.style.overflow;
+    document.body.style.overflow = "hidden";
     const handleKeyDown = (e: KeyboardEvent) => {
       if (e.key === "Escape") {
         setIsOpen(false);
       }
     };
     window.addEventListener("keydown", handleKeyDown);
-    return () => window.removeEventListener("keydown", handleKeyDown);
+    return () => {
+      document.body.style.overflow = prevOverflow;
+      window.removeEventListener("keydown", handleKeyDown);
+    };
   }, [isOpen]);
 
   const availableProducts = useMemo(() => {
@@ -214,42 +220,43 @@ export function FirewoodCustomizer({
         </Button>
       </div>
 
-      {isOpen && (
-        <div
-          className="fixed inset-0 z-50 flex items-end justify-center bg-black/50 p-0 backdrop-blur-xs sm:items-center sm:p-4"
-          onClick={() => setIsOpen(false)}
-        >
+      {isOpen &&
+        createPortal(
           <div
-            role="dialog"
-            aria-modal="true"
-            aria-labelledby="firewood-customizer-title"
-            className="w-full max-w-lg rounded-t-2xl border border-border bg-card p-5 shadow-2xl sm:rounded-2xl sm:p-6"
-            onClick={(e) => e.stopPropagation()}
+            className="fixed inset-0 z-[100] flex items-center justify-center bg-black/50 p-4 backdrop-blur-xs"
+            onClick={() => setIsOpen(false)}
           >
-            <div className="flex items-start justify-between gap-3">
-              <div>
-                <h2
-                  id="firewood-customizer-title"
-                  className="flex items-center gap-2 text-base font-extrabold text-foreground sm:text-lg"
+            <div
+              role="dialog"
+              aria-modal="true"
+              aria-labelledby="firewood-customizer-title"
+              className="w-full max-w-md rounded-2xl border border-border bg-card p-4 shadow-2xl sm:p-5"
+              onClick={(e) => e.stopPropagation()}
+            >
+              <div className="flex items-start justify-between gap-3">
+                <div>
+                  <h2
+                    id="firewood-customizer-title"
+                    className="flex items-center gap-2 text-sm font-extrabold text-foreground sm:text-base"
+                  >
+                    <SlidersHorizontal className="h-4 w-4 text-primary" aria-hidden="true" />
+                    <span>{t.product.customizerTitle}</span>
+                  </h2>
+                  <p className="mt-0.5 text-[11px] text-muted-foreground">
+                    {t.product.customizerHint}
+                  </p>
+                </div>
+                <button
+                  type="button"
+                  aria-label={t.product.customizerCancel}
+                  onClick={() => setIsOpen(false)}
+                  className="flex h-8 w-8 shrink-0 items-center justify-center rounded-full text-muted-foreground transition-colors hover:bg-muted hover:text-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
                 >
-                  <SlidersHorizontal className="h-4 w-4 text-primary" aria-hidden="true" />
-                  <span>{t.product.customizerTitle}</span>
-                </h2>
-                <p className="mt-0.5 text-xs text-muted-foreground">
-                  {t.product.customizerHint}
-                </p>
+                  <X className="h-4 w-4" aria-hidden="true" />
+                </button>
               </div>
-              <button
-                type="button"
-                aria-label={t.product.customizerCancel}
-                onClick={() => setIsOpen(false)}
-                className="flex h-9 w-9 shrink-0 items-center justify-center rounded-full text-muted-foreground transition-colors hover:bg-muted hover:text-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
-              >
-                <X className="h-4 w-4" aria-hidden="true" />
-              </button>
-            </div>
 
-            <div className="mt-4 max-h-[60vh] space-y-4 overflow-y-auto pr-1">
+              <div className="mt-3 max-h-[55vh] space-y-3 overflow-y-auto pr-1">
               {essences.length > 1 && (
                 <div>
                   <p className="mb-1.5 text-xs font-semibold uppercase tracking-wide text-muted-foreground">
@@ -405,8 +412,9 @@ export function FirewoodCustomizer({
               </div>
             </div>
           </div>
-        </div>
-      )}
+          </div>,
+          document.body,
+        )}
     </>
   );
 }
