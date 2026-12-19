@@ -131,6 +131,8 @@ export interface TranslationDictionary {
     customizerEssence: string;
     customizerLength: string;
     customizerVolume: string;
+    customizerValidate: string;
+    customizerCancel: string;
     deliveryLine: string;
     stripeLine: string;
     stockCountLine: string;
@@ -489,6 +491,8 @@ const fr: TranslationDictionary = {
     customizerEssence: "Essence",
     customizerLength: "Longueur de bûche",
     customizerVolume: "Volume",
+    customizerValidate: "Valider",
+    customizerCancel: "Annuler",
     deliveryLine:
       "Livraison offerte en palette filmée (Suisse, France, Belgique, Allemagne, Norvège) sous 3 à 5 jours ouvrés",
     stripeLine: "Paiement 100 % sécurisé après validation de commande",
@@ -945,6 +949,8 @@ const de: TranslationDictionary = {
     customizerEssence: "Holzart",
     customizerLength: "Scheitlänge",
     customizerVolume: "Volumen",
+    customizerValidate: "Bestätigen",
+    customizerCancel: "Abbrechen",
     deliveryLine:
       "Kostenlose Palettenlieferung (Schweiz, Frankreich, Belgien, Deutschland, Norwegen) in 3–5 Werktagen",
     stripeLine: "100 % sichere Zahlung nach Bestellprüfung",
@@ -1396,6 +1402,8 @@ const nb: TranslationDictionary = {
     customizerEssence: "Tresort",
     customizerLength: "Vedlengde",
     customizerVolume: "Volum",
+    customizerValidate: "Bekreft",
+    customizerCancel: "Avbryt",
     deliveryLine:
       "Gratis pallelevering (Sveits, Frankrike, Belgia, Tyskland, Norge) på 3–5 virkedager",
     stripeLine: "100 % trygg betaling etter bestillingsbekreftelse",

@@ -1,5 +1,6 @@
-import { useMemo } from "react";
-import { SlidersHorizontal } from "lucide-react";
+import { useEffect, useMemo, useState } from "react";
+import { Check, SlidersHorizontal, X } from "lucide-react";
+import { Button } from "@/components/ui/Button";
 import { useLanguage } from "@/context/LanguageContext";
 import { localizeProductDisplay } from "@/i18n/productLocalization";
 import { cn, formatPrice } from "@/lib/utils";
@@ -47,6 +48,23 @@ export function FirewoodCustomizer({
   onSelectProduct,
 }: FirewoodCustomizerProps) {
   const { language, t } = useLanguage();
+  const [isOpen, setIsOpen] = useState(false);
+  const [draftProduct, setDraftProduct] = useState<Product>(currentProduct);
+
+  useEffect(() => {
+    setDraftProduct(currentProduct);
+  }, [currentProduct]);
+
+  useEffect(() => {
+    if (!isOpen) return;
+    const handleKeyDown = (e: KeyboardEvent) => {
+      if (e.key === "Escape") {
+        setIsOpen(false);
+      }
+    };
+    window.addEventListener("keydown", handleKeyDown);
+    return () => window.removeEventListener("keydown", handleKeyDown);
+  }, [isOpen]);
 
   const availableProducts = useMemo(() => {
     const inStock = catalog.filter((p) => p.isActive && p.stock > 0);
@@ -75,11 +93,11 @@ export function FirewoodCustomizer({
     return Array.from(map.values());
   }, [availableProducts, language]);
 
-  const currentEssenceKey = currentProduct.essence.trim();
+  const activeEssenceKey = draftProduct.essence.trim();
   const essenceProducts = useMemo(() => {
-    const match = essences.find((e) => e.key === currentEssenceKey);
+    const match = essences.find((e) => e.key === activeEssenceKey);
     return match ? match.products : availableProducts;
-  }, [essences, currentEssenceKey, availableProducts]);
+  }, [essences, activeEssenceKey, availableProducts]);
 
   const lengthOptions = useMemo(() => {
     const map = new Map<string, { key: string; label: string; cm: number; products: Product[] }>();
@@ -126,153 +144,269 @@ export function FirewoodCustomizer({
 
   if (availableProducts.length <= 1) return null;
 
-  const currentLengthKey = stripParenthetical(currentProduct.logLength);
-  const currentVolumeKey = currentProduct.volume
-    ? stripParenthetical(currentProduct.volume)
+  const currentLocalized = localizeProductDisplay(currentProduct, language);
+  const currentSummaryParts = [
+    stripParenthetical(currentLocalized.logLength),
+    currentLocalized.volume ? stripParenthetical(currentLocalized.volume) : null,
+  ].filter(Boolean);
+
+  const draftLengthKey = stripParenthetical(draftProduct.logLength);
+  const draftVolumeKey = draftProduct.volume
+    ? stripParenthetical(draftProduct.volume)
     : "";
+
+  const handleOpen = () => {
+    setDraftProduct(currentProduct);
+    setIsOpen(true);
+  };
 
   const handleEssenceClick = (targetProducts: Product[]) => {
     const exactMatch = targetProducts.find(
       (p) =>
-        stripParenthetical(p.logLength) === currentLengthKey &&
-        stripParenthetical(p.volume ?? "") === currentVolumeKey,
+        stripParenthetical(p.logLength) === draftLengthKey &&
+        stripParenthetical(p.volume ?? "") === draftVolumeKey,
     );
     const sameLength = targetProducts.find(
-      (p) => stripParenthetical(p.logLength) === currentLengthKey,
+      (p) => stripParenthetical(p.logLength) === draftLengthKey,
     );
-    onSelectProduct(exactMatch ?? sameLength ?? targetProducts[0]);
+    setDraftProduct(exactMatch ?? sameLength ?? targetProducts[0]);
   };
 
   const handleLengthClick = (targetProducts: Product[]) => {
     const sameVolume = targetProducts.find(
-      (p) => stripParenthetical(p.volume ?? "") === currentVolumeKey,
+      (p) => stripParenthetical(p.volume ?? "") === draftVolumeKey,
     );
-    onSelectProduct(sameVolume ?? targetProducts[0]);
+    setDraftProduct(sameVolume ?? targetProducts[0]);
   };
 
   const handleVolumeClick = (targetProducts: Product[]) => {
     const sameLength = targetProducts.find(
-      (p) => stripParenthetical(p.logLength) === currentLengthKey,
+      (p) => stripParenthetical(p.logLength) === draftLengthKey,
     );
-    onSelectProduct(sameLength ?? targetProducts[0]);
+    setDraftProduct(sameLength ?? targetProducts[0]);
   };
 
+  const handleValidate = () => {
+    setIsOpen(false);
+    if (draftProduct.id !== currentProduct.id) {
+      onSelectProduct(draftProduct);
+    }
+  };
+
+  const draftLocalized = localizeProductDisplay(draftProduct, language);
+
   return (
-    <section
-      aria-label={t.product.customizerTitle}
-      className="mt-4 rounded-xl border border-border bg-card/90 p-4 shadow-xs"
-    >
-      <div className="flex flex-wrap items-center justify-between gap-2">
-        <div className="flex items-center gap-2 text-xs font-extrabold uppercase tracking-wider text-foreground">
-          <SlidersHorizontal className="h-3.5 w-3.5 text-primary" aria-hidden="true" />
-          <span>{t.product.customizerTitle}</span>
-        </div>
-        <span className="text-[11px] font-medium text-muted-foreground">
-          {t.product.customizerHint}
-        </span>
+    <>
+      <div className="mt-4">
+        <Button
+          type="button"
+          variant="outline"
+          onClick={handleOpen}
+          className="h-auto min-h-[46px] w-full justify-between gap-3 rounded-xl border-2 border-primary/35 bg-card px-4 py-2.5 text-left hover:border-primary hover:bg-primary/5"
+        >
+          <span className="inline-flex items-center gap-2 text-sm font-bold text-foreground">
+            <SlidersHorizontal className="h-4 w-4 shrink-0 text-primary" aria-hidden="true" />
+            <span>{t.product.customizerTitle}</span>
+          </span>
+          <span className="rounded-full bg-primary/10 px-2.5 py-0.5 font-mono text-xs font-bold text-primary">
+            {currentSummaryParts.join(" • ")}
+          </span>
+        </Button>
       </div>
 
-      <div className="mt-3 space-y-3">
-        {essences.length > 1 && (
-          <div>
-            <p className="mb-1.5 text-xs font-semibold text-muted-foreground">
-              {t.product.customizerEssence}
-            </p>
-            <div role="radiogroup" aria-label={t.product.customizerEssence} className="flex flex-wrap gap-2">
-              {essences.map((ess) => {
-                const isSelected = ess.key === currentEssenceKey;
-                return (
-                  <button
-                    key={ess.key}
-                    type="button"
-                    role="radio"
-                    aria-checked={isSelected}
-                    onClick={() => handleEssenceClick(ess.products)}
-                    className={cn(
-                      "min-h-[38px] rounded-lg border px-3 py-1.5 text-xs font-bold transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring",
-                      isSelected
-                        ? "border-primary bg-primary text-primary-foreground shadow-xs"
-                        : "border-border bg-background text-foreground hover:border-primary/50 hover:bg-muted/60",
-                    )}
-                  >
-                    {ess.label}
-                  </button>
-                );
-              })}
-            </div>
-          </div>
-        )}
-
-        <div>
-          <p className="mb-1.5 text-xs font-semibold text-muted-foreground">
-            {t.product.customizerLength}
-          </p>
-          <div role="radiogroup" aria-label={t.product.customizerLength} className="flex flex-wrap gap-2">
-            {lengthOptions.map((len) => {
-              const isSelected = len.key === currentLengthKey;
-              return (
-                <button
-                  key={len.key}
-                  type="button"
-                  role="radio"
-                  aria-checked={isSelected}
-                  onClick={() => handleLengthClick(len.products)}
-                  className={cn(
-                    "min-h-[38px] rounded-lg border px-3 py-1.5 font-mono text-xs font-bold transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring",
-                    isSelected
-                      ? "border-primary bg-primary text-primary-foreground shadow-xs"
-                      : "border-border bg-background text-foreground hover:border-primary/50 hover:bg-muted/60",
-                  )}
+      {isOpen && (
+        <div
+          className="fixed inset-0 z-50 flex items-end justify-center bg-black/50 p-0 backdrop-blur-xs sm:items-center sm:p-4"
+          onClick={() => setIsOpen(false)}
+        >
+          <div
+            role="dialog"
+            aria-modal="true"
+            aria-labelledby="firewood-customizer-title"
+            className="w-full max-w-lg rounded-t-2xl border border-border bg-card p-5 shadow-2xl sm:rounded-2xl sm:p-6"
+            onClick={(e) => e.stopPropagation()}
+          >
+            <div className="flex items-start justify-between gap-3">
+              <div>
+                <h2
+                  id="firewood-customizer-title"
+                  className="flex items-center gap-2 text-base font-extrabold text-foreground sm:text-lg"
                 >
-                  {len.label}
-                </button>
-              );
-            })}
-          </div>
-        </div>
+                  <SlidersHorizontal className="h-4 w-4 text-primary" aria-hidden="true" />
+                  <span>{t.product.customizerTitle}</span>
+                </h2>
+                <p className="mt-0.5 text-xs text-muted-foreground">
+                  {t.product.customizerHint}
+                </p>
+              </div>
+              <button
+                type="button"
+                aria-label={t.product.customizerCancel}
+                onClick={() => setIsOpen(false)}
+                className="flex h-9 w-9 shrink-0 items-center justify-center rounded-full text-muted-foreground transition-colors hover:bg-muted hover:text-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
+              >
+                <X className="h-4 w-4" aria-hidden="true" />
+              </button>
+            </div>
 
-        {volumeOptions.length > 0 && (
-          <div>
-            <p className="mb-1.5 text-xs font-semibold text-muted-foreground">
-              {t.product.customizerVolume}
-            </p>
-            <div role="radiogroup" aria-label={t.product.customizerVolume} className="flex flex-wrap gap-2">
-              {volumeOptions.map((vol) => {
-                const isSelected = vol.key === currentVolumeKey;
-                const repProduct =
-                  vol.products.find(
-                    (p) => stripParenthetical(p.logLength) === currentLengthKey,
-                  ) ?? vol.products[0];
-                return (
-                  <button
-                    key={vol.key}
-                    type="button"
-                    role="radio"
-                    aria-checked={isSelected}
-                    onClick={() => handleVolumeClick(vol.products)}
-                    className={cn(
-                      "inline-flex min-h-[38px] items-center gap-1.5 rounded-lg border px-3 py-1.5 text-xs font-bold transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring",
-                      isSelected
-                        ? "border-primary bg-primary text-primary-foreground shadow-xs"
-                        : "border-border bg-background text-foreground hover:border-primary/50 hover:bg-muted/60",
-                    )}
+            <div className="mt-4 max-h-[60vh] space-y-4 overflow-y-auto pr-1">
+              {essences.length > 1 && (
+                <div>
+                  <p className="mb-1.5 text-xs font-semibold uppercase tracking-wide text-muted-foreground">
+                    {t.product.customizerEssence}
+                  </p>
+                  <div
+                    role="radiogroup"
+                    aria-label={t.product.customizerEssence}
+                    className="flex flex-wrap gap-2"
                   >
-                    <span>{vol.label}</span>
-                    <span
-                      className={cn(
-                        "font-mono text-[11px]",
-                        isSelected ? "text-primary-foreground/90" : "text-muted-foreground",
-                      )}
-                    >
-                      · {formatPrice(repProduct.priceCents)}
+                    {essences.map((ess) => {
+                      const isSelected = ess.key === activeEssenceKey;
+                      return (
+                        <button
+                          key={ess.key}
+                          type="button"
+                          role="radio"
+                          aria-checked={isSelected}
+                          onClick={() => handleEssenceClick(ess.products)}
+                          className={cn(
+                            "min-h-[40px] rounded-lg border px-3 py-1.5 text-xs font-bold transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring",
+                            isSelected
+                              ? "border-primary bg-primary text-primary-foreground shadow-xs"
+                              : "border-border bg-background text-foreground hover:border-primary/50 hover:bg-muted/60",
+                          )}
+                        >
+                          {ess.label}
+                        </button>
+                      );
+                    })}
+                  </div>
+                </div>
+              )}
+
+              <div>
+                <p className="mb-1.5 text-xs font-semibold uppercase tracking-wide text-muted-foreground">
+                  {t.product.customizerLength}
+                </p>
+                <div
+                  role="radiogroup"
+                  aria-label={t.product.customizerLength}
+                  className="flex flex-wrap gap-2"
+                >
+                  {lengthOptions.map((len) => {
+                    const isSelected = len.key === draftLengthKey;
+                    return (
+                      <button
+                        key={len.key}
+                        type="button"
+                        role="radio"
+                        aria-checked={isSelected}
+                        onClick={() => handleLengthClick(len.products)}
+                        className={cn(
+                          "min-h-[40px] rounded-lg border px-3 py-1.5 font-mono text-xs font-bold transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring",
+                          isSelected
+                            ? "border-primary bg-primary text-primary-foreground shadow-xs"
+                            : "border-border bg-background text-foreground hover:border-primary/50 hover:bg-muted/60",
+                        )}
+                      >
+                        {len.label}
+                      </button>
+                    );
+                  })}
+                </div>
+              </div>
+
+              {volumeOptions.length > 0 && (
+                <div>
+                  <p className="mb-1.5 text-xs font-semibold uppercase tracking-wide text-muted-foreground">
+                    {t.product.customizerVolume}
+                  </p>
+                  <div
+                    role="radiogroup"
+                    aria-label={t.product.customizerVolume}
+                    className="flex flex-wrap gap-2"
+                  >
+                    {volumeOptions.map((vol) => {
+                      const isSelected = vol.key === draftVolumeKey;
+                      const repProduct =
+                        vol.products.find(
+                          (p) => stripParenthetical(p.logLength) === draftLengthKey,
+                        ) ?? vol.products[0];
+                      return (
+                        <button
+                          key={vol.key}
+                          type="button"
+                          role="radio"
+                          aria-checked={isSelected}
+                          onClick={() => handleVolumeClick(vol.products)}
+                          className={cn(
+                            "inline-flex min-h-[40px] items-center gap-1.5 rounded-lg border px-3 py-1.5 text-xs font-bold transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring",
+                            isSelected
+                              ? "border-primary bg-primary text-primary-foreground shadow-xs"
+                              : "border-border bg-background text-foreground hover:border-primary/50 hover:bg-muted/60",
+                          )}
+                        >
+                          <span>{vol.label}</span>
+                          <span
+                            className={cn(
+                              "font-mono text-[11px]",
+                              isSelected ? "text-primary-foreground/90" : "text-muted-foreground",
+                            )}
+                          >
+                            · {formatPrice(repProduct.priceCents)}
+                          </span>
+                        </button>
+                      );
+                    })}
+                  </div>
+                </div>
+              )}
+            </div>
+
+            <div className="mt-5 flex flex-col gap-3 border-t border-border pt-4 sm:flex-row sm:items-center sm:justify-between">
+              <div>
+                <p className="line-clamp-1 text-xs font-semibold text-muted-foreground">
+                  {draftLocalized.name}
+                </p>
+                <div className="mt-0.5 flex items-baseline gap-2">
+                  <span className="font-mono text-2xl font-extrabold text-foreground tabular-nums">
+                    {formatPrice(draftProduct.priceCents)}
+                  </span>
+                  {draftProduct.compareAtPriceCents &&
+                  draftProduct.compareAtPriceCents > draftProduct.priceCents ? (
+                    <span className="font-mono text-xs text-muted-foreground line-through tabular-nums">
+                      {formatPrice(draftProduct.compareAtPriceCents)}
                     </span>
-                  </button>
-                );
-              })}
+                  ) : null}
+                  <span className="text-xs font-bold text-accent">
+                    {t.product.ttcLabel}
+                  </span>
+                </div>
+              </div>
+
+              <div className="flex items-center gap-2">
+                <Button
+                  type="button"
+                  variant="ghost"
+                  onClick={() => setIsOpen(false)}
+                  className="min-h-[44px]"
+                >
+                  {t.product.customizerCancel}
+                </Button>
+                <Button
+                  type="button"
+                  variant="primary"
+                  onClick={handleValidate}
+                  className="min-h-[44px] flex-1 sm:flex-initial"
+                >
+                  <Check className="h-4 w-4" aria-hidden="true" />
+                  <span>{t.product.customizerValidate}</span>
+                </Button>
+              </div>
             </div>
           </div>
-        )}
-      </div>
-    </section>
+        </div>
+      )}
+    </>
   );
 }
