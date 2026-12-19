@@ -9,9 +9,9 @@ import {
   Plus,
   ShieldCheck,
   ShoppingBag,
-  Star,
   Truck,
 } from "lucide-react";
+import { ProductRatingPill } from "@/components/features/ProductReviewsBadgeAndModal";
 import {
   PackagingSelector,
   type PackagingSelection,
@@ -376,12 +376,12 @@ export function ProductDetailPage() {
               </h1>
 
               {product.rating ? (
-                <div className="mt-2 flex items-center gap-2 text-sm text-muted-foreground">
-                  <span className="inline-flex items-center gap-1 font-semibold text-foreground">
-                    <Star className="h-4 w-4 fill-amber-500 text-amber-500" aria-hidden="true" />
-                    {product.rating}/5
-                  </span>
-                  {product.reviewsCount ? <span>({product.reviewsCount})</span> : null}
+                <div className="mt-2.5">
+                  <ProductRatingPill
+                    rating={product.rating}
+                    reviewsCount={product.reviewsCount}
+                    size="md"
+                  />
                 </div>
               ) : null}
 

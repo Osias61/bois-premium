@@ -1,6 +1,7 @@
 import { useState } from "react";
 import { Link, useNavigate } from "react-router-dom";
-import { Check, Flame, Ruler, ShoppingBag, Star } from "lucide-react";
+import { Check, Flame, Ruler, ShoppingBag } from "lucide-react";
+import { ProductRatingPill } from "@/components/features/ProductReviewsBadgeAndModal";
 import { Badge } from "@/components/ui/Badge";
 import { ProductBrandWatermark } from "@/components/ui/BrandLogo";
 import { Button } from "@/components/ui/Button";
@@ -135,16 +136,13 @@ export function ProductCard({
             {localized.shortSummary}
           </p>
 
-          <div className="mt-3.5 flex flex-wrap items-center gap-3 text-[13px] text-muted-foreground sm:text-sm">
+          <div className="mt-3.5 flex flex-wrap items-center gap-2.5 text-[13px] text-muted-foreground sm:text-sm">
             {product.rating ? (
-              <span className="inline-flex items-center gap-1 font-semibold text-foreground">
-                <Star
-                  className="h-4 w-4 fill-amber-500 text-amber-500"
-                  aria-hidden="true"
-                />
-                {product.rating}/5
-                {product.reviewsCount ? ` (${product.reviewsCount})` : ""}
-              </span>
+              <ProductRatingPill
+                rating={product.rating}
+                reviewsCount={product.reviewsCount}
+                size="sm"
+              />
             ) : null}
             <span className="inline-flex items-center gap-1 font-semibold text-accent">
               <Check className="h-4 w-4" aria-hidden="true" />
