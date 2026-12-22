@@ -91,6 +91,21 @@ export function OrderConfirmedPage() {
               <p className="mt-4 max-w-lg text-sm leading-relaxed font-medium text-[#f6eae5]/95 sm:text-base">
                 ✅ {t.cart.confirmedSubtitle}
               </p>
+
+              <div className="mt-4 w-full max-w-md rounded-2xl border border-amber-300/45 bg-amber-400/15 px-4 py-3 text-center backdrop-blur-sm">
+                <p className="inline-flex flex-wrap items-center justify-center gap-2 text-sm font-extrabold text-amber-100 sm:text-base">
+                  <Mail className="h-4 w-4 shrink-0 text-amber-200" aria-hidden="true" />
+                  <span>{t.cart.checkEmailPayment}</span>
+                </p>
+                {state.customerEmail && (
+                  <p className="mt-1 break-all font-mono text-xs font-semibold text-[#fff8f3]">
+                    {state.customerEmail}
+                  </p>
+                )}
+                <p className="mt-1 text-xs leading-snug text-amber-100/85">
+                  {t.cart.checkEmailPaymentHint}
+                </p>
+              </div>
             </div>
           </div>
 

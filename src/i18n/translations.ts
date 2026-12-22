@@ -241,6 +241,8 @@ export interface TranslationDictionary {
     confirmedTitle: string;
     orderNumberLabel: string;
     confirmedSubtitle: string;
+    checkEmailPayment: string;
+    checkEmailPaymentHint: string;
     totalConfirmedLabel: string;
     shippingAddressLabel: string;
     nextStepsTitle: string;
@@ -653,6 +655,9 @@ const fr: TranslationDictionary = {
     confirmedTitle: "Merci pour votre commande",
     orderNumberLabel: "Numéro de commande :",
     confirmedSubtitle: "Votre commande a bien été transmise à notre équipe Bois Premium.",
+    checkEmailPayment: "Vérifiez votre boîte mail pour le paiement",
+    checkEmailPaymentHint:
+      "Votre lien de paiement arrive par e-mail (pensez aussi à vérifier vos spams).",
     totalConfirmedLabel: "Montant total TTC",
     shippingAddressLabel: "Adresse de livraison",
     nextStepsTitle: "Et maintenant ?",
@@ -1109,6 +1114,9 @@ const de: TranslationDictionary = {
     confirmedTitle: "Vielen Dank für Ihre Bestellung",
     orderNumberLabel: "Bestellnummer:",
     confirmedSubtitle: "Ihre Bestellung wurde erfolgreich an unser Bois Premium Team übermittelt.",
+    checkEmailPayment: "Prüfen Sie Ihr E-Mail-Postfach für die Zahlung",
+    checkEmailPaymentHint:
+      "Ihr Zahlungslink trifft per E-Mail ein (bitte auch den Spam-Ordner prüfen).",
     totalConfirmedLabel: "Gesamtbetrag inkl. MwSt.",
     shippingAddressLabel: "Lieferadresse",
     nextStepsTitle: "Wie geht es weiter?",
@@ -1562,6 +1570,9 @@ const nb: TranslationDictionary = {
     confirmedTitle: "Takk for bestillingen",
     orderNumberLabel: "Ordrenummer:",
     confirmedSubtitle: "Bestillingen din er nå sendt til vårt Bois Premium-team.",
+    checkEmailPayment: "Sjekk innboksen din for betaling",
+    checkEmailPaymentHint:
+      "Betalingslenken sendes på e-post (sjekk gjerne søppelpost også).",
     totalConfirmedLabel: "Totalt beløp inkl. mva",
     shippingAddressLabel: "Leveringsadresse",
     nextStepsTitle: "Hva skjer nå?",
