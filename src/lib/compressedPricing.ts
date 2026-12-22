@@ -20,12 +20,21 @@ export function getSortedPackagingOptions(product: Product): PackagingOption[] {
 }
 
 /**
- * Retourne le conditionnement sélectionné par défaut (la palette complète si disponible).
+ * Retourne le conditionnement sélectionné par défaut (l'option d'entrée la plus accessible).
  */
 export function getDefaultPackagingOption(product: Product): PackagingOption | null {
   const sorted = getSortedPackagingOptions(product);
   if (sorted.length === 0) return null;
-  return sorted[sorted.length - 1];
+  return sorted[0];
+}
+
+/**
+ * Retourne le prix minimum réel du produit (plus petite option de conditionnement ou prix unitaire).
+ */
+export function getEffectiveMinPriceCents(product: Product): number {
+  const sorted = getSortedPackagingOptions(product);
+  if (sorted.length > 0) return sorted[0].priceCents;
+  return product.priceCents;
 }
 
 /**

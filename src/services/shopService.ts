@@ -4,6 +4,7 @@ import { isSupabaseConfigured, supabase } from "@/integrations/supabase/client";
 import {
   calculateCustomPackQuote,
   formatPackUnitLabel,
+  getEffectiveMinPriceCents,
 } from "@/lib/compressedPricing";
 import { resolveProductImageUrl } from "@/lib/utils";
 import type {
@@ -445,21 +446,23 @@ export async function fetchPublicCompressedProducts(): Promise<Product[]> {
             compressedTableMissing = true;
             const local = getLocalCompressedProducts()
               .filter((p) => p.isActive)
-              .sort((a, b) => a.priceCents - b.priceCents);
+              .sort((a, b) => getEffectiveMinPriceCents(a) - getEffectiveMinPriceCents(b));
             compressedCache = { data: local, fetchedAt: Date.now() };
             return local;
           }
           throw new Error("Impossible de charger le catalogue bois compressé.");
         }
         compressedTableMissing = false;
-        const mapped = (data as DbCompressedProductRow[]).map(mapDbCompressedProduct);
+        const mapped = (data as DbCompressedProductRow[])
+          .map(mapDbCompressedProduct)
+          .sort((a, b) => getEffectiveMinPriceCents(a) - getEffectiveMinPriceCents(b));
         compressedCache = { data: mapped, fetchedAt: Date.now() };
         return mapped;
       }
 
       const local = getLocalCompressedProducts()
         .filter((p) => p.isActive)
-        .sort((a, b) => a.priceCents - b.priceCents);
+        .sort((a, b) => getEffectiveMinPriceCents(a) - getEffectiveMinPriceCents(b));
       compressedCache = { data: local, fetchedAt: Date.now() };
       return local;
     } finally {

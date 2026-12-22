@@ -183,35 +183,41 @@ export function ProductCard({
 
           <div className="mt-auto pt-4 sm:pt-5">
             <div className="flex items-baseline justify-between gap-2 border-t border-border/60 pt-3.5">
-              <div>
-                <span className="block text-xs font-semibold uppercase tracking-wide text-muted-foreground">
-                  {t.product.priceTtc}
-                </span>
-                <div className="flex items-baseline gap-2.5">
-                  <span className="font-mono text-[26px] font-extrabold text-foreground tabular-nums">
-                    {formatPrice(product.priceCents)}
-                  </span>
-                  {product.compareAtPriceCents &&
-                  product.compareAtPriceCents > product.priceCents ? (
-                    <span className="font-mono text-sm text-muted-foreground line-through tabular-nums">
-                      {formatPrice(product.compareAtPriceCents)}
+              {(() => {
+                const sortedOpts = getSortedPackagingOptions(product);
+                const hasMultiOptions = sortedOpts.length > 1;
+                const firstOpt = hasMultiOptions ? sortedOpts[0] : null;
+                const lastOpt = hasMultiOptions ? sortedOpts[sortedOpts.length - 1] : null;
+                const displayPriceCents = firstOpt ? firstOpt.priceCents : product.priceCents;
+                const displayCompareAtCents = firstOpt
+                  ? (firstOpt.compareAtPriceCents ?? null)
+                  : product.compareAtPriceCents;
+
+                return (
+                  <div>
+                    <span className="block text-xs font-semibold uppercase tracking-wide text-muted-foreground">
+                      {hasMultiOptions ? t.product.startingFrom : t.product.priceTtc}
                     </span>
-                  ) : null}
-                </div>
-                {(() => {
-                  const sortedOpts = getSortedPackagingOptions(product);
-                  if (sortedOpts.length > 1) {
-                    const firstLocalized = localizePackagingOption(sortedOpts[0], language);
-                    return (
-                      <span className="mt-0.5 block text-xs font-semibold text-primary">
-                        {t.product.startingFrom} {formatPrice(sortedOpts[0].priceCents)} (
-                        {firstLocalized.label})
+                    <div className="flex items-baseline gap-2.5">
+                      <span className="font-mono text-[26px] font-extrabold text-foreground tabular-nums">
+                        {formatPrice(displayPriceCents)}
                       </span>
-                    );
-                  }
-                  return null;
-                })()}
-              </div>
+                      {displayCompareAtCents && displayCompareAtCents > displayPriceCents ? (
+                        <span className="font-mono text-sm text-muted-foreground line-through tabular-nums">
+                          {formatPrice(displayCompareAtCents)}
+                        </span>
+                      ) : null}
+                    </div>
+                    {firstOpt && lastOpt ? (
+                      <span className="mt-0.5 block text-xs font-semibold text-primary">
+                        {localizePackagingOption(firstOpt, language).label} •{" "}
+                        {localizePackagingOption(lastOpt, language).label} :{" "}
+                        {formatPrice(lastOpt.priceCents)}
+                      </span>
+                    ) : null}
+                  </div>
+                );
+              })()}
             </div>
 
             <div className="mt-3.5 flex flex-col gap-2.5 sm:flex-row sm:items-center">
