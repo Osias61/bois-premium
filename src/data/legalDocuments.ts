@@ -159,6 +159,7 @@ const FR_DOCUMENTS: Record<LegalDocSlug, LegalDocument> = {
         paragraphs: [
           "Vos données de commande sont conservées pour la durée nécessaire à la gestion commerciale et aux obligations comptables légales.",
           "Nos prestataires techniques (Vercel pour l'hébergement, Supabase pour le stockage chiffré, Resend pour l'acheminement des e-mails) ne traitent vos données que dans le cadre strict de notre boutique.",
+          "Mesure publicitaire (Pixel Meta) : sauf refus de votre part via le bandeau cookies (« Essentiels uniquement »), le Pixel Meta (ID 1206297052337454) transmet des événements de navigation et de commande (pages vues, ajouts au panier, commandes validées en CHF — sans jamais inclure votre nom, e-mail, téléphone ou adresse) à Meta Platforms, y compris vers des serveurs situés à l'étranger (États-Unis), afin de mesurer l'efficacité de nos campagnes publicitaires et d'adapter nos annonces.",
         ],
       },
       {
@@ -218,12 +219,13 @@ const FR_DOCUMENTS: Record<LegalDocSlug, LegalDocument> = {
         paragraphs: [
           "Cookies strictement nécessaires : panier d'achat, mémorisation de la session client facultative et état de votre consentement.",
           "Cookies de préférences (optionnels) : langue sélectionnée et dernières recherches catalogue.",
+          "Cookies publicitaires (Pixel Meta — cookies _fbp et _fbc) : permettent de mesurer nos publicités et de vous proposer des annonces adaptées (données de navigation transmises à Meta Platforms, y compris à l'étranger). Aucune donnée personnelle directe (nom, e-mail, téléphone, adresse) n'est transmise, et aucun événement n'est envoyé depuis les pages Compte, Suivi de commande ou Administration.",
         ],
       },
       {
         title: "3. Modifier vos choix à tout moment",
         paragraphs: [
-          "Vous pouvez accepter, refuser les cookies non essentiels ou personnaliser vos préférences à tout moment via le bouton ci-dessous ou le lien « Gérer mes cookies » en pied de page.",
+          "Vous pouvez refuser le Pixel Meta à tout moment en cliquant sur « Essentiels uniquement » dans le bandeau ou en désactivant « Publicité (Pixel Meta) » via le bouton ci-dessous ou le lien « Gérer mes cookies » en pied de page (ce qui révoque aussitôt le consentement et supprime les cookies _fbp et _fbc).",
         ],
       },
     ],
@@ -352,6 +354,7 @@ const DE_DOCUMENTS: Record<LegalDocSlug, LegalDocument> = {
         paragraphs: [
           "Bestelldaten werden nur so lange gespeichert, wie es für die Auftragsabwicklung und gesetzliche Aufbewahrungspflichten erforderlich ist.",
           "Unsere technischen Dienstleister (Vercel für Hosting, Supabase für verschlüsselte Datenbank-Infrastruktur, Resend für den E-Mail-Versand) verarbeiten Daten ausschließlich zweckgebunden.",
+          "Werbemessung (Meta-Pixel): Sofern Sie nicht über das Cookie-Banner (« Nur notwendige ») widersprechen, übermittelt das Meta-Pixel (ID 1206297052337454) Navigations- und Bestellereignisse (aufgerufene Seiten, Warenkorb, abgeschlossene Bestellungen in CHF – niemals Name, E-Mail, Telefonnummer oder Adresse) an Meta Platforms, auch in Länder außerhalb Europas (z. B. USA), zur Messung und Optimierung unserer Werbeanzeigen.",
         ],
       },
       {
@@ -411,12 +414,13 @@ const DE_DOCUMENTS: Record<LegalDocSlug, LegalDocument> = {
         paragraphs: [
           "Technisch notwendige Cookies: Warenkorb, optionale Kundensitzung und Status Ihrer Cookie-Einwilligung.",
           "Optionale Präferenz-Cookies: gewählte Sprache und letzte Katalogfilter.",
+          "Werbe-Cookies (Meta-Pixel — _fbp und _fbc): dienen der Erfolgsmessung und Ausspielung passender Anzeigen durch Meta Platforms (inkl. Übermittlung ins Ausland). Es werden keine direkten Kontaktdaten übermittelt, und auf Kundenkonto-, Sendungsverfolgungs- und Admin-Seiten erfolgt keine Erfassung.",
         ],
       },
       {
         title: "3. Einstellungen jederzeit ändern",
         paragraphs: [
-          "Sie können nicht notwendige Cookies jederzeit über den Button unten oder den Link « Cookies verwalten » im Footer ablehnen oder anpassen.",
+          "Sie können das Meta-Pixel jederzeit ablehnen, indem Sie auf « Nur notwendige » klicken oder « Werbung (Meta-Pixel) » über den Button unten bzw. « Cookies verwalten » im Footer deaktivieren (widerruft die Einwilligung sofort und löscht _fbp und _fbc).",
         ],
       },
     ],
@@ -545,6 +549,7 @@ const NB_DOCUMENTS: Record<LegalDocSlug, LegalDocument> = {
         paragraphs: [
           "Ordredata lagres kun så lenge det er nødvendig for kundeforholdet og lovpålagt regnskap.",
           "Tekniske leverandører (Vercel for drift, Supabase for kryptert lagring, Resend for e-post) behandler data utelukkende på våre vegne.",
+          "Annonsemåling (Meta-piksel): Med mindre du avslår via cookie-banneret (« Kun nødvendige »), sender Meta-piksel (ID 1206297052337454) navigasjons- og bestillingshendelser (viste sider, handlekurv, bekreftede kjøp i CHF – aldri navn, e-post, telefon eller adresse) til Meta Platforms, inkludert overføring til utlandet (USA), for å måle og tilpasse våre annonser.",
         ],
       },
       {
@@ -604,12 +609,13 @@ const NB_DOCUMENTS: Record<LegalDocSlug, LegalDocument> = {
         paragraphs: [
           "Strengt nødvendige cookies: handlekurv, valgfri kundeøkt og lagret samtykke.",
           "Valgfrie preferanse-cookies: valgt språk og siste katalogfiltre.",
+          "Annonse-cookies (Meta-piksel — _fbp og _fbc): brukes til annonsemåling og relevante tilbud via Meta Platforms (inkludert overføring til utlandet). Ingen direkte personopplysninger sendes, og ingen sporing skjer på Konto-, Ordresporing- eller Admin-sider.",
         ],
       },
       {
         title: "3. Endre dine valg",
         paragraphs: [
-          "Du kan når som helst avslå valgfrie cookies eller endre innstillingene via knappen nedenfor eller « Administrer cookies » i bunnteksten.",
+          "Du kan når som helst avslå Meta-pikselen ved å klikke « Kun nødvendige » eller slå av « Markedsføring (Meta-piksel) » via knappen nedenfor eller « Administrer cookies » i bunnteksten (tilbakekaller samtykke umiddelbart og sletter _fbp og _fbc).",
         ],
       },
     ],

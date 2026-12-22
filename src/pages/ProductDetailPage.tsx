@@ -1,4 +1,4 @@
-import { useCallback, useEffect, useMemo, useState } from "react";
+import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { Link, useNavigate, useParams } from "react-router-dom";
 import {
   ArrowLeft,
@@ -26,8 +26,10 @@ import { Button } from "@/components/ui/Button";
 import { Card, Skeleton } from "@/components/ui/Card";
 import { EmptyState, ErrorState } from "@/components/ui/StateFeedback";
 import { useCart } from "@/context/CartContext";
+import { useCookieConsent } from "@/context/CookieConsentContext";
 import { useLanguage } from "@/context/LanguageContext";
 import { useToast } from "@/context/ToastContext";
+import { trackMetaAddToCart, trackMetaViewContent } from "@/lib/metaPixel";
 import { localizeProductDisplay } from "@/i18n/productLocalization";
 import {
   calculateCustomPackQuote,
@@ -47,8 +49,10 @@ export function ProductDetailPage() {
   const { slug } = useParams<{ slug: string }>();
   const navigate = useNavigate();
   const { addToCart } = useCart();
+  const { isMarketingAllowed } = useCookieConsent();
   const { language, t } = useLanguage();
   const { showToast } = useToast();
+  const viewedProductIdRef = useRef<string | null>(null);
 
   const [product, setProduct] = useState<Product | null>(null);
   const [firewoodCatalog, setFirewoodCatalog] = useState<Product[]>([]);
@@ -239,9 +243,31 @@ export function ProductDetailPage() {
     };
   }, [product, packagingOptions, packagingSelection]);
 
+  useEffect(() => {
+    if (!product || !isMarketingAllowed) return;
+    if (viewedProductIdRef.current === product.id) return;
+    viewedProductIdRef.current = product.id;
+
+    const defaultOpt = getDefaultPackagingOption(product);
+    const displayPriceCents = defaultOpt?.priceCents ?? product.priceCents;
+    trackMetaViewContent(isMarketingAllowed, {
+      id: product.id,
+      name: product.name,
+      category: product.category,
+      priceCents: displayPriceCents,
+    });
+  }, [product, isMarketingAllowed]);
+
   const handleAddToCart = () => {
     if (!product || !localized || justAdded) return;
     addToCart(product, quantity, resolvedPricing.selectionMeta);
+    trackMetaAddToCart(isMarketingAllowed, {
+      id: product.id,
+      name: product.name,
+      quantity,
+      unitPriceCents: resolvedPricing.unitPriceCents,
+      conditioning: resolvedPricing.selectionMeta?.selectedOptionLabel ?? undefined,
+    });
     setJustAdded(true);
     const labelSuffix = resolvedPricing.selectionMeta?.selectedOptionLabel
       ? ` (${resolvedPricing.selectionMeta.selectedOptionLabel})`

@@ -300,6 +300,8 @@ export interface TranslationDictionary {
     prefsDesc: string;
     analyticsTitle: string;
     analyticsDesc: string;
+    marketingTitle: string;
+    marketingDesc: string;
     refuseOptional: string;
     saveChoices: string;
   };
@@ -742,7 +744,7 @@ const fr: TranslationDictionary = {
   },
   cookies: {
     title: "Respect de votre vie privée & Cookies",
-    desc: "Bois Premium utilise des cookies essentiels pour le panier, votre compte client facultatif et le suivi de commande. Vous pouvez accepter, refuser les cookies optionnels ou personnaliser votre choix.",
+    desc: "Nous utilisons des cookies essentiels (panier, suivi) et le Pixel Meta pour mesurer nos publicités et vous proposer des annonces adaptées. Des données de navigation sont transmises à Meta, y compris à l'étranger. Vous pouvez refuser à tout moment.",
     learnMore: "En savoir plus",
     customize: "Personnaliser",
     essentialOnly: "Essentiels uniquement",
@@ -756,6 +758,9 @@ const fr: TranslationDictionary = {
     prefsDesc: "Mémorisent votre langue (FR/DE/NO), filtres et pré-remplissages.",
     analyticsTitle: "Mesure d'audience anonyme",
     analyticsDesc: "Nous aide à améliorer la navigation et la rapidité sur mobile.",
+    marketingTitle: "Publicité (Pixel Meta)",
+    marketingDesc:
+      "Mesure nos publicités et vous propose des annonces adaptées. Des données de navigation sont transmises à Meta, y compris à l'étranger.",
     refuseOptional: "Refuser les optionnels",
     saveChoices: "Enregistrer mes choix",
   },
@@ -1200,7 +1205,7 @@ const de: TranslationDictionary = {
   },
   cookies: {
     title: "Datenschutz & Cookies",
-    desc: "Bois Premium nutzt notwendige Cookies für den Warenkorb, Ihr optionales Kundenkonto und die Sendungsverfolgung.",
+    desc: "Wir verwenden notwendige Cookies (Warenkorb, Sendungsverfolgung) sowie das Meta-Pixel zur Messung unserer Werbung und für passende Anzeigen. Dabei werden Nutzungsdaten an Meta, auch ins Ausland, übermittelt. Sie können dies jederzeit ablehnen.",
     learnMore: "Mehr erfahren",
     customize: "Anpassen",
     essentialOnly: "Nur notwendige",
@@ -1213,6 +1218,9 @@ const de: TranslationDictionary = {
     prefsDesc: "Speichern Ihre gewählte Sprache (FR/DE/NO) und Suchfilter.",
     analyticsTitle: "Anonyme Reichweitenmessung",
     analyticsDesc: "Hilft uns, die mobile Geschwindigkeit weiter zu verbessern.",
+    marketingTitle: "Werbung (Meta-Pixel)",
+    marketingDesc:
+      "Misst unsere Werbung und zeigt Ihnen passende Anzeigen. Nutzungsdaten werden an Meta, auch ins Ausland, übermittelt.",
     refuseOptional: "Optionale ablehnen",
     saveChoices: "Auswahl speichern",
   },
@@ -1655,7 +1663,7 @@ const nb: TranslationDictionary = {
   },
   cookies: {
     title: "Personvern & Informasjonskapsler",
-    desc: "Bois Premium bruker nødvendige informasjonskapsler for handlekurv, valgfri kundekonto og ordresporing.",
+    desc: "Vi bruker nødvendige informasjonskapsler (handlekurv, ordresporing) og Meta-piksel for å måle annonser og vise relevante tilbud. Navigasjonsdata overføres til Meta, også til utlandet. Du kan avslå når som helst.",
     learnMore: "Les mer",
     customize: "Tilpass",
     essentialOnly: "Kun nødvendige",
@@ -1668,6 +1676,9 @@ const nb: TranslationDictionary = {
     prefsDesc: "Husker valgt språk (FR/DE/NO) og filtre.",
     analyticsTitle: "Anonym statistikk",
     analyticsDesc: "Hjelper oss å forbedre hastigheten på mobil.",
+    marketingTitle: "Markedsføring (Meta-piksel)",
+    marketingDesc:
+      "Måler annonseeffekt og viser relevante tilbud. Navigasjonsdata overføres til Meta, også til utlandet.",
     refuseOptional: "Avslå valgfrie",
     saveChoices: "Lagre valg",
   },

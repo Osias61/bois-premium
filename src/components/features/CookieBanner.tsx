@@ -20,11 +20,13 @@ export function CookieBanner() {
 
   const [prefsEnabled, setPrefsEnabled] = useState(consent?.preferences ?? true);
   const [analyticsEnabled, setAnalyticsEnabled] = useState(consent?.analytics ?? false);
+  const [marketingEnabled, setMarketingEnabled] = useState(consent?.marketing ?? true);
 
   useEffect(() => {
     if (consent) {
       setPrefsEnabled(consent.preferences);
       setAnalyticsEnabled(consent.analytics);
+      setMarketingEnabled(consent.marketing);
     }
   }, [consent]);
 
@@ -158,6 +160,23 @@ export function CookieBanner() {
                 />
               </label>
 
+              <label className="flex cursor-pointer items-start justify-between gap-4 rounded-xl border border-border p-4 hover:bg-muted/40">
+                <div>
+                  <span className="block font-bold text-foreground">
+                    {t.cookies.marketingTitle}
+                  </span>
+                  <span className="mt-0.5 block text-xs text-muted-foreground">
+                    {t.cookies.marketingDesc}
+                  </span>
+                </div>
+                <input
+                  type="checkbox"
+                  checked={marketingEnabled}
+                  onChange={(e) => setMarketingEnabled(e.target.checked)}
+                  className="mt-1 h-4 w-4 accent-primary"
+                />
+              </label>
+
               <div className="flex flex-wrap justify-end gap-2 border-t border-border pt-4">
                 <Button type="button" variant="outline" size="sm" onClick={rejectOptional}>
                   {t.cookies.refuseOptional}
@@ -166,7 +185,9 @@ export function CookieBanner() {
                   type="button"
                   variant="primary"
                   size="sm"
-                  onClick={() => savePreferences(prefsEnabled, analyticsEnabled)}
+                  onClick={() =>
+                    savePreferences(prefsEnabled, analyticsEnabled, marketingEnabled)
+                  }
                 >
                   {t.cookies.saveChoices}
                 </Button>

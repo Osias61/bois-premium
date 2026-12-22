@@ -1,4 +1,4 @@
-import { useState, type FormEvent } from "react";
+import { useRef, useState, type FormEvent } from "react";
 import { Link, useNavigate } from "react-router-dom";
 import {
   ArrowLeft,
@@ -16,11 +16,16 @@ import { Card } from "@/components/ui/Card";
 import { FormField, Input, Textarea } from "@/components/ui/Input";
 import { EmptyState } from "@/components/ui/StateFeedback";
 import { getCartItemKey, useCart } from "@/context/CartContext";
+import { useCookieConsent } from "@/context/CookieConsentContext";
 import { useCustomerAccount } from "@/context/CustomerAccountContext";
 import { useLanguage } from "@/context/LanguageContext";
 import { useToast } from "@/context/ToastContext";
 import type { SupportedLanguage } from "@/i18n/translations";
 import { localizePackagingText, localizeProductDisplay } from "@/i18n/productLocalization";
+import {
+  trackMetaInitiateCheckout,
+  trackMetaPurchaseOnce,
+} from "@/lib/metaPixel";
 import { formatPrice } from "@/lib/utils";
 import { createCustomerOrder } from "@/services/shopService";
 import type { OrderCustomerDetails } from "@/types";
@@ -156,6 +161,7 @@ function validateForm(values: OrderCustomerDetails, lang: SupportedLanguage): Fi
 
 export function CartPage() {
   const { items, totalCents, updateQuantity, removeItem, clearCart } = useCart();
+  const { isMarketingAllowed } = useCookieConsent();
   const { account, isConnected, attachOrderToAccount } = useCustomerAccount();
   const { language, t } = useLanguage();
   const { showToast } = useToast();
@@ -176,14 +182,34 @@ export function CartPage() {
   const [submitError, setSubmitError] = useState<string | null>(null);
   const [isSubmitting, setIsSubmitting] = useState(false);
   const validationMessages = getValidationMessages(language);
+  const hasTrackedCheckoutRef = useRef(false);
 
   const shippingCents = FREE_DELIVERY_COUNTRIES.has(country) ? 0 : 1900;
   const finalTotalCents = totalCents + shippingCents;
+
+  const triggerInitiateCheckoutOnce = () => {
+    if (hasTrackedCheckoutRef.current || items.length === 0) return;
+    hasTrackedCheckoutRef.current = true;
+    const articles = items.map((item) => ({
+      id: item.product.id,
+      quantity: item.quantity,
+      item_price: Number(
+        ((item.unitPriceCentsOverride ?? item.product.priceCents) / 100).toFixed(2),
+      ),
+    }));
+    const numItems = items.reduce((sum, item) => sum + item.quantity, 0);
+    trackMetaInitiateCheckout(isMarketingAllowed, {
+      articles,
+      numItems,
+      totalCents,
+    });
+  };
 
   const handleFieldChange = (
     field: keyof OrderCustomerDetails,
     value: string,
   ) => {
+    triggerInitiateCheckoutOnce();
     setFormValues((prev) => ({ ...prev, [field]: value }));
     if (fieldErrors[field]) {
       setFieldErrors((prev) => ({ ...prev, [field]: undefined }));
@@ -221,9 +247,22 @@ export function CartPage() {
       preferredLanguage: language,
     };
 
+    const purchasedArticles = items.map((item) => ({
+      id: item.product.id,
+      quantity: item.quantity,
+      item_price: Number(
+        ((item.unitPriceCentsOverride ?? item.product.priceCents) / 100).toFixed(2),
+      ),
+    }));
+
     setIsSubmitting(true);
     try {
       const result = await createCustomerOrder(orderPayload, items);
+      trackMetaPurchaseOnce(isMarketingAllowed, {
+        orderNumber: result.orderNumber,
+        totalCents: result.totalCents,
+        articles: purchasedArticles,
+      });
       if (isConnected) {
         attachOrderToAccount(
           result.orderNumber,
@@ -563,7 +602,10 @@ export function CartPage() {
                       id="deliveryCountry"
                       name="deliveryCountry"
                       value={country}
-                      onChange={(e) => setCountry(e.target.value as DeliveryCountryCode)}
+                      onChange={(e) => {
+                        triggerInitiateCheckoutOnce();
+                        setCountry(e.target.value as DeliveryCountryCode);
+                      }}
                       className="flex h-11 w-full rounded-lg border border-input bg-card px-3 py-2 text-base text-foreground ring-offset-background focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring sm:text-sm"
                     >
                       <optgroup

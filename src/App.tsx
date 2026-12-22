@@ -1,9 +1,10 @@
 import { lazy, Suspense, useEffect } from "react";
-import { BrowserRouter, Link, Outlet, Route, Routes } from "react-router-dom";
+import { BrowserRouter, Link, Outlet, Route, Routes, useLocation } from "react-router-dom";
 import { SeoHead } from "@/components/seo/SeoHead";
+import { trackMetaPageView } from "@/lib/metaPixel";
 import { AuthProvider } from "@/context/AuthContext";
 import { CartProvider } from "@/context/CartContext";
-import { CookieConsentProvider } from "@/context/CookieConsentContext";
+import { CookieConsentProvider, useCookieConsent } from "@/context/CookieConsentContext";
 import { CustomerAccountProvider } from "@/context/CustomerAccountContext";
 import { LanguageProvider, useLanguage } from "@/context/LanguageContext";
 import { ToastProvider } from "@/context/ToastContext";
@@ -121,10 +122,22 @@ function NotFoundPage() {
   );
 }
 
+function MetaPixelRouteTracker() {
+  const location = useLocation();
+  const { isMarketingAllowed } = useCookieConsent();
+
+  useEffect(() => {
+    trackMetaPageView(isMarketingAllowed, location.pathname);
+  }, [isMarketingAllowed, location.pathname]);
+
+  return null;
+}
+
 function LocalizedRouter() {
   const { routeBasename } = useLanguage();
   return (
     <BrowserRouter key={routeBasename} basename={routeBasename}>
+      <MetaPixelRouteTracker />
       <Routes>
         <Route element={<PublicShell />}>
           <Route path="/" element={<HomePage />} />

@@ -7,8 +7,10 @@ import { ProductBrandWatermark } from "@/components/ui/BrandLogo";
 import { Button } from "@/components/ui/Button";
 import { TiltCard3D } from "@/components/features/TiltCard3D";
 import { useCart } from "@/context/CartContext";
+import { useCookieConsent } from "@/context/CookieConsentContext";
 import { useLanguage } from "@/context/LanguageContext";
 import { useToast } from "@/context/ToastContext";
+import { trackMetaAddToCart } from "@/lib/metaPixel";
 import { localizePackagingOption, localizeProductDisplay } from "@/i18n/productLocalization";
 import { getDefaultPackagingOption, getSortedPackagingOptions } from "@/lib/compressedPricing";
 import { cn, formatPrice } from "@/lib/utils";
@@ -30,6 +32,7 @@ export function ProductCard({
   onSelect,
 }: ProductCardProps) {
   const { addToCart } = useCart();
+  const { isMarketingAllowed } = useCookieConsent();
   const { language, t } = useLanguage();
   const { showToast } = useToast();
   const navigate = useNavigate();
@@ -55,6 +58,13 @@ export function ProductCard({
           }
         : undefined,
     );
+    trackMetaAddToCart(isMarketingAllowed, {
+      id: product.id,
+      name: product.name,
+      quantity: 1,
+      unitPriceCents: defaultOpt?.priceCents ?? product.priceCents,
+      conditioning: defaultOpt?.label,
+    });
     setJustAdded(true);
     showToast(`${localized.name} — ${t.product.addedRedirecting}`);
 

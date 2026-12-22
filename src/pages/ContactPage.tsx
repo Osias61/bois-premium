@@ -18,9 +18,11 @@ import { Badge } from "@/components/ui/Badge";
 import { Button } from "@/components/ui/Button";
 import { Card, Skeleton } from "@/components/ui/Card";
 import { FormField, Input, Textarea } from "@/components/ui/Input";
+import { useCookieConsent } from "@/context/CookieConsentContext";
 import { useCustomerAccount } from "@/context/CustomerAccountContext";
 import { useLanguage } from "@/context/LanguageContext";
 import { useToast } from "@/context/ToastContext";
+import { trackMetaContact } from "@/lib/metaPixel";
 import {
   fetchPublicContactInfo,
   INITIAL_CONTACT_INFO_ITEMS,
@@ -59,6 +61,7 @@ const CONTACT_EMOJI_MAP: Record<ContactIconType, string> = {
 
 export function ContactPage() {
   const { account } = useCustomerAccount();
+  const { isMarketingAllowed } = useCookieConsent();
   const { language, t } = useLanguage();
   const { showToast } = useToast();
 
@@ -138,6 +141,7 @@ export function ContactPage() {
         message: values.message.trim(),
       });
       setIsSent(true);
+      trackMetaContact(isMarketingAllowed);
       showToast(t.contact.toastSuccess);
     } catch (err) {
       const msg =
