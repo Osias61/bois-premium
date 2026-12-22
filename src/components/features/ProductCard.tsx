@@ -109,16 +109,18 @@ export function ProductCard({
           <ProductBrandWatermark size="card" />
         </Link>
 
-        <div className="relative z-20 flex flex-1 flex-col p-5 sm:p-6">
-          <div className="flex items-center justify-between gap-2 text-[13px] text-muted-foreground sm:text-sm">
-            <span className="inline-flex items-center gap-1.5 font-semibold text-wood">
+        <div className="relative z-20 flex min-w-0 flex-1 flex-col p-4 sm:p-6">
+          <div className="flex flex-wrap items-center justify-between gap-x-3 gap-y-1.5 text-[13px] text-muted-foreground sm:text-sm">
+            <span className="inline-flex min-w-0 items-center gap-1.5 font-semibold text-wood">
               <Ruler className="h-4 w-4 shrink-0 text-primary" aria-hidden="true" />
-              {localized.burnDuration
-                ? `${localized.logLength.split("(")[0].trim()} • ${localized.burnDuration}`
-                : localized.logLength}
+              <span className="leading-snug">
+                {localized.burnDuration
+                  ? `${localized.logLength.split("(")[0].trim()} • ${localized.burnDuration}`
+                  : localized.logLength}
+              </span>
             </span>
             {localized.volume && (
-              <span className="shrink-0 font-mono font-semibold text-foreground/85">
+              <span className="rounded-md bg-secondary/70 px-2 py-0.5 font-mono text-xs font-semibold text-foreground/85">
                 {localized.volume}
               </span>
             )}
