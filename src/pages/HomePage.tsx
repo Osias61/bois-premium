@@ -243,7 +243,7 @@ export function HomePage() {
       />
 
       {/* 1. HERO SECTION MOBILE-FIRST AVEC IMAGE DÉDIÉE MOBILE + TEXTE CENTRÉ */}
-      <section className="group/hero relative overflow-hidden bg-wood-dark pt-28 pb-12 sm:pt-32 sm:pb-16 lg:pt-36 lg:pb-24">
+      <section className="group/hero relative overflow-hidden bg-wood-dark pt-24 pb-10 sm:pt-28 sm:pb-12 lg:pt-28 lg:pb-16">
         <div className="absolute inset-x-0 top-0 z-0 h-[560px] overflow-hidden sm:h-[640px] md:inset-0 md:h-full">
           <picture className="block h-full w-full">
             <source media="(max-width: 767px)" srcSet="/hero-bois-mobile.jpg" />
@@ -252,10 +252,10 @@ export function HomePage() {
               alt={t.hero.title}
               fetchPriority="high"
               decoding="sync"
-              className="h-full w-full object-cover object-top transition-transform duration-700 ease-out group-hover/hero:scale-[1.03] md:object-center"
+              className="h-full w-full scale-[1.03] object-cover object-top blur-[2px] transition-transform duration-700 ease-out group-hover/hero:scale-[1.06] md:object-center"
             />
           </picture>
-          <div className="absolute inset-0 bg-gradient-to-b from-[#231916]/45 via-[#231916]/28 to-wood-dark/90 md:from-[#231916]/48 md:via-[#231916]/30 md:to-wood-dark/92" />
+          <div className="absolute inset-0 bg-gradient-to-b from-[#231916]/68 via-[#231916]/54 to-wood-dark/95 md:from-[#231916]/68 md:via-[#231916]/56 md:to-wood-dark/95" />
         </div>
 
         {/* Badge discret dans un coin sur mobile pour ne pas encombrer la bannière */}
@@ -271,7 +271,7 @@ export function HomePage() {
         </a>
 
         <div className="relative z-10 mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
-          <div className="mx-auto flex max-w-3xl flex-col items-center gap-3.5 text-center sm:gap-5">
+          <div className="mx-auto flex max-w-3xl flex-col items-center gap-2.5 text-center sm:gap-3.5">
             {/* Barre d'accroche Hero marketing Décembre (desktop) */}
             <a
               href="#catalogue"
@@ -309,7 +309,7 @@ export function HomePage() {
               </a>
             </div>
 
-            <div className="animate-hero-4 mx-auto grid w-full max-w-md grid-cols-3 gap-2 pt-2 sm:max-w-lg sm:gap-3">
+            <div className="animate-hero-4 mx-auto grid w-full max-w-md grid-cols-3 gap-2 pt-1 sm:max-w-lg sm:gap-3">
               <div className="flex flex-col items-center gap-1.5 rounded-2xl border border-white/15 bg-white/8 px-2 py-2.5 text-center backdrop-blur-md transition-colors hover:border-amber-300/35 hover:bg-white/12 sm:px-3 sm:py-3">
                 <span className="flex h-8 w-8 items-center justify-center rounded-full border border-amber-300/30 bg-amber-400/15 text-amber-300 sm:h-9 sm:w-9">
                   <Truck className="h-4 w-4" aria-hidden="true" />
@@ -340,8 +340,8 @@ export function HomePage() {
           </div>
 
           {/* 2. SÉLECTION PHARE DANS LE HERO (SLIDER MOBILE + GRILLE DESKTOP) */}
-          <div id="selection-phares" className="animate-hero-5 mt-10 sm:mt-14 lg:mt-16">
-            <div className="mb-5 flex flex-col items-center justify-between gap-2 text-center sm:mb-6 md:flex-row md:items-end md:text-left">
+          <div id="selection-phares" className="animate-hero-5 mt-7 sm:mt-9 lg:mt-10">
+            <div className="mb-4 flex flex-col items-center justify-between gap-2 text-center sm:mb-5 md:flex-row md:items-end md:text-left">
               <div>
                 <h2 className="font-serif text-2xl font-bold text-[#fff8f3] sm:text-3xl">
                   {t.hero.featuredTitle}
