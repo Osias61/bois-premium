@@ -1,5 +1,5 @@
 import { useCallback, useEffect, useMemo, useState, type FormEvent } from "react";
-import { Check, Landmark, Mail, MapPin, Phone, Send, ShoppingCart, X } from "lucide-react";
+import { ArrowLeft, Check, Eye, Landmark, Mail, MapPin, Phone, Send, ShoppingCart, X } from "lucide-react";
 import { AdminLayout } from "@/pages/admin/AdminLayout";
 import { Button } from "@/components/ui/Button";
 import { Card, Skeleton } from "@/components/ui/Card";
@@ -144,6 +144,7 @@ export function AdminOrdersPage() {
   }));
   const [bankError, setBankError] = useState<string | null>(null);
   const [isSendingPayment, setIsSendingPayment] = useState(false);
+  const [showMobilePreview, setShowMobilePreview] = useState(false);
 
   const loadOrders = useCallback(async () => {
     setIsLoading(true);
@@ -190,7 +191,13 @@ export function AdminOrdersPage() {
     });
     setTemplateLang(inferOrderTemplateLanguage(order));
     setBankError(null);
+    setShowMobilePreview(false);
     setPaymentModalOrder(order);
+  };
+
+  const closePaymentModal = () => {
+    setShowMobilePreview(false);
+    setPaymentModalOrder(null);
   };
 
   const handleSendPaymentEmail = async (e: FormEvent) => {
@@ -416,248 +423,325 @@ export function AdminOrdersPage() {
       </div>
 
       {/* Modale d'envoi du template email bancaire */}
-      {paymentModalOrder && (
-        <div
-          className="fixed inset-0 z-50 flex items-end justify-center bg-black/60 p-0 backdrop-blur-xs sm:items-center sm:p-4"
-          role="dialog"
-          aria-modal="true"
-          aria-labelledby="payment-modal-title"
-        >
-          <div className="max-h-[92dvh] w-full max-w-4xl overflow-y-auto rounded-t-2xl border border-border bg-card shadow-2xl sm:rounded-2xl">
-            <div className="sticky top-0 z-10 flex items-center justify-between gap-4 border-b border-border bg-card px-5 py-4 sm:px-6">
-              <div>
-                <h2
-                  id="payment-modal-title"
-                  className="flex items-center gap-2 font-serif text-lg font-bold text-wood sm:text-xl"
-                >
-                  <Landmark className="h-5 w-5 text-primary" aria-hidden="true" />
-                  Envoyer les informations de paiement
-                </h2>
-                <p className="mt-0.5 text-xs text-muted-foreground sm:text-sm">
-                  Commande <span className="font-mono font-bold">{paymentModalOrder.orderNumber}</span> —{" "}
-                  <strong>{paymentModalOrder.customerEmail}</strong>
-                </p>
+      {paymentModalOrder && (() => {
+        const tpl = PAYMENT_TEMPLATES[templateLang];
+        const refValue = bankDetails.paymentReference || paymentModalOrder.orderNumber;
+        const shipCents = paymentModalOrder.shippingCents ?? 0;
+
+        const renderEmailPreview = () => (
+          <>
+            <div className="mb-2 flex flex-wrap items-center justify-between gap-2">
+              <p className="text-xs font-bold uppercase tracking-wider text-muted-foreground">
+                Aperçu du mail ({tpl.flag} {tpl.fullLabel})
+              </p>
+              <span className="max-w-full truncate text-[11px] font-semibold text-primary">
+                Objet : {tpl.subjectPrefix} {paymentModalOrder.orderNumber}
+              </span>
+            </div>
+            <div className="overflow-hidden rounded-2xl border border-border bg-[#f4ede5] p-2.5 sm:p-4">
+              <div className="overflow-hidden rounded-xl border border-[#e4d8ca] bg-white shadow-sm">
+                <div className="border-b border-[#e5dacd] bg-[#faf6f1] px-4 py-4 text-center sm:px-5">
+                  <img
+                    src="/logo-bois-premium.png"
+                    alt="Bois Premium"
+                    className="mx-auto mb-2 h-10 w-10 rounded-lg border border-[#d9c7b4] object-cover"
+                  />
+                  <p className="text-[10px] font-bold uppercase tracking-widest text-[#9a4d12]">
+                    {tpl.badge}
+                  </p>
+                  <p className="font-serif text-lg font-bold text-[#2b1e18]">
+                    Bois Premium
+                  </p>
+                  <span className="mt-2 inline-block rounded-full border border-[#d9c7b4] bg-[#f5ede3] px-3 py-0.5 font-mono text-[11px] font-bold text-[#2b1e18]">
+                    {paymentModalOrder.orderNumber}
+                  </span>
+                </div>
+
+                <div className="space-y-3 p-3.5 text-xs text-[#2c211c] sm:p-5 sm:text-sm">
+                  <p>{tpl.intro(paymentModalOrder.customerName, paymentModalOrder.orderNumber)}</p>
+
+                  <div className="overflow-hidden rounded-xl border border-[#e5dacd] bg-white">
+                    <div className="border-b border-[#efe7dc] px-3.5 py-2.5">
+                      <p className="text-[10px] font-bold uppercase tracking-wider text-[#8a4f1b]">
+                        {tpl.holderLabel}
+                      </p>
+                      <p className="mt-0.5 break-words text-sm font-bold text-[#2b1e18]">
+                        {bankDetails.accountHolder || "—"}
+                      </p>
+                    </div>
+                    <div className="border-b border-[#efe7dc] bg-[#fcfaf7] px-3.5 py-2.5">
+                      <p className="text-[10px] font-bold uppercase tracking-wider text-[#8a4f1b]">
+                        {tpl.ibanLabel}
+                      </p>
+                      <p className="mt-0.5 break-all font-mono text-sm font-bold text-[#2b1e18]">
+                        {bankDetails.iban || "—"}
+                      </p>
+                    </div>
+                    <div className="border-b border-[#efe7dc] px-3.5 py-2.5">
+                      <p className="text-[10px] font-bold uppercase tracking-wider text-[#8a4f1b]">
+                        {tpl.bicLabel}
+                      </p>
+                      <p className="mt-0.5 font-mono text-sm font-bold text-[#2b1e18]">
+                        {bankDetails.bic || "—"}
+                      </p>
+                    </div>
+                    <div className="border-b border-[#efe7dc] bg-[#fcfaf7] px-3.5 py-2.5">
+                      <p className="text-[10px] font-bold uppercase tracking-wider text-[#8a4f1b]">
+                        {tpl.amountLabel}
+                      </p>
+                      <p className="mt-0.5 whitespace-nowrap text-base font-extrabold text-[#9a4d12]">
+                        {formatPrice(paymentModalOrder.totalCents)}
+                      </p>
+                    </div>
+                    <div className="px-3.5 py-2.5">
+                      <p className="text-[10px] font-bold uppercase tracking-wider text-[#8a4f1b]">
+                        {tpl.referenceLabel}
+                      </p>
+                      <p className="mt-0.5 font-mono text-sm font-bold text-[#2b1e18]">
+                        {refValue}
+                      </p>
+                    </div>
+                  </div>
+
+                  <div className="rounded-lg border border-[#a7f3d0] bg-[#ecfdf5] px-3 py-2 text-xs text-[#065f46]">
+                    {tpl.deliveryBanner(refValue, shipCents)}
+                  </div>
+                </div>
               </div>
-              <button
-                type="button"
-                onClick={() => setPaymentModalOrder(null)}
-                aria-label="Fermer la fenêtre"
-                className="flex h-9 w-9 items-center justify-center rounded-full text-muted-foreground transition-colors hover:bg-muted hover:text-foreground"
-              >
-                <X className="h-5 w-5" aria-hidden="true" />
-              </button>
+            </div>
+          </>
+        );
+
+        return (
+          <>
+            <div
+              className="fixed inset-0 z-50 flex items-center justify-center bg-black/60 p-3 backdrop-blur-xs sm:p-4"
+              role="dialog"
+              aria-modal="true"
+              aria-labelledby="payment-modal-title"
+            >
+              <div className="max-h-[90dvh] w-full max-w-lg overflow-y-auto rounded-2xl border border-border bg-card shadow-2xl lg:max-w-4xl">
+                <div className="sticky top-0 z-10 flex items-start justify-between gap-3 border-b border-border bg-card px-4 py-3.5 sm:items-center sm:px-6 sm:py-4">
+                  <div className="min-w-0 flex-1">
+                    <h2
+                      id="payment-modal-title"
+                      className="flex items-center gap-2 font-serif text-base font-bold text-wood sm:text-xl"
+                    >
+                      <Landmark className="h-4 w-4 shrink-0 text-primary sm:h-5 sm:w-5" aria-hidden="true" />
+                      <span className="truncate">Envoyer les informations de paiement</span>
+                    </h2>
+                    <p className="mt-0.5 truncate text-xs text-muted-foreground sm:text-sm">
+                      Commande <span className="font-mono font-bold">{paymentModalOrder.orderNumber}</span> —{" "}
+                      <strong>{paymentModalOrder.customerEmail}</strong>
+                    </p>
+                  </div>
+                  <button
+                    type="button"
+                    onClick={closePaymentModal}
+                    aria-label="Fermer la fenêtre"
+                    className="flex h-9 w-9 shrink-0 items-center justify-center rounded-full text-muted-foreground transition-colors hover:bg-muted hover:text-foreground"
+                  >
+                    <X className="h-5 w-5" aria-hidden="true" />
+                  </button>
+                </div>
+
+                <form onSubmit={handleSendPaymentEmail} className="grid gap-5 p-4 sm:p-6 lg:grid-cols-12 lg:gap-6">
+                  <div className="space-y-4 lg:col-span-5">
+                    <div className="rounded-xl border border-border bg-secondary/40 p-3">
+                      <p className="text-[11px] font-bold uppercase tracking-wider text-muted-foreground sm:text-xs">
+                        Choisir le template de langue (3 modèles)
+                      </p>
+                      <div
+                        role="radiogroup"
+                        aria-label="Template de langue de l'email"
+                        className="mt-2 grid grid-cols-3 gap-2"
+                      >
+                        {(["fr", "de", "nb"] as OrderLanguage[]).map((langCode) => {
+                          const langTpl = PAYMENT_TEMPLATES[langCode];
+                          const active = templateLang === langCode;
+                          return (
+                            <button
+                              key={langCode}
+                              type="button"
+                              role="radio"
+                              aria-checked={active}
+                              onClick={() => setTemplateLang(langCode)}
+                              className={cn(
+                                "flex flex-col items-center justify-center rounded-lg border px-2 py-2 text-center transition-all",
+                                active
+                                  ? "border-primary bg-primary text-primary-foreground shadow-xs"
+                                  : "border-border bg-card text-foreground hover:bg-muted",
+                              )}
+                            >
+                              <span className="text-base leading-none">{langTpl.flag}</span>
+                              <span className="mt-1 text-xs font-bold">{langTpl.shortLabel}</span>
+                            </button>
+                          );
+                        })}
+                      </div>
+                    </div>
+
+                    {bankError && (
+                      <div
+                        role="alert"
+                        className="rounded-lg border border-destructive/40 bg-red-50 p-3 text-xs font-medium text-destructive sm:text-sm"
+                      >
+                        {bankError}
+                      </div>
+                    )}
+
+                    <FormField id="accountHolder" label="Titulaire du compte" required>
+                      <Input
+                        id="accountHolder"
+                        value={bankDetails.accountHolder}
+                        onChange={(e) =>
+                          setBankDetails((prev) => ({ ...prev, accountHolder: e.target.value }))
+                        }
+                        placeholder="Ex. Bois Premium SAS"
+                      />
+                    </FormField>
+
+                    <FormField id="iban" label="IBAN" required>
+                      <Input
+                        id="iban"
+                        value={bankDetails.iban}
+                        onChange={(e) =>
+                          setBankDetails((prev) => ({ ...prev, iban: e.target.value }))
+                        }
+                        placeholder="FR76 1234 5678 9012 3456 7890 123"
+                        className="font-mono text-xs sm:text-sm"
+                      />
+                    </FormField>
+
+                    <div className="grid grid-cols-1 gap-3.5 sm:grid-cols-2 sm:gap-4">
+                      <FormField id="bic" label="BIC / SWIFT" required>
+                        <Input
+                          id="bic"
+                          value={bankDetails.bic}
+                          onChange={(e) =>
+                            setBankDetails((prev) => ({ ...prev, bic: e.target.value }))
+                          }
+                          placeholder="Ex. AGRIFRPP"
+                          className="font-mono text-xs sm:text-sm"
+                        />
+                      </FormField>
+
+                      <FormField id="paymentReference" label="Référence virement">
+                        <Input
+                          id="paymentReference"
+                          value={bankDetails.paymentReference ?? ""}
+                          onChange={(e) =>
+                            setBankDetails((prev) => ({ ...prev, paymentReference: e.target.value }))
+                          }
+                          placeholder={paymentModalOrder.orderNumber}
+                          className="font-mono text-xs sm:text-sm"
+                        />
+                      </FormField>
+                    </div>
+
+                    {/* Bouton d'aperçu en pop-up sur mobile / tablette */}
+                    <div className="pt-1 lg:hidden">
+                      <Button
+                        type="button"
+                        variant="outline"
+                        onClick={() => setShowMobilePreview(true)}
+                        className="w-full justify-between border-primary/30 bg-secondary/40 text-wood hover:bg-secondary/70"
+                      >
+                        <span className="flex items-center gap-2 font-semibold">
+                          <Eye className="h-4 w-4 text-primary" aria-hidden="true" />
+                          Voir l&apos;aperçu de l&apos;e-mail
+                        </span>
+                        <span className="rounded-full bg-card px-2 py-0.5 text-[11px] font-bold text-primary shadow-2xs">
+                          {tpl.flag} {tpl.shortLabel}
+                        </span>
+                      </Button>
+                    </div>
+
+                    <div className="flex flex-col-reverse gap-2.5 pt-1 sm:flex-row sm:items-center sm:pt-2">
+                      <Button
+                        type="button"
+                        variant="outline"
+                        onClick={closePaymentModal}
+                        disabled={isSendingPayment}
+                        className="w-full sm:w-auto"
+                      >
+                        Annuler
+                      </Button>
+                      <Button
+                        type="submit"
+                        variant="accent"
+                        isLoading={isSendingPayment}
+                        className="w-full sm:flex-1"
+                      >
+                        <Send className="h-4 w-4" aria-hidden="true" />
+                        Envoyer au client
+                      </Button>
+                    </div>
+                  </div>
+
+                  {/* Aperçu en direct du template email envoyé au client (desktop) */}
+                  <div className="hidden lg:col-span-7 lg:block">
+                    {renderEmailPreview()}
+                  </div>
+                </form>
+              </div>
             </div>
 
-            <form onSubmit={handleSendPaymentEmail} className="grid gap-6 p-5 sm:p-6 lg:grid-cols-12">
-              <div className="space-y-4 lg:col-span-5">
-                <div className="rounded-xl border border-border bg-secondary/40 p-3">
-                  <p className="text-xs font-bold uppercase tracking-wider text-muted-foreground">
-                    Choisir le template de langue (3 modèles)
-                  </p>
-                  <div
-                    role="radiogroup"
-                    aria-label="Template de langue de l'email"
-                    className="mt-2 grid grid-cols-3 gap-2"
-                  >
-                    {(["fr", "de", "nb"] as OrderLanguage[]).map((langCode) => {
-                      const tpl = PAYMENT_TEMPLATES[langCode];
-                      const active = templateLang === langCode;
-                      return (
-                        <button
-                          key={langCode}
-                          type="button"
-                          role="radio"
-                          aria-checked={active}
-                          onClick={() => setTemplateLang(langCode)}
-                          className={cn(
-                            "flex flex-col items-center justify-center rounded-lg border px-2 py-2 text-center transition-all",
-                            active
-                              ? "border-primary bg-primary text-primary-foreground shadow-xs"
-                              : "border-border bg-card text-foreground hover:bg-muted",
-                          )}
-                        >
-                          <span className="text-base leading-none">{tpl.flag}</span>
-                          <span className="mt-1 text-xs font-bold">{tpl.shortLabel}</span>
-                        </button>
-                      );
-                    })}
+            {/* Pop-up d'aperçu sur mobile / tablette */}
+            {showMobilePreview && (
+              <div
+                className="fixed inset-0 z-[60] flex items-center justify-center bg-black/70 p-3 backdrop-blur-xs sm:p-4 lg:hidden"
+                role="dialog"
+                aria-modal="true"
+                aria-labelledby="mobile-preview-title"
+              >
+                <div className="flex max-h-[90dvh] w-full max-w-lg flex-col overflow-hidden rounded-2xl border border-border bg-card shadow-2xl">
+                  <div className="flex items-center justify-between gap-3 border-b border-border bg-card px-4 py-3">
+                    <button
+                      type="button"
+                      onClick={() => setShowMobilePreview(false)}
+                      className="inline-flex items-center gap-1.5 rounded-lg px-2.5 py-1.5 text-sm font-semibold text-wood transition-colors hover:bg-muted"
+                    >
+                      <ArrowLeft className="h-4 w-4" aria-hidden="true" />
+                      Retour
+                    </button>
+                    <h3
+                      id="mobile-preview-title"
+                      className="truncate text-sm font-bold text-wood"
+                    >
+                      Aperçu ({tpl.flag} {tpl.shortLabel})
+                    </h3>
+                    <button
+                      type="button"
+                      onClick={() => setShowMobilePreview(false)}
+                      aria-label="Fermer l'aperçu"
+                      className="flex h-8 w-8 items-center justify-center rounded-full text-muted-foreground transition-colors hover:bg-muted hover:text-foreground"
+                    >
+                      <X className="h-4 w-4" aria-hidden="true" />
+                    </button>
+                  </div>
+
+                  <div className="overflow-y-auto p-4">
+                    {renderEmailPreview()}
+                  </div>
+
+                  <div className="border-t border-border bg-card p-3.5">
+                    <Button
+                      type="button"
+                      variant="outline"
+                      onClick={() => setShowMobilePreview(false)}
+                      className="w-full"
+                    >
+                      <ArrowLeft className="h-4 w-4" aria-hidden="true" />
+                      Retour pour modifier les informations
+                    </Button>
                   </div>
                 </div>
-
-                {bankError && (
-                  <div
-                    role="alert"
-                    className="rounded-lg border border-destructive/40 bg-red-50 p-3 text-xs font-medium text-destructive sm:text-sm"
-                  >
-                    {bankError}
-                  </div>
-                )}
-
-                <FormField id="accountHolder" label="Titulaire du compte" required>
-                  <Input
-                    id="accountHolder"
-                    value={bankDetails.accountHolder}
-                    onChange={(e) =>
-                      setBankDetails((prev) => ({ ...prev, accountHolder: e.target.value }))
-                    }
-                    placeholder="Ex. Bois Premium SAS"
-                  />
-                </FormField>
-
-                <FormField id="iban" label="IBAN" required>
-                  <Input
-                    id="iban"
-                    value={bankDetails.iban}
-                    onChange={(e) =>
-                      setBankDetails((prev) => ({ ...prev, iban: e.target.value }))
-                    }
-                    placeholder="FR76 1234 5678 9012 3456 7890 123"
-                    className="font-mono text-xs sm:text-sm"
-                  />
-                </FormField>
-
-                <div className="grid gap-4 sm:grid-cols-2">
-                  <FormField id="bic" label="BIC / SWIFT" required>
-                    <Input
-                      id="bic"
-                      value={bankDetails.bic}
-                      onChange={(e) =>
-                        setBankDetails((prev) => ({ ...prev, bic: e.target.value }))
-                      }
-                      placeholder="Ex. AGRIFRPP"
-                      className="font-mono text-xs sm:text-sm"
-                    />
-                  </FormField>
-
-                  <FormField id="paymentReference" label="Référence virement">
-                    <Input
-                      id="paymentReference"
-                      value={bankDetails.paymentReference ?? ""}
-                      onChange={(e) =>
-                        setBankDetails((prev) => ({ ...prev, paymentReference: e.target.value }))
-                      }
-                      placeholder={paymentModalOrder.orderNumber}
-                      className="font-mono text-xs sm:text-sm"
-                    />
-                  </FormField>
-                </div>
-
-                <div className="flex flex-wrap items-center gap-2.5 pt-2">
-                  <Button
-                    type="submit"
-                    variant="accent"
-                    isLoading={isSendingPayment}
-                    className="flex-1"
-                  >
-                    <Send className="h-4 w-4" aria-hidden="true" />
-                    Envoyer au client
-                  </Button>
-                  <Button
-                    type="button"
-                    variant="outline"
-                    onClick={() => setPaymentModalOrder(null)}
-                    disabled={isSendingPayment}
-                  >
-                    Annuler
-                  </Button>
-                </div>
               </div>
-
-              {/* Aperçu en direct du template email envoyé au client */}
-              <div className="lg:col-span-7">
-                {(() => {
-                  const tpl = PAYMENT_TEMPLATES[templateLang];
-                  const refValue = bankDetails.paymentReference || paymentModalOrder.orderNumber;
-                  const shipCents = paymentModalOrder.shippingCents ?? 0;
-                  return (
-                    <>
-                      <div className="mb-2 flex flex-wrap items-center justify-between gap-2">
-                        <p className="text-xs font-bold uppercase tracking-wider text-muted-foreground">
-                          Aperçu du mail ({tpl.flag} {tpl.fullLabel})
-                        </p>
-                        <span className="truncate text-[11px] font-semibold text-primary">
-                          Objet : {tpl.subjectPrefix} {paymentModalOrder.orderNumber}
-                        </span>
-                      </div>
-                      <div className="overflow-hidden rounded-2xl border border-border bg-[#f4ede5] p-3 sm:p-4">
-                        <div className="overflow-hidden rounded-xl border border-[#e4d8ca] bg-white shadow-sm">
-                          <div className="border-b border-[#e5dacd] bg-[#faf6f1] px-5 py-4 text-center">
-                            <img
-                              src="/logo-bois-premium.png"
-                              alt="Bois Premium"
-                              className="mx-auto mb-2 h-10 w-10 rounded-lg border border-[#d9c7b4] object-cover"
-                            />
-                            <p className="text-[10px] font-bold uppercase tracking-widest text-[#9a4d12]">
-                              {tpl.badge}
-                            </p>
-                            <p className="font-serif text-lg font-bold text-[#2b1e18]">
-                              Bois Premium
-                            </p>
-                            <span className="mt-2 inline-block rounded-full border border-[#d9c7b4] bg-[#f5ede3] px-3 py-0.5 font-mono text-[11px] font-bold text-[#2b1e18]">
-                              {paymentModalOrder.orderNumber}
-                            </span>
-                          </div>
-
-                          <div className="space-y-3 p-4 text-xs text-[#2c211c] sm:p-5 sm:text-sm">
-                            <p>{tpl.intro(paymentModalOrder.customerName, paymentModalOrder.orderNumber)}</p>
-
-                            <div className="overflow-hidden rounded-xl border border-[#e5dacd] bg-white">
-                              <div className="border-b border-[#efe7dc] px-3.5 py-2.5">
-                                <p className="text-[10px] font-bold uppercase tracking-wider text-[#8a4f1b]">
-                                  {tpl.holderLabel}
-                                </p>
-                                <p className="mt-0.5 break-words text-sm font-bold text-[#2b1e18]">
-                                  {bankDetails.accountHolder || "—"}
-                                </p>
-                              </div>
-                              <div className="border-b border-[#efe7dc] bg-[#fcfaf7] px-3.5 py-2.5">
-                                <p className="text-[10px] font-bold uppercase tracking-wider text-[#8a4f1b]">
-                                  {tpl.ibanLabel}
-                                </p>
-                                <p className="mt-0.5 break-all font-mono text-sm font-bold text-[#2b1e18]">
-                                  {bankDetails.iban || "—"}
-                                </p>
-                              </div>
-                              <div className="border-b border-[#efe7dc] px-3.5 py-2.5">
-                                <p className="text-[10px] font-bold uppercase tracking-wider text-[#8a4f1b]">
-                                  {tpl.bicLabel}
-                                </p>
-                                <p className="mt-0.5 font-mono text-sm font-bold text-[#2b1e18]">
-                                  {bankDetails.bic || "—"}
-                                </p>
-                              </div>
-                              <div className="border-b border-[#efe7dc] bg-[#fcfaf7] px-3.5 py-2.5">
-                                <p className="text-[10px] font-bold uppercase tracking-wider text-[#8a4f1b]">
-                                  {tpl.amountLabel}
-                                </p>
-                                <p className="mt-0.5 whitespace-nowrap text-base font-extrabold text-[#9a4d12]">
-                                  {formatPrice(paymentModalOrder.totalCents)}
-                                </p>
-                              </div>
-                              <div className="px-3.5 py-2.5">
-                                <p className="text-[10px] font-bold uppercase tracking-wider text-[#8a4f1b]">
-                                  {tpl.referenceLabel}
-                                </p>
-                                <p className="mt-0.5 font-mono text-sm font-bold text-[#2b1e18]">
-                                  {refValue}
-                                </p>
-                              </div>
-                            </div>
-
-                            <div className="rounded-lg border border-[#a7f3d0] bg-[#ecfdf5] px-3 py-2 text-xs text-[#065f46]">
-                              {tpl.deliveryBanner(refValue, shipCents)}
-                            </div>
-                          </div>
-                        </div>
-                      </div>
-                    </>
-                  );
-                })()}
-              </div>
-            </form>
-          </div>
-        </div>
-      )}
+            )}
+          </>
+        );
+      })()}
     </AdminLayout>
   );
 }
