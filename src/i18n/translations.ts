@@ -744,8 +744,8 @@ const fr: TranslationDictionary = {
   },
   cookies: {
     title: "Respect de votre vie privée & Cookies",
-    desc: "Nous utilisons des cookies essentiels (panier, suivi) et le Pixel Meta pour mesurer nos publicités et vous proposer des annonces adaptées. Des données de navigation sont transmises à Meta, y compris à l'étranger. Vous pouvez refuser à tout moment.",
-    learnMore: "En savoir plus",
+    desc: "Nous utilisons des cookies pour améliorer l'expérience sur ce site web. Vous pouvez en savoir plus sur nos cookies et sur la manière dont nous les utilisons dans notre",
+    learnMore: "Politique en matière de cookies",
     customize: "Personnaliser",
     essentialOnly: "Essentiels uniquement",
     acceptAll: "Tout accepter",
@@ -1205,8 +1205,8 @@ const de: TranslationDictionary = {
   },
   cookies: {
     title: "Datenschutz & Cookies",
-    desc: "Wir verwenden notwendige Cookies (Warenkorb, Sendungsverfolgung) sowie das Meta-Pixel zur Messung unserer Werbung und für passende Anzeigen. Dabei werden Nutzungsdaten an Meta, auch ins Ausland, übermittelt. Sie können dies jederzeit ablehnen.",
-    learnMore: "Mehr erfahren",
+    desc: "Wir verwenden Cookies, um Ihr Erlebnis auf dieser Website zu verbessern. Mehr über unsere Cookies und deren Verwendung erfahren Sie in unserer",
+    learnMore: "Cookie-Richtlinie",
     customize: "Anpassen",
     essentialOnly: "Nur notwendige",
     acceptAll: "Alle akzeptieren",
@@ -1663,8 +1663,8 @@ const nb: TranslationDictionary = {
   },
   cookies: {
     title: "Personvern & Informasjonskapsler",
-    desc: "Vi bruker nødvendige informasjonskapsler (handlekurv, ordresporing) og Meta-piksel for å måle annonser og vise relevante tilbud. Navigasjonsdata overføres til Meta, også til utlandet. Du kan avslå når som helst.",
-    learnMore: "Les mer",
+    desc: "Vi bruker informasjonskapsler for å forbedre opplevelsen på dette nettstedet. Du kan lese mer om våre informasjonskapsler og hvordan vi bruker dem i vår",
+    learnMore: "Cookie-policy",
     customize: "Tilpass",
     essentialOnly: "Kun nødvendige",
     acceptAll: "Godta alle",
