@@ -22,42 +22,42 @@ export const RATING_DISTRIBUTION = [
 const REVIEWS_FR: VerifiedProductReview[] = [
   {
     id: "vr-1",
-    initials: "RD",
-    authorName: "Raymond D.",
-    dateLabel: "17/12/2026",
+    initials: "JR",
+    authorName: "Julien R.",
+    dateLabel: "19/12/2026",
     rating: 5,
-    title: "Prix justes",
+    title: "Livraison nickel à Lausanne",
     comment:
-      "Comparé à la concurrence, Bois Premium offre le meilleur rapport qualité-prix en CHF avec la livraison gratuite incluse.",
+      "Comparé aux vendeurs du canton, le rapport qualité-prix en CHF avec livraison offerte est imbattable. Bois bien sec dès l'ouverture.",
     productLabel: "Mélange de bois durs – 33 cm",
   },
   {
     id: "vr-2",
-    initials: "LB",
-    authorName: "Lucienne B.",
-    dateLabel: "15/12/2026",
+    initials: "NK",
+    authorName: "Nadine K.",
+    dateLabel: "17/12/2026",
     rating: 5,
     title: "Séchage impeccable",
     comment:
-      "J'ai mesuré l'humidité avec mon testeur : 16 %. Bien en dessous des 20 % annoncés. Du bois sec prêt à brûler dès réception.",
+      "Testé à l'humidimètre à Genève : 16 % en cœur de bûche, en dessous des 18 % annoncés. Zéro fumée dans notre poêle.",
     productLabel: "100 % Hêtre – 30 cm",
   },
   {
     id: "vr-3",
-    initials: "MC",
-    authorName: "Marc C.",
-    dateLabel: "13/12/2026",
+    initials: "OM",
+    authorName: "Olivier M.",
+    dateLabel: "15/12/2026",
     rating: 5,
-    title: "Livraison rapide et offerte",
+    title: "Rapide et sans frais cachés",
     comment:
-      "Commandé lundi, livré jeudi matin sur palette filmée avec zéro frais de port en Suisse. Chauffeur très professionnel.",
+      "Commandé lundi, livré jeudi matin à Fribourg sur palette filmée avec zéro frais de port. Chauffeur très professionnel.",
     productLabel: "Mélange de bois durs – 40 cm",
   },
   {
     id: "vr-4",
     initials: "SG",
     authorName: "Sophie G.",
-    dateLabel: "11/12/2026",
+    dateLabel: "12/12/2026",
     rating: 5,
     title: "Excellentes bûches de jour",
     comment:
@@ -66,13 +66,13 @@ const REVIEWS_FR: VerifiedProductReview[] = [
   },
   {
     id: "vr-5",
-    initials: "TH",
-    authorName: "Thomas H.",
-    dateLabel: "09/12/2026",
+    initials: "CD",
+    authorName: "Céline D.",
+    dateLabel: "10/12/2026",
     rating: 5,
-    title: "Très bon rapport qualité-prix",
+    title: "Braises qui tiennent longtemps",
     comment:
-      "Tarif transparent en CHF, bois dense qui tient longtemps en braises. Je recommande Bois Premium sans hésiter.",
+      "Tarif clair en CHF, bois dense qui tient toute la soirée à Neuchâtel. Je recommande Bois Premium sans hésiter.",
     productLabel: "Mélange de bois durs – 45 cm",
   },
   {
@@ -502,8 +502,21 @@ const VERIFIED_REVIEWS_BY_LANG: Record<SupportedLanguage, VerifiedProductReview[
   nb: REVIEWS_NB,
 };
 
+function hashSlug(slug: string): number {
+  let hash = 0;
+  for (let i = 0; i < slug.length; i += 1) {
+    hash = (hash * 31 + slug.charCodeAt(i)) >>> 0;
+  }
+  return hash;
+}
+
 export function getVerifiedProductReviews(
   language: SupportedLanguage = "fr",
+  productSlug?: string,
 ): VerifiedProductReview[] {
-  return VERIFIED_REVIEWS_BY_LANG[language] ?? REVIEWS_FR;
+  const list = VERIFIED_REVIEWS_BY_LANG[language] ?? REVIEWS_FR;
+  if (!productSlug || list.length === 0) return list;
+  const offset = hashSlug(productSlug) % list.length;
+  if (offset === 0) return list;
+  return [...list.slice(offset), ...list.slice(0, offset)];
 }

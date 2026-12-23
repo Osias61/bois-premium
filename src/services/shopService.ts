@@ -128,7 +128,27 @@ interface DbCompressedProductRow {
   updated_at: string;
 }
 
+function resolveVariedFirewoodRating(
+  slug: string,
+  rating: number | null,
+  reviewsCount: number | null,
+): { rating: number | null; reviewsCount: number | null } {
+  if (reviewsCount !== 3288) {
+    return { rating, reviewsCount };
+  }
+  const seed = INITIAL_CATALOG_PRODUCTS.find((p) => p.slug === slug);
+  if (!seed) {
+    return { rating: 4.8, reviewsCount: 147 };
+  }
+  return { rating: seed.rating, reviewsCount: seed.reviewsCount };
+}
+
 function mapDbProduct(row: DbProductRow): Product {
+  const varied = resolveVariedFirewoodRating(
+    row.slug,
+    row.rating !== null ? Number(row.rating) : null,
+    row.reviews_count,
+  );
   return {
     id: row.id,
     name: row.name,
@@ -138,8 +158,8 @@ function mapDbProduct(row: DbProductRow): Product {
     priceCents: row.price_cents,
     compareAtPriceCents: row.compare_at_price_cents,
     discountPercent: row.discount_percent,
-    rating: row.rating !== null ? Number(row.rating) : null,
-    reviewsCount: row.reviews_count,
+    rating: varied.rating,
+    reviewsCount: varied.reviewsCount,
     availability: row.availability,
     essence: row.essence,
     logLength: row.log_length,

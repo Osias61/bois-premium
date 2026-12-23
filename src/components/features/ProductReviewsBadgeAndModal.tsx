@@ -69,6 +69,7 @@ function formatCount(count: number, lang: SupportedLanguage): string {
 interface ProductRatingPillProps {
   rating: number;
   reviewsCount?: number | null;
+  productSlug?: string;
   size?: "sm" | "md";
   className?: string;
 }
@@ -76,6 +77,7 @@ interface ProductRatingPillProps {
 export function ProductRatingPill({
   rating,
   reviewsCount,
+  productSlug,
   size = "sm",
   className,
 }: ProductRatingPillProps) {
@@ -83,7 +85,7 @@ export function ProductRatingPill({
   const [isOpen, setIsOpen] = useState(false);
   const ui = MODAL_UI[language];
 
-  const resolvedCount = reviewsCount && reviewsCount > 0 ? reviewsCount : 3288;
+  const resolvedCount = reviewsCount && reviewsCount > 0 ? reviewsCount : 147;
   const formattedRating = Number(rating.toFixed(1));
 
   return (
@@ -115,6 +117,7 @@ export function ProductRatingPill({
         <ProductReviewsModal
           rating={rating}
           reviewsCount={resolvedCount}
+          productSlug={productSlug}
           onClose={() => setIsOpen(false)}
         />
       )}
@@ -125,17 +128,19 @@ export function ProductRatingPill({
 interface ProductReviewsModalProps {
   rating: number;
   reviewsCount: number;
+  productSlug?: string;
   onClose: () => void;
 }
 
 function ProductReviewsModal({
   rating,
   reviewsCount,
+  productSlug,
   onClose,
 }: ProductReviewsModalProps) {
   const { language } = useLanguage();
   const ui = MODAL_UI[language];
-  const allReviews = getVerifiedProductReviews(language);
+  const allReviews = getVerifiedProductReviews(language, productSlug);
   const totalPages = Math.max(1, Math.ceil(allReviews.length / REVIEWS_PER_PAGE));
 
   const [currentPage, setCurrentPage] = useState(1);

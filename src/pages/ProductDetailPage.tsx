@@ -426,6 +426,7 @@ export function ProductDetailPage() {
                   <ProductRatingPill
                     rating={product.rating}
                     reviewsCount={product.reviewsCount}
+                    productSlug={product.slug}
                     size="md"
                   />
                 </div>
