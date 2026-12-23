@@ -1,10 +1,9 @@
 import { useCallback, useEffect, useMemo, useState } from "react";
 import { Link, Navigate, useParams } from "react-router-dom";
-import { Flame, Layers, PackageCheck, Search, Sparkles, Truck } from "lucide-react";
+import { Flame, Layers, PackageCheck, Search } from "lucide-react";
 import { SiteLayout } from "@/components/layout/SiteLayout";
 import { ProductCard } from "@/components/features/ProductCard";
 import { SeoHead } from "@/components/seo/SeoHead";
-import { Badge } from "@/components/ui/Badge";
 import { Button } from "@/components/ui/Button";
 import { Card, Skeleton } from "@/components/ui/Card";
 import { Input } from "@/components/ui/Input";
@@ -175,48 +174,29 @@ export function CategoryCatalogPage() {
         structuredData={jsonLd}
       />
 
-      {/* En-tête catégorie avec bascule immédiate entre les 2 catégories */}
-      <section className="border-b border-border bg-secondary/50 py-10 sm:py-14">
+      {/* En-tête catégorie compact avec bascule immédiate entre les 2 catégories */}
+      <section className="border-b border-border bg-secondary/50 pt-20 pb-4 sm:pt-24 sm:pb-5">
         <div className="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
-          <div className="flex flex-col justify-between gap-6 lg:flex-row lg:items-end">
-            <div className="max-w-3xl">
-              <Badge variant="default" className="mb-3">
-                {isCompressed ? (
-                  <Layers className="h-3.5 w-3.5" aria-hidden="true" />
-                ) : (
-                  <Flame className="h-3.5 w-3.5" aria-hidden="true" />
-                )}
-                {isCompressed ? t.nav.compressedWood : t.nav.firewood}
-              </Badge>
-              <h1 className="font-serif text-3xl font-extrabold tracking-tight text-wood sm:text-5xl">
+          <div className="flex flex-col justify-between gap-3.5 lg:flex-row lg:items-center">
+            <div className="max-w-2xl">
+              <h1 className="font-serif text-2xl font-extrabold tracking-tight text-wood sm:text-3xl">
                 {pageTitle}
               </h1>
-              <p className="mt-3 text-base leading-relaxed text-muted-foreground sm:text-lg">
+              <p className="mt-1 line-clamp-2 text-xs leading-relaxed text-muted-foreground sm:text-sm">
                 {pageSubtitle}
               </p>
-
-              <div className="mt-4 flex flex-wrap items-center gap-3 text-sm font-semibold text-wood">
-                <span className="inline-flex items-center gap-1.5 rounded-full bg-card px-3 py-1.5 shadow-xs">
-                  <Truck className="h-3.5 w-3.5 text-primary" aria-hidden="true" />
-                  {t.hero.trustFreeDelivery}
-                </span>
-                <span className="inline-flex items-center gap-1.5 rounded-full bg-card px-3 py-1.5 shadow-xs">
-                  <Sparkles className="h-3.5 w-3.5 text-accent" aria-hidden="true" />
-                  {isCompressed ? "< 8–10 % • PCI > 4,6–4,9 kWh/kg" : t.hero.humidityBadge}
-                </span>
-              </div>
             </div>
 
             {/* Sélecteur rapide entre Bois de chauffage et Bois compressé */}
             <div
               role="navigation"
               aria-label={t.nav.catalog}
-              className="inline-flex w-full rounded-2xl border border-border bg-card p-1.5 shadow-xs sm:w-auto"
+              className="inline-flex w-full shrink-0 rounded-2xl border border-border bg-card p-1 shadow-xs sm:w-auto"
             >
               <Link
                 to="/catalogue/bois-chauffage"
                 className={cn(
-                  "flex min-h-[44px] flex-1 items-center justify-center gap-2 rounded-xl px-4 py-2 text-xs font-bold transition-all sm:flex-none sm:text-sm",
+                  "flex min-h-[40px] flex-1 items-center justify-center gap-2 rounded-xl px-3.5 py-1.5 text-xs font-bold transition-all sm:flex-none sm:text-sm",
                   !isCompressed
                     ? "bg-wood text-wood-foreground shadow-sm"
                     : "text-foreground hover:bg-secondary",
@@ -231,7 +211,7 @@ export function CategoryCatalogPage() {
               <Link
                 to="/catalogue/bois-compresse"
                 className={cn(
-                  "flex min-h-[44px] flex-1 items-center justify-center gap-2 rounded-xl px-4 py-2 text-xs font-bold transition-all sm:flex-none sm:text-sm",
+                  "flex min-h-[40px] flex-1 items-center justify-center gap-2 rounded-xl px-3.5 py-1.5 text-xs font-bold transition-all sm:flex-none sm:text-sm",
                   isCompressed
                     ? "bg-wood text-wood-foreground shadow-sm"
                     : "text-foreground hover:bg-secondary",
@@ -249,9 +229,9 @@ export function CategoryCatalogPage() {
       </section>
 
       {/* Filtres et grille produits */}
-      <section className="mx-auto max-w-7xl px-4 py-8 sm:px-6 sm:py-12 lg:px-8">
+      <section className="mx-auto max-w-7xl px-4 py-4 sm:px-6 sm:py-6 lg:px-8">
         {/* Filtres par gamme / essence */}
-        <div className="mb-6 flex flex-wrap items-center gap-2">
+        <div className="mb-3.5 flex flex-wrap items-center gap-2">
           {isCompressed
             ? (
                 [
@@ -306,7 +286,7 @@ export function CategoryCatalogPage() {
         </div>
 
         {/* Barre recherche */}
-        <div className="mb-8 grid gap-3 rounded-2xl border border-border bg-card p-3.5 shadow-xs sm:grid-cols-12 sm:p-4">
+        <div className="mb-5 grid gap-2.5 rounded-2xl border border-border bg-card p-2.5 shadow-xs sm:grid-cols-12 sm:p-3">
           <div className={cn("relative", isCompressed ? "sm:col-span-10" : "sm:col-span-6")}>
             <Search
               className="pointer-events-none absolute top-3.5 left-3.5 h-4 w-4 text-muted-foreground"
