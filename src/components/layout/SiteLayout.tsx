@@ -353,7 +353,7 @@ function SiteLayoutInner({ children }: { children: ReactNode }) {
                   <div
                     role="menu"
                     aria-label="Choisir la langue"
-                    className="absolute top-full right-0 mt-2.5 w-52 overflow-hidden rounded-2xl border border-border bg-card p-1.5 shadow-2xl"
+                    className="absolute top-full right-0 mt-2.5 w-max min-w-[220px] overflow-hidden rounded-2xl border border-border bg-card p-1.5 shadow-2xl"
                   >
                     {SUPPORTED_LANGUAGES.map((lang) => {
                       const active = language === lang.code;
@@ -368,7 +368,7 @@ function SiteLayoutInner({ children }: { children: ReactNode }) {
                             setLangDropdownOpen(false);
                           }}
                           className={cn(
-                            "flex min-h-[42px] w-full items-center justify-between gap-2.5 rounded-xl px-3 py-2 text-left text-sm font-bold transition-colors",
+                            "flex min-h-[42px] w-full items-center justify-between gap-3 whitespace-nowrap rounded-xl px-3 py-2 text-left text-sm font-bold transition-colors",
                             active
                               ? "bg-wood text-wood-foreground"
                               : "text-foreground hover:bg-secondary",
@@ -376,13 +376,10 @@ function SiteLayoutInner({ children }: { children: ReactNode }) {
                         >
                           <span className="inline-flex items-center gap-2.5">
                             <CountryFlag code={lang.code} className="h-4 w-6" />
-                            <span>
-                              {lang.name}
-                              {lang.code === "fr" ? " (FR / BE)" : ""}
-                            </span>
+                            <span>{lang.name}</span>
                           </span>
                           {active && (
-                            <Check className="h-4 w-4 text-amber-300" aria-hidden="true" />
+                            <Check className="h-4 w-4 shrink-0 text-amber-300" aria-hidden="true" />
                           )}
                         </button>
                       );
