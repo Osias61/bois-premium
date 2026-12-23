@@ -15,10 +15,21 @@ interface ConfirmationState {
   deliveryAddress?: string;
 }
 
+function readStoredConfirmation(): ConfirmationState {
+  try {
+    const raw = sessionStorage.getItem("bois_last_order_confirmation");
+    if (!raw) return {};
+    return JSON.parse(raw) as ConfirmationState;
+  } catch {
+    return {};
+  }
+}
+
 export function OrderConfirmedPage() {
   const location = useLocation();
   const { language, t } = useLanguage();
-  const state = (location.state ?? {}) as ConfirmationState;
+  const routeState = (location.state ?? null) as ConfirmationState | null;
+  const state = routeState?.orderNumber ? routeState : readStoredConfirmation();
   const hasPaidShipping = (state.shippingCents ?? 0) > 0;
 
   const step3Text = hasPaidShipping

@@ -270,18 +270,25 @@ export function CartPage() {
           formValues.customerName.trim(),
         );
       }
+      const confirmationState = {
+        orderNumber: result.orderNumber,
+        shippingCents: result.shippingCents,
+        totalCents: result.totalCents,
+        customerName: formValues.customerName.trim(),
+        customerEmail: formValues.customerEmail.trim(),
+        deliveryAddress: `${formValues.deliveryAddress.trim()}, ${formValues.deliveryPostalCode.trim()} ${orderPayload.deliveryCity}`,
+      };
+      try {
+        sessionStorage.setItem(
+          "bois_last_order_confirmation",
+          JSON.stringify(confirmationState),
+        );
+      } catch {
+        // Ignore storage quota errors
+      }
+      navigate("/commande-confirmee", { state: confirmationState });
       clearCart();
       showToast(validationMessages.submitSuccess);
-      navigate("/commande-confirmee", {
-        state: {
-          orderNumber: result.orderNumber,
-          shippingCents: result.shippingCents,
-          totalCents: result.totalCents,
-          customerName: formValues.customerName.trim(),
-          customerEmail: formValues.customerEmail.trim(),
-          deliveryAddress: `${formValues.deliveryAddress.trim()}, ${formValues.deliveryPostalCode.trim()} ${orderPayload.deliveryCity}`,
-        },
-      });
     } catch (err) {
       const msg =
         err instanceof Error ? err.message : validationMessages.submitFallbackError;

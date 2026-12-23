@@ -1,4 +1,4 @@
-import { lazy, Suspense, useEffect } from "react";
+import { Component, lazy, Suspense, useEffect, type ErrorInfo, type ReactNode } from "react";
 import { BrowserRouter, Link, Outlet, Route, Routes, useLocation } from "react-router-dom";
 import { SeoHead } from "@/components/seo/SeoHead";
 import { trackMetaPageView } from "@/lib/metaPixel";
@@ -11,6 +11,7 @@ import { ToastProvider } from "@/context/ToastContext";
 import { CookieBanner } from "@/components/features/CookieBanner";
 import { SiteLayout } from "@/components/layout/SiteLayout";
 import { HomePage } from "@/pages/HomePage";
+import { OrderConfirmedPage } from "@/pages/OrderConfirmedPage";
 
 const CategoryCatalogPage = lazy(() =>
   import("@/pages/CategoryCatalogPage").then((m) => ({
@@ -22,9 +23,6 @@ const ProductDetailPage = lazy(() =>
 );
 const CartPage = lazy(() =>
   import("@/pages/CartPage").then((m) => ({ default: m.CartPage })),
-);
-const OrderConfirmedPage = lazy(() =>
-  import("@/pages/OrderConfirmedPage").then((m) => ({ default: m.OrderConfirmedPage })),
 );
 const GalleryPage = lazy(() =>
   import("@/pages/GalleryPage").then((m) => ({ default: m.GalleryPage })),
@@ -78,12 +76,64 @@ function RouteLoadingFallback() {
   );
 }
 
+interface RouteErrorBoundaryState {
+  hasError: boolean;
+}
+
+class RouteErrorBoundary extends Component<
+  { children: ReactNode },
+  RouteErrorBoundaryState
+> {
+  state: RouteErrorBoundaryState = { hasError: false };
+
+  static getDerivedStateFromError(): RouteErrorBoundaryState {
+    return { hasError: true };
+  }
+
+  componentDidCatch(error: Error, _info: ErrorInfo) {
+    const msg = error.message || "";
+    const isChunkError =
+      msg.includes("Failed to fetch dynamically imported module") ||
+      msg.includes("Importing a module script failed") ||
+      msg.includes("Loading chunk");
+    if (isChunkError && typeof window !== "undefined") {
+      const key = "bois_chunk_reload_attempted";
+      if (!sessionStorage.getItem(key)) {
+        sessionStorage.setItem(key, "1");
+        window.location.reload();
+      }
+    }
+  }
+
+  render() {
+    if (this.state.hasError) {
+      return (
+        <div className="mx-auto flex min-h-[55vh] max-w-md flex-col items-center justify-center px-4 py-16 text-center">
+          <p className="text-sm font-semibold text-muted-foreground">
+            Une mise à jour du site est disponible.
+          </p>
+          <button
+            type="button"
+            onClick={() => window.location.reload()}
+            className="mt-4 inline-flex h-11 items-center justify-center rounded-full bg-primary px-6 text-sm font-bold text-primary-foreground"
+          >
+            Actualiser la page
+          </button>
+        </div>
+      );
+    }
+    return this.props.children;
+  }
+}
+
 function PublicShell() {
   return (
     <SiteLayout shellRoot>
-      <Suspense fallback={<RouteLoadingFallback />}>
-        <Outlet />
-      </Suspense>
+      <RouteErrorBoundary>
+        <Suspense fallback={<RouteLoadingFallback />}>
+          <Outlet />
+        </Suspense>
+      </RouteErrorBoundary>
     </SiteLayout>
   );
 }
