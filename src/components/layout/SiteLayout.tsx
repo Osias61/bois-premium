@@ -6,7 +6,6 @@ import {
   ChevronDown,
   Cookie,
   Flame,
-  Globe,
   Info,
   Layers,
   Mail,
@@ -338,7 +337,6 @@ function SiteLayoutInner({ children }: { children: ReactNode }) {
                     langDropdownOpen && "border-primary/60 bg-secondary",
                   )}
                 >
-                  <Globe className="h-4 w-4 text-primary" aria-hidden="true" />
                   <CountryFlag code={language} className="h-3.5 w-5" />
                   <ChevronDown
                     className={cn(
