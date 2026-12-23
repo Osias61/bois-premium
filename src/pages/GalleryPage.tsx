@@ -48,6 +48,13 @@ export function GalleryPage() {
     return GALLERY_PHOTOS.filter((p) => p.category === selectedCategory);
   }, [selectedCategory]);
 
+  const getPhotoTitle = (photo: GalleryPhoto) => {
+    if (language === "fr") return photo.title;
+    const catLabel = GALLERY_CATEGORY_LABELS[photo.category][language];
+    const photoWord = language === "de" ? "Foto" : "Bilde";
+    return `${catLabel} — ${photoWord} #${photo.id}`;
+  };
+
   const activePhoto: GalleryPhoto | null =
     activePhotoIndex !== null ? filteredPhotos[activePhotoIndex] ?? null : null;
 
@@ -158,36 +165,39 @@ export function GalleryPage() {
       {/* Grille des photos */}
       <section className="mx-auto max-w-6xl px-4 py-8 sm:px-6 sm:py-10">
         <div className="grid grid-cols-2 gap-3 sm:grid-cols-3 md:grid-cols-4 lg:grid-cols-5">
-          {filteredPhotos.map((photo, index) => (
-            <button
-              key={photo.id}
-              type="button"
-              onClick={() => setActivePhotoIndex(index)}
-              aria-label={photo.title}
-              className="group relative aspect-[4/5] overflow-hidden rounded-xl border border-border bg-muted text-left shadow-xs transition-all hover:-translate-y-0.5 hover:shadow-md focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
-            >
-              <img
-                src={photo.src}
-                alt={photo.title}
-                loading="lazy"
-                decoding="async"
-                className="h-full w-full object-cover transition-transform duration-300 group-hover:scale-105"
-              />
-              <div className="absolute inset-0 flex flex-col justify-between bg-gradient-to-t from-black/75 via-black/10 to-transparent p-3 opacity-0 transition-opacity duration-200 group-hover:opacity-100 group-focus-visible:opacity-100">
-                <span className="self-end rounded-full bg-black/50 p-1.5 text-white">
-                  <ZoomIn className="h-4 w-4" aria-hidden="true" />
-                </span>
-                <div>
-                  <span className="block text-[10px] font-semibold uppercase tracking-wide text-amber-200">
-                    {GALLERY_CATEGORY_LABELS[photo.category][language]}
+          {filteredPhotos.map((photo, index) => {
+            const displayTitle = getPhotoTitle(photo);
+            return (
+              <button
+                key={photo.id}
+                type="button"
+                onClick={() => setActivePhotoIndex(index)}
+                aria-label={displayTitle}
+                className="group relative aspect-[4/5] overflow-hidden rounded-xl border border-border bg-muted text-left shadow-xs transition-all hover:-translate-y-0.5 hover:shadow-md focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
+              >
+                <img
+                  src={photo.src}
+                  alt={displayTitle}
+                  loading="lazy"
+                  decoding="async"
+                  className="h-full w-full object-cover transition-transform duration-300 group-hover:scale-105"
+                />
+                <div className="absolute inset-0 flex flex-col justify-between bg-gradient-to-t from-black/75 via-black/10 to-transparent p-3 opacity-0 transition-opacity duration-200 group-hover:opacity-100 group-focus-visible:opacity-100">
+                  <span className="self-end rounded-full bg-black/50 p-1.5 text-white">
+                    <ZoomIn className="h-4 w-4" aria-hidden="true" />
                   </span>
-                  <span className="mt-0.5 block line-clamp-2 text-xs font-semibold text-white">
-                    {photo.title}
-                  </span>
+                  <div>
+                    <span className="block text-[10px] font-semibold uppercase tracking-wide text-amber-200">
+                      {GALLERY_CATEGORY_LABELS[photo.category][language]}
+                    </span>
+                    <span className="mt-0.5 block line-clamp-2 text-xs font-semibold text-white">
+                      {displayTitle}
+                    </span>
+                  </div>
                 </div>
-              </div>
-            </button>
-          ))}
+              </button>
+            );
+          })}
         </div>
       </section>
 
@@ -196,7 +206,7 @@ export function GalleryPage() {
         <div
           role="dialog"
           aria-modal="true"
-          aria-label={activePhoto.title}
+          aria-label={getPhotoTitle(activePhoto)}
           className="fixed inset-0 z-50 flex items-center justify-center bg-black/85 p-4 backdrop-blur-xs"
           onClick={() => setActivePhotoIndex(null)}
         >
@@ -242,7 +252,7 @@ export function GalleryPage() {
 
               <img
                 src={activePhoto.src}
-                alt={activePhoto.title}
+                alt={getPhotoTitle(activePhoto)}
                 className="max-h-[75vh] w-auto rounded-xl object-contain shadow-2xl"
               />
 
@@ -269,7 +279,7 @@ export function GalleryPage() {
                 {GALLERY_CATEGORY_LABELS[activePhoto.category][language]} •{" "}
                 {activePhotoIndex + 1} / {filteredPhotos.length}
               </p>
-              <p className="mt-1 text-base font-semibold">{activePhoto.title}</p>
+              <p className="mt-1 text-base font-semibold">{getPhotoTitle(activePhoto)}</p>
             </div>
           </div>
         </div>

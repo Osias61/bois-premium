@@ -12,10 +12,10 @@ export interface LanguageOption {
 export const SUPPORTED_LANGUAGES: LanguageOption[] = [
   {
     code: "fr",
-    shortLabel: "FR",
-    name: "Français",
+    shortLabel: "FR · CH",
+    name: "Français (CH · FR · BE)",
     htmlLang: "fr",
-    ogLocale: "fr_FR",
+    ogLocale: "fr_CH",
   },
   {
     code: "de",

@@ -8,15 +8,26 @@ interface CountryFlagProps {
 export function CountryFlag({ code, className = "h-4 w-5" }: CountryFlagProps) {
   if (code === "fr") {
     return (
-      <svg
-        viewBox="0 0 24 18"
-        aria-hidden="true"
-        className={`shrink-0 rounded-[3px] shadow-xs ring-1 ring-black/10 ${className}`}
-      >
-        <rect width="8" height="18" x="0" y="0" fill="#0055A4" />
-        <rect width="8" height="18" x="8" y="0" fill="#FFFFFF" />
-        <rect width="8" height="18" x="16" y="0" fill="#EF4135" />
-      </svg>
+      <span className="inline-flex shrink-0 items-center gap-1" aria-hidden="true">
+        {/* Drapeau Suisse */}
+        <svg
+          viewBox="0 0 18 18"
+          className="h-3.5 w-3.5 shrink-0 rounded-[3px] shadow-xs ring-1 ring-black/10"
+        >
+          <rect width="18" height="18" fill="#D52B1E" />
+          <rect width="3.6" height="10.8" x="7.2" y="3.6" fill="#FFFFFF" />
+          <rect width="10.8" height="3.6" x="3.6" y="7.2" fill="#FFFFFF" />
+        </svg>
+        {/* Drapeau France */}
+        <svg
+          viewBox="0 0 24 18"
+          className={`shrink-0 rounded-[3px] shadow-xs ring-1 ring-black/10 ${className}`}
+        >
+          <rect width="8" height="18" x="0" y="0" fill="#0055A4" />
+          <rect width="8" height="18" x="8" y="0" fill="#FFFFFF" />
+          <rect width="8" height="18" x="16" y="0" fill="#EF4135" />
+        </svg>
+      </span>
     );
   }
 

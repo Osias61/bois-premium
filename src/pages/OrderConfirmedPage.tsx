@@ -40,6 +40,9 @@ export function OrderConfirmedPage() {
         : "Livraison sous 3 à 5 jours ouvrés (frais de port : 19,00 CHF)."
     : t.cart.nextStep3;
 
+  const stepWord =
+    language === "de" ? "Schritt" : language === "nb" ? "Steg" : "Étape";
+
   const steps = [
     {
       num: "1",
@@ -172,7 +175,7 @@ export function OrderConfirmedPage() {
                       <div className="min-w-0 flex-1 pt-0.5">
                         <div className="flex items-center gap-1.5 text-[11px] font-bold uppercase tracking-wider text-primary">
                           <Icon className="h-3.5 w-3.5" aria-hidden="true" />
-                          <span>Étape {step.num}</span>
+                          <span>{stepWord} {step.num}</span>
                         </div>
                         <p className="mt-0.5 text-sm leading-relaxed font-medium text-foreground">
                           {step.text}
