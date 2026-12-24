@@ -719,6 +719,96 @@ function buildPaymentInstructionsHtml(
   return { html, text, subject };
 }
 
+function buildCustomClientEmailHtml(params: {
+  customerName?: string;
+  orderNumber?: string;
+  subject: string;
+  message: string;
+  lang: EmailLang;
+  replyEmail: string;
+}): { html: string; text: string } {
+  const name = (params.customerName ?? "").trim();
+  const orderRef = (params.orderNumber ?? "").trim();
+  const messageHtml = escapeHtml(params.message.trim()).replaceAll("\n", "<br />");
+
+  const localized = {
+    fr: {
+      badge: "✉️ Message Bois Premium",
+      headline: name ? `Bonjour ${escapeHtml(name)}` : "Message de notre équipe",
+      greeting: name ? `Bonjour <strong>${escapeHtml(name)}</strong>,` : "Bonjour,",
+      replyBanner:
+        "💬 Vous pouvez répondre directement à cet e-mail pour échanger avec notre équipe Bois Premium.",
+      ctaLabel: "Répondre par e-mail",
+      signature: "Cordialement,\nL'équipe Bois Premium\nwww.bois-premium.com",
+    },
+    de: {
+      badge: "✉️ Nachricht von Bois Premium",
+      headline: name ? `Guten Tag ${escapeHtml(name)}` : "Nachricht unseres Teams",
+      greeting: name ? `Guten Tag <strong>${escapeHtml(name)}</strong>,` : "Guten Tag,",
+      replyBanner:
+        "💬 Sie können direkt auf diese E-Mail antworten, um mit unserem Bois Premium-Team zu sprechen.",
+      ctaLabel: "Per E-Mail antworten",
+      signature: "Mit freundlichen Grüßen,\nIhr Bois Premium-Team\nwww.bois-premium.com",
+    },
+    nb: {
+      badge: "✉️ Melding fra Bois Premium",
+      headline: name ? `Hei ${escapeHtml(name)}` : "Melding fra vårt team",
+      greeting: name ? `Hei <strong>${escapeHtml(name)}</strong>,` : "Hei,",
+      replyBanner:
+        "💬 Du kan svare direkte på denne e-posten for å komme i kontakt med vårt Bois Premium-team.",
+      ctaLabel: "Svar på e-post",
+      signature: "Med vennlig hilsen,\nBois Premium-teamet\nwww.bois-premium.com",
+    },
+  }[params.lang];
+
+  const contentHtml = `
+    <p style="margin:0 0 14px 0;font-size:16px;line-height:1.55;color:#2c211c;">
+      ${localized.greeting}
+    </p>
+    <div style="background:#faf6f1;border:1px solid #e5dacd;border-radius:12px;padding:18px 20px;margin:0 0 16px 0;font-size:15px;line-height:1.65;color:#2b1e18;">
+      ${messageHtml}
+    </div>
+    <div style="background:#ecfdf5;border:1px solid #a7f3d0;border-radius:12px;padding:13px 16px;margin:0;font-size:14px;line-height:1.55;color:#065f46;">
+      ${localized.replyBanner}
+    </div>`;
+
+  const html = wrapEmailShell({
+    htmlLang: params.lang,
+    subject: params.subject,
+    badge: localized.badge,
+    headlineHtml: localized.headline,
+    orderNumber: orderRef || undefined,
+    contentHtml,
+    ctaUrl: `mailto:${encodeURIComponent(params.replyEmail)}?subject=${encodeURIComponent(`Re: ${params.subject}`)}`,
+    ctaLabel: localized.ctaLabel,
+  });
+
+  const text = [
+    name
+      ? params.lang === "de"
+        ? `Guten Tag ${name},`
+        : params.lang === "nb"
+          ? `Hei ${name},`
+          : `Bonjour ${name},`
+      : params.lang === "de"
+        ? "Guten Tag,"
+        : params.lang === "nb"
+          ? "Hei,"
+          : "Bonjour,",
+    orderRef ? `[${orderRef}]` : "",
+    "",
+    params.message.trim(),
+    "",
+    localized.replyBanner.replace("💬 ", ""),
+    "",
+    localized.signature,
+  ]
+    .filter((line, idx, arr) => !(line === "" && arr[idx - 1] === ""))
+    .join("\n");
+
+  return { html, text };
+}
+
 function buildFallbackHtml(
   subject: string,
   bodyText: string,
@@ -865,6 +955,124 @@ Deno.serve(async (req) => {
       return new Response(JSON.stringify({ mode: "sent" }), {
         headers: { ...corsHeaders, "Content-Type": "application/json" },
       });
+    }
+
+    // Cas 4 : Envoi manuel d'un e-mail personnalisé au client depuis l'admin (FR / DE / NB)
+    if (actionType === "custom_client_email") {
+      const authHeader = req.headers.get("Authorization") ?? "";
+      const jwt = authHeader.replace(/^Bearer\s+/i, "").trim();
+      if (!jwt) {
+        return new Response(JSON.stringify({ error: "Authentification admin requise" }), {
+          status: 401,
+          headers: { ...corsHeaders, "Content-Type": "application/json" },
+        });
+      }
+
+      const supabase = createClient(supabaseUrl, serviceRoleKey);
+      const { data: userData, error: userErr } = await supabase.auth.getUser(jwt);
+      if (userErr || !userData?.user) {
+        return new Response(JSON.stringify({ error: "Session invalide" }), {
+          status: 401,
+          headers: { ...corsHeaders, "Content-Type": "application/json" },
+        });
+      }
+
+      const { data: roleRow } = await supabase
+        .from("user_roles")
+        .select("role")
+        .eq("user_id", userData.user.id)
+        .eq("role", "admin")
+        .maybeSingle();
+
+      if (!roleRow) {
+        return new Response(JSON.stringify({ error: "Accès réservé aux administrateurs" }), {
+          status: 403,
+          headers: { ...corsHeaders, "Content-Type": "application/json" },
+        });
+      }
+
+      const recipientEmail = String(payload?.recipientEmail ?? "").trim();
+      const customerName = String(payload?.customerName ?? "").trim();
+      const orderNumber = String(payload?.orderNumber ?? "").trim();
+      const customSubject = String(payload?.subject ?? "").trim();
+      const customMessage = String(payload?.message ?? "").trim();
+      const templateLang = resolveOrderLang(null, payload?.language);
+
+      if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(recipientEmail)) {
+        return new Response(
+          JSON.stringify({ error: "Veuillez saisir une adresse e-mail client valide." }),
+          { status: 400, headers: { ...corsHeaders, "Content-Type": "application/json" } },
+        );
+      }
+
+      if (customSubject.length < 2 || customMessage.length < 2) {
+        return new Response(
+          JSON.stringify({ error: "Veuillez renseigner l'objet et le message de l'e-mail." }),
+          { status: 400, headers: { ...corsHeaders, "Content-Type": "application/json" } },
+        );
+      }
+
+      if (!resendApiKey) {
+        return new Response(JSON.stringify({ error: "RESEND_API_KEY manquante" }), {
+          status: 500,
+          headers: { ...corsHeaders, "Content-Type": "application/json" },
+        });
+      }
+
+      const { html, text } = buildCustomClientEmailHtml({
+        customerName,
+        orderNumber,
+        subject: customSubject,
+        message: customMessage,
+        lang: templateLang,
+        replyEmail: adminEmail,
+      });
+
+      const res = await fetch("https://api.resend.com/emails", {
+        method: "POST",
+        headers: {
+          Authorization: `Bearer ${resendApiKey}`,
+          "Content-Type": "application/json",
+        },
+        body: JSON.stringify({
+          from: fromEmail,
+          to: [recipientEmail],
+          reply_to: adminEmail,
+          subject: customSubject,
+          text,
+          html,
+        }),
+      });
+
+      const errText = res.ok ? null : await res.text().catch(() => `HTTP ${res.status}`);
+
+      if (orderId) {
+        await supabase.from("email_logs").insert({
+          order_id: orderId,
+          recipient_email: recipientEmail,
+          email_type: "customer_recap",
+          subject: customSubject,
+          body_text: text,
+          status: res.ok ? "sent" : "failed",
+        });
+      }
+
+      if (!res.ok) {
+        return new Response(
+          JSON.stringify({ error: errText || "Échec de l'envoi Resend" }),
+          { status: 502, headers: { ...corsHeaders, "Content-Type": "application/json" } },
+        );
+      }
+
+      return new Response(
+        JSON.stringify({
+          mode: "sent",
+          recipient: recipientEmail,
+          language: templateLang,
+          sentAt: new Date().toISOString(),
+        }),
+        { headers: { ...corsHeaders, "Content-Type": "application/json" } },
+      );
     }
 
     if (!orderId) {

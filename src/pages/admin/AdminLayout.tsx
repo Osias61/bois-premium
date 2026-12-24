@@ -7,6 +7,7 @@ import {
   Mail,
   Package,
   Phone,
+  Send,
   ShoppingCart,
 } from "lucide-react";
 import { BrandLogo } from "@/components/ui/BrandLogo";
@@ -37,6 +38,7 @@ export function AdminLayout({ children }: { children: ReactNode }) {
     { to: "/admin/commandes", label: "Commandes", icon: ShoppingCart },
     { to: "/admin/emails", label: "Emails générés", icon: Mail },
     { to: "/admin/contact", label: "Coordonnées", icon: Phone },
+    { to: "/admin/mail-client", label: "Mail client", icon: Send },
   ];
 
   return (

@@ -60,6 +60,11 @@ const AdminEmailsPage = lazy(() =>
 const AdminContactPage = lazy(() =>
   import("@/pages/admin/AdminContactPage").then((m) => ({ default: m.AdminContactPage })),
 );
+const AdminCustomEmailPage = lazy(() =>
+  import("@/pages/admin/AdminCustomEmailPage").then((m) => ({
+    default: m.AdminCustomEmailPage,
+  })),
+);
 
 function RouteLoadingFallback() {
   const { language } = useLanguage();
@@ -260,6 +265,14 @@ function LocalizedRouter() {
           element={
             <Suspense fallback={<RouteLoadingFallback />}>
               <AdminContactPage />
+            </Suspense>
+          }
+        />
+        <Route
+          path="/admin/mail-client"
+          element={
+            <Suspense fallback={<RouteLoadingFallback />}>
+              <AdminCustomEmailPage />
             </Suspense>
           }
         />

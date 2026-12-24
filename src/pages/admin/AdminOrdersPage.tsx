@@ -1,5 +1,6 @@
 import { useCallback, useEffect, useMemo, useState, type FormEvent } from "react";
-import { ArrowLeft, Check, Eye, Landmark, Mail, MapPin, Phone, Send, ShoppingCart, X } from "lucide-react";
+import { useNavigate } from "react-router-dom";
+import { ArrowLeft, Check, Eye, Landmark, Mail, MapPin, MessageSquare, Phone, Send, ShoppingCart, X } from "lucide-react";
 import { AdminLayout } from "@/pages/admin/AdminLayout";
 import { Button } from "@/components/ui/Button";
 import { Card, Skeleton } from "@/components/ui/Card";
@@ -132,6 +133,7 @@ const ALL_STATUSES: OrderStatus[] = [
 
 export function AdminOrdersPage() {
   const { showToast } = useToast();
+  const navigate = useNavigate();
   const [orders, setOrders] = useState<Order[]>([]);
   const [isLoading, setIsLoading] = useState(true);
   const [error, setError] = useState<string | null>(null);
@@ -266,19 +268,32 @@ export function AdminOrdersPage() {
             </p>
           </div>
 
-          <select
-            value={statusFilter}
-            onChange={(e) => setStatusFilter(e.target.value)}
-            aria-label="Filtrer les commandes par statut"
-            className="h-10 rounded-lg border border-input bg-card px-3 text-sm text-foreground"
-          >
-            <option value="all">Tous les statuts ({orders.length})</option>
-            {ALL_STATUSES.map((st) => (
-              <option key={st} value={st}>
-                {ORDER_STATUS_META[st].label}
-              </option>
-            ))}
-          </select>
+          <div className="flex flex-col gap-2 sm:flex-row sm:items-center">
+            <Button
+              type="button"
+              variant="outline"
+              size="sm"
+              onClick={() => navigate("/admin/mail-client")}
+              className="h-10 w-full sm:w-auto"
+            >
+              <MessageSquare className="h-4 w-4 text-primary" aria-hidden="true" />
+              Mail personnalisé
+            </Button>
+
+            <select
+              value={statusFilter}
+              onChange={(e) => setStatusFilter(e.target.value)}
+              aria-label="Filtrer les commandes par statut"
+              className="h-10 rounded-lg border border-input bg-card px-3 text-sm text-foreground"
+            >
+              <option value="all">Tous les statuts ({orders.length})</option>
+              {ALL_STATUSES.map((st) => (
+                <option key={st} value={st}>
+                  {ORDER_STATUS_META[st].label}
+                </option>
+              ))}
+            </select>
+          </div>
         </div>
 
         {isLoading ? (
@@ -355,6 +370,27 @@ export function AdminOrdersPage() {
                       >
                         <Mail className="h-4 w-4" aria-hidden="true" />
                         Envoyer lien de paiement
+                      </Button>
+
+                      <Button
+                        type="button"
+                        variant="outline"
+                        size="sm"
+                        onClick={() =>
+                          navigate("/admin/mail-client", {
+                            state: {
+                              orderId: order.id,
+                              recipientEmail: order.customerEmail,
+                              customerName: order.customerName,
+                              orderNumber: order.orderNumber,
+                              language: inferOrderTemplateLanguage(order),
+                            },
+                          })
+                        }
+                        className="min-h-10 w-full sm:min-h-9 sm:w-auto"
+                      >
+                        <MessageSquare className="h-4 w-4 text-primary" aria-hidden="true" />
+                        Mail personnalisé
                       </Button>
                     </div>
                   </div>

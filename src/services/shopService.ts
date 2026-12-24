@@ -1182,6 +1182,60 @@ export async function sendPaymentInstructionsAdmin(
   return { recipient: "client@exemple.com", sentAt: new Date().toISOString() };
 }
 
+export async function sendCustomClientEmailAdmin(params: {
+  recipientEmail: string;
+  customerName?: string;
+  orderId?: string;
+  orderNumber?: string;
+  subject: string;
+  message: string;
+  language: OrderLanguage;
+}): Promise<{ recipient: string; sentAt: string; language: OrderLanguage }> {
+  if (isSupabaseConfigured && supabase) {
+    const { data, error } = await supabase.functions.invoke("send-order-emails", {
+      body: {
+        type: "custom_client_email",
+        orderId: params.orderId || undefined,
+        recipientEmail: params.recipientEmail.trim(),
+        customerName: params.customerName?.trim() || undefined,
+        orderNumber: params.orderNumber?.trim() || undefined,
+        subject: params.subject.trim(),
+        message: params.message.trim(),
+        language: params.language,
+      },
+    });
+
+    if (error) {
+      throw new Error(
+        error.message || "Impossible d'envoyer l'e-mail personnalisé au client.",
+      );
+    }
+
+    const payload = data as {
+      error?: string;
+      recipient?: string;
+      sentAt?: string;
+      language?: OrderLanguage;
+    } | null;
+
+    if (payload?.error) {
+      throw new Error(payload.error);
+    }
+
+    return {
+      recipient: payload?.recipient ?? params.recipientEmail.trim(),
+      sentAt: payload?.sentAt ?? new Date().toISOString(),
+      language: payload?.language ?? params.language,
+    };
+  }
+
+  return {
+    recipient: params.recipientEmail.trim(),
+    sentAt: new Date().toISOString(),
+    language: params.language,
+  };
+}
+
 export async function fetchEmailLogsAdmin(): Promise<EmailLog[]> {
   if (isSupabaseConfigured && supabase) {
     const { data, error } = await supabase
