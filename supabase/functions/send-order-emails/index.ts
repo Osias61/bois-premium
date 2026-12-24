@@ -696,12 +696,12 @@ function buildPaymentInstructionsHtml(
     <p style="margin:0 0 12px 0;font-size:16px;line-height:1.55;color:#2c211c;">
       ${copy.paymentIntro(order.customer_name, order.order_number)}
     </p>
+    <div style="background:#fffbeb;border:1px solid #fde68a;border-radius:12px;padding:13px 16px;margin:0 0 14px 0;font-size:14px;line-height:1.55;color:#78350f;">
+      ${copy.paymentProofNoteHtml}
+    </div>
     ${buildStackedBankTableHtml(copy.bankSectionTitle, bankRows)}
     <div style="background:#ecfdf5;border:1px solid #a7f3d0;border-radius:12px;padding:13px 16px;margin:14px 0;font-size:14px;line-height:1.55;color:#065f46;">
       ${bannerHtml}
-    </div>
-    <div style="background:#fffbeb;border:1px solid #fde68a;border-radius:12px;padding:13px 16px;margin:14px 0;font-size:14px;line-height:1.55;color:#78350f;">
-      ${copy.paymentProofNoteHtml}
     </div>
     ${buildItemsTableHtml(items, shippingCents, order.total_cents, copy)}`;
 
@@ -720,6 +720,9 @@ function buildPaymentInstructionsHtml(
     copy.paymentTextGreeting(order.customer_name),
     "",
     copy.paymentTextVerified(order.order_number, formatEur(order.total_cents)),
+    "",
+    copy.paymentProofNoteText,
+    "",
     copy.paymentTextBankIntro,
     "",
     `- ${copy.paymentTextHolder} : ${bank.accountHolder.trim()}`,
@@ -729,8 +732,6 @@ function buildPaymentInstructionsHtml(
     `- ${copy.paymentTextReference} : ${reference}`,
     "",
     shippingCents > 0 ? copy.paymentTextFooterPaid : copy.paymentTextFooterFree,
-    "",
-    copy.paymentProofNoteText,
     "",
     copy.paymentTextSignature,
   ].join("\n");

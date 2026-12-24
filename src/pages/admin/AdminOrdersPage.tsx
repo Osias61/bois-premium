@@ -503,6 +503,10 @@ export function AdminOrdersPage() {
                 <div className="space-y-3 p-3.5 text-xs text-[#2c211c] sm:p-5 sm:text-sm">
                   <p>{tpl.intro(paymentModalOrder.customerName, paymentModalOrder.orderNumber)}</p>
 
+                  <div className="rounded-lg border border-[#fde68a] bg-[#fffbeb] px-3 py-2 text-xs font-medium text-[#78350f]">
+                    {tpl.proofNote}
+                  </div>
+
                   <div className="overflow-hidden rounded-xl border border-[#e5dacd] bg-white">
                     <div className="border-b border-[#efe7dc] px-3.5 py-2.5">
                       <p className="text-[10px] font-bold uppercase tracking-wider text-[#8a4f1b]">
@@ -548,9 +552,6 @@ export function AdminOrdersPage() {
 
                   <div className="rounded-lg border border-[#a7f3d0] bg-[#ecfdf5] px-3 py-2 text-xs text-[#065f46]">
                     {tpl.deliveryBanner(refValue, shipCents)}
-                  </div>
-                  <div className="rounded-lg border border-[#fde68a] bg-[#fffbeb] px-3 py-2 text-xs font-medium text-[#78350f]">
-                    {tpl.proofNote}
                   </div>
                 </div>
               </div>
