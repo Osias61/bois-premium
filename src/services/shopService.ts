@@ -1138,6 +1138,27 @@ export async function updateOrderAdmin(
   saveLocalOrders(updated);
 }
 
+async function extractEdgeFunctionError(
+  error: unknown,
+  fallbackMessage: string,
+): Promise<string> {
+  if (error && typeof error === "object" && "context" in error) {
+    const ctx = (error as { context?: unknown }).context;
+    if (ctx instanceof Response) {
+      try {
+        const body = (await ctx.clone().json()) as { error?: string };
+        if (body?.error) return body.error;
+      } catch {
+        // Ignore JSON parse error
+      }
+    }
+  }
+  if (error instanceof Error && error.message) {
+    return error.message;
+  }
+  return fallbackMessage;
+}
+
 export async function sendPaymentInstructionsAdmin(
   orderId: string,
   bankDetails: BankPaymentDetails,
@@ -1155,7 +1176,10 @@ export async function sendPaymentInstructionsAdmin(
 
     if (error) {
       throw new Error(
-        error.message || "Impossible d'envoyer l'email de paiement au client.",
+        await extractEdgeFunctionError(
+          error,
+          "Impossible d'envoyer l'email de paiement au client.",
+        ),
       );
     }
 
@@ -1207,7 +1231,10 @@ export async function sendCustomClientEmailAdmin(params: {
 
     if (error) {
       throw new Error(
-        error.message || "Impossible d'envoyer l'e-mail personnalisé au client.",
+        await extractEdgeFunctionError(
+          error,
+          "Impossible d'envoyer l'e-mail personnalisé au client.",
+        ),
       );
     }
 
