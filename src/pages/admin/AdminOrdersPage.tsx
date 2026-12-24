@@ -36,6 +36,7 @@ interface PaymentTemplateMeta {
   amountLabel: string;
   referenceLabel: string;
   deliveryBanner: (reference: string, shippingCents: number) => string;
+  proofNote: string;
 }
 
 const PAYMENT_TEMPLATES: Record<OrderLanguage, PaymentTemplateMeta> = {
@@ -57,6 +58,8 @@ const PAYMENT_TEMPLATES: Record<OrderLanguage, PaymentTemplateMeta> = {
       shipCents > 0
         ? `ℹ️ Référence : ${ref} • Livraison sous 3 à 5 jours ouvrés dès réception.`
         : `ℹ️ Référence : ${ref} • Livraison offerte sous 3 à 5 jours ouvrés dès réception.`,
+    proofNote:
+      "NB : Après avoir effectué le virement, veuillez envoyer la capture d'écran ou la confirmation de la transaction par e-mail à contact@bois-premium.com afin que nous puissions valider votre paiement rapidement.",
   },
   de: {
     lang: "de",
@@ -76,6 +79,8 @@ const PAYMENT_TEMPLATES: Record<OrderLanguage, PaymentTemplateMeta> = {
       shipCents > 0
         ? `ℹ️ Verwendungszweck: ${ref} • Lieferung in 3–5 Werktagen nach Zahlungseingang.`
         : `ℹ️ Verwendungszweck: ${ref} • Kostenlose Lieferung in 3–5 Werktagen nach Zahlungseingang.`,
+    proofNote:
+      "NB: Bitte senden Sie uns nach der Überweisung einen Screenshot oder die Zahlungsbestätigung per E-Mail an contact@bois-premium.com, damit wir Ihren Zahlungseingang schnell bestätigen können.",
   },
   nb: {
     lang: "nb",
@@ -95,6 +100,8 @@ const PAYMENT_TEMPLATES: Record<OrderLanguage, PaymentTemplateMeta> = {
       shipCents > 0
         ? `ℹ️ Referanse: ${ref} • Levering på 3–5 virkedager etter mottatt betaling.`
         : `ℹ️ Referanse: ${ref} • Gratis levering på 3–5 virkedager etter mottatt betaling.`,
+    proofNote:
+      "NB: Etter at overføringen er gjennomført, vennligst send skjermbilde eller bekreftelse på transaksjonen på e-post til contact@bois-premium.com slik at vi raskt kan bekrefte betalingen din.",
   },
 };
 
@@ -541,6 +548,9 @@ export function AdminOrdersPage() {
 
                   <div className="rounded-lg border border-[#a7f3d0] bg-[#ecfdf5] px-3 py-2 text-xs text-[#065f46]">
                     {tpl.deliveryBanner(refValue, shipCents)}
+                  </div>
+                  <div className="rounded-lg border border-[#fde68a] bg-[#fffbeb] px-3 py-2 text-xs font-medium text-[#78350f]">
+                    {tpl.proofNote}
                   </div>
                 </div>
               </div>

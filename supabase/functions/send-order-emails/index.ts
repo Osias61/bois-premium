@@ -83,6 +83,8 @@ interface EmailCopy {
   labelReference: string;
   paymentInfoBannerFree: (ref: string) => string;
   paymentInfoBannerPaid: (ref: string) => string;
+  paymentProofNoteHtml: string;
+  paymentProofNoteText: string;
   paymentTextGreeting: (name: string) => string;
   paymentTextVerified: (orderNumber: string, totalText: string) => string;
   paymentTextBankIntro: string;
@@ -140,6 +142,10 @@ const EMAIL_COPY: Record<EmailLang, EmailCopy> = {
       `ℹ️ Indiquez la référence <strong>${escapeHtml(ref)}</strong> lors du virement. Livraison offerte sous 3 à 5 jours ouvrés dès réception.`,
     paymentInfoBannerPaid: (ref) =>
       `ℹ️ Indiquez la référence <strong>${escapeHtml(ref)}</strong> lors du virement. Livraison sous 3 à 5 jours ouvrés dès réception.`,
+    paymentProofNoteHtml:
+      '<strong>NB :</strong> Après avoir effectué le virement, veuillez envoyer la capture d&#39;écran ou la confirmation de la transaction par e-mail à <a href="mailto:contact@bois-premium.com" style="color:#9a4d12;font-weight:700;text-decoration:none;">contact@bois-premium.com</a> afin que nous puissions valider votre paiement rapidement.',
+    paymentProofNoteText:
+      "NB : Après avoir effectué le virement, veuillez envoyer la capture d'écran ou la confirmation de la transaction par e-mail à contact@bois-premium.com afin que nous puissions valider votre paiement rapidement.",
     paymentTextGreeting: (name) => `Bonjour ${name},`,
     paymentTextVerified: (num, total) =>
       `Votre commande ${num} (${total}) a bien été vérifiée par notre équipe Bois Premium.`,
@@ -198,6 +204,10 @@ const EMAIL_COPY: Record<EmailLang, EmailCopy> = {
       `ℹ️ Bitte geben Sie bei der Überweisung den Verwendungszweck <strong>${escapeHtml(ref)}</strong> an. Kostenlose Lieferung in 3–5 Werktagen nach Zahlungseingang.`,
     paymentInfoBannerPaid: (ref) =>
       `ℹ️ Bitte geben Sie bei der Überweisung den Verwendungszweck <strong>${escapeHtml(ref)}</strong> an. Lieferung in 3–5 Werktagen nach Zahlungseingang.`,
+    paymentProofNoteHtml:
+      '<strong>NB:</strong> Bitte senden Sie uns nach der Überweisung einen Screenshot oder die Zahlungsbestätigung per E-Mail an <a href="mailto:contact@bois-premium.com" style="color:#9a4d12;font-weight:700;text-decoration:none;">contact@bois-premium.com</a>, damit wir Ihren Zahlungseingang schnell bestätigen können.',
+    paymentProofNoteText:
+      "NB: Bitte senden Sie uns nach der Überweisung einen Screenshot oder die Zahlungsbestätigung per E-Mail an contact@bois-premium.com, damit wir Ihren Zahlungseingang schnell bestätigen können.",
     paymentTextGreeting: (name) => `Hallo ${name},`,
     paymentTextVerified: (num, total) =>
       `Ihre Bestellung ${num} (${total}) wurde von unserem Bois Premium Team geprüft.`,
@@ -256,6 +266,10 @@ const EMAIL_COPY: Record<EmailLang, EmailCopy> = {
       `ℹ️ Oppgi referansen <strong>${escapeHtml(ref)}</strong> ved bankoverføring. Gratis levering på 3–5 virkedager etter mottatt betaling.`,
     paymentInfoBannerPaid: (ref) =>
       `ℹ️ Oppgi referansen <strong>${escapeHtml(ref)}</strong> ved bankoverføring. Levering på 3–5 virkedager etter mottatt betaling.`,
+    paymentProofNoteHtml:
+      '<strong>NB:</strong> Etter at overføringen er gjennomført, vennligst send skjermbilde eller bekreftelse på transaksjonen på e-post til <a href="mailto:contact@bois-premium.com" style="color:#9a4d12;font-weight:700;text-decoration:none;">contact@bois-premium.com</a> slik at vi raskt kan bekrefte betalingen din.',
+    paymentProofNoteText:
+      "NB: Etter at overføringen er gjennomført, vennligst send skjermbilde eller bekreftelse på transaksjonen på e-post til contact@bois-premium.com slik at vi raskt kan bekrefte betalingen din.",
     paymentTextGreeting: (name) => `Hei ${name},`,
     paymentTextVerified: (num, total) =>
       `Bestillingen din ${num} (${total}) er kontrollert av vårt Bois Premium-team.`,
@@ -686,6 +700,9 @@ function buildPaymentInstructionsHtml(
     <div style="background:#ecfdf5;border:1px solid #a7f3d0;border-radius:12px;padding:13px 16px;margin:14px 0;font-size:14px;line-height:1.55;color:#065f46;">
       ${bannerHtml}
     </div>
+    <div style="background:#fffbeb;border:1px solid #fde68a;border-radius:12px;padding:13px 16px;margin:14px 0;font-size:14px;line-height:1.55;color:#78350f;">
+      ${copy.paymentProofNoteHtml}
+    </div>
     ${buildItemsTableHtml(items, shippingCents, order.total_cents, copy)}`;
 
   const html = wrapEmailShell({
@@ -712,6 +729,8 @@ function buildPaymentInstructionsHtml(
     `- ${copy.paymentTextReference} : ${reference}`,
     "",
     shippingCents > 0 ? copy.paymentTextFooterPaid : copy.paymentTextFooterFree,
+    "",
+    copy.paymentProofNoteText,
     "",
     copy.paymentTextSignature,
   ].join("\n");
