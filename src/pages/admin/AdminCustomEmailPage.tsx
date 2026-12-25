@@ -31,8 +31,6 @@ interface CustomEmailTemplateMeta {
   fullLabel: string;
   badge: string;
   defaultSubject: string;
-  headline: (name: string) => string;
-  greeting: (name: string) => string;
   replyBanner: string;
   ctaLabel: string;
 }
@@ -45,8 +43,6 @@ const CUSTOM_EMAIL_TEMPLATES: Record<OrderLanguage, CustomEmailTemplateMeta> = {
     fullLabel: "Template Français",
     badge: "✉️ Message Bois Premium",
     defaultSubject: "Information concernant votre commande — Bois Premium",
-    headline: (name) => (name ? `Bonjour ${name}` : "Message de notre équipe"),
-    greeting: (name) => (name ? `Bonjour ${name},` : "Bonjour,"),
     replyBanner:
       "💬 Vous pouvez répondre directement à cet e-mail pour échanger avec notre équipe Bois Premium.",
     ctaLabel: "Répondre par e-mail",
@@ -58,8 +54,6 @@ const CUSTOM_EMAIL_TEMPLATES: Record<OrderLanguage, CustomEmailTemplateMeta> = {
     fullLabel: "Template Allemand",
     badge: "✉️ Nachricht von Bois Premium",
     defaultSubject: "Information zu Ihrer Bestellung — Bois Premium",
-    headline: (name) => (name ? `Guten Tag ${name}` : "Nachricht unseres Teams"),
-    greeting: (name) => (name ? `Guten Tag ${name},` : "Guten Tag,"),
     replyBanner:
       "💬 Sie können direkt auf diese E-Mail antworten, um mit unserem Bois Premium-Team zu sprechen.",
     ctaLabel: "Per E-Mail antworten",
@@ -71,8 +65,6 @@ const CUSTOM_EMAIL_TEMPLATES: Record<OrderLanguage, CustomEmailTemplateMeta> = {
     fullLabel: "Template Norvégien",
     badge: "✉️ Melding fra Bois Premium",
     defaultSubject: "Informasjon om din bestilling — Bois Premium",
-    headline: (name) => (name ? `Hei ${name}` : "Melding fra vårt team"),
-    greeting: (name) => (name ? `Hei ${name},` : "Hei,"),
     replyBanner:
       "💬 Du kan svare direkte på denne e-posten for å komme i kontakt med vårt Bois Premium-team.",
     ctaLabel: "Svar på e-post",
@@ -118,6 +110,7 @@ export function AdminCustomEmailPage() {
   const [isLoadingClients, setIsLoadingClients] = useState(true);
   const [clientSearch, setClientSearch] = useState("");
   const [copiedEmail, setCopiedEmail] = useState(false);
+  const [copiedName, setCopiedName] = useState(false);
 
   const [recipientEmail, setRecipientEmail] = useState(prefill?.recipientEmail ?? "");
   const [customerName, setCustomerName] = useState(prefill?.customerName ?? "");
@@ -201,6 +194,19 @@ export function AdminCustomEmailPage() {
     }
   };
 
+  const handleCopyName = async () => {
+    const name = customerName.trim();
+    if (!name) return;
+    try {
+      await navigator.clipboard.writeText(name);
+      setCopiedName(true);
+      showToast(`Nom copié : ${name}`);
+      window.setTimeout(() => setCopiedName(false), 2000);
+    } catch {
+      showToast("Impossible de copier automatiquement.", "error");
+    }
+  };
+
   const handleSubmit = async (e: FormEvent) => {
     e.preventDefault();
     setFormError(null);
@@ -247,7 +253,6 @@ export function AdminCustomEmailPage() {
 
   const tpl = CUSTOM_EMAIL_TEMPLATES[templateLang];
   const previewSubject = subject.trim() || tpl.defaultSubject;
-  const previewName = customerName.trim();
   const previewOrderRef = orderNumber.trim();
 
   const renderEmailPreview = () => (
@@ -278,14 +283,9 @@ export function AdminCustomEmailPage() {
                 {previewOrderRef}
               </span>
             )}
-            <p className="mt-2 text-base font-bold text-[#2b1e18]">
-              {tpl.headline(previewName)}
-            </p>
           </div>
 
           <div className="space-y-3 p-3.5 text-xs text-[#2c211c] sm:p-5 sm:text-sm">
-            <p className="font-medium">{tpl.greeting(previewName)}</p>
-
             <div className="min-h-[88px] whitespace-pre-wrap break-words rounded-xl border border-[#e5dacd] bg-[#faf6f1] p-3.5 text-xs leading-relaxed text-[#2b1e18] sm:text-sm">
               {message.trim() || (
                 <span className="italic text-[#8b735b]">
@@ -495,13 +495,31 @@ export function AdminCustomEmailPage() {
               </FormField>
 
               <div className="grid grid-cols-1 gap-3.5 sm:grid-cols-2">
-                <FormField id="customCustomerName" label="Nom du client">
-                  <Input
-                    id="customCustomerName"
-                    value={customerName}
-                    onChange={(e) => setCustomerName(e.target.value)}
-                    placeholder="Ex. Marc Dupont"
-                  />
+                <FormField id="customCustomerName" label="Nom du client (pour copier)">
+                  <div className="flex gap-2">
+                    <Input
+                      id="customCustomerName"
+                      value={customerName}
+                      onChange={(e) => setCustomerName(e.target.value)}
+                      placeholder="Ex. Marc Dupont"
+                      className="flex-1"
+                    />
+                    <Button
+                      type="button"
+                      variant="outline"
+                      size="sm"
+                      onClick={handleCopyName}
+                      disabled={!customerName.trim()}
+                      aria-label="Copier le nom du client"
+                      className="h-11 shrink-0 px-3"
+                    >
+                      {copiedName ? (
+                        <Check className="h-4 w-4 text-emerald-600" aria-hidden="true" />
+                      ) : (
+                        <Copy className="h-4 w-4" aria-hidden="true" />
+                      )}
+                    </Button>
+                  </div>
                 </FormField>
 
                 <FormField id="customOrderNumber" label="N° commande (optionnel)">

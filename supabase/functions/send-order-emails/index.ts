@@ -37,12 +37,20 @@ interface OrderRow {
   created_at: string;
 }
 
+interface BankCustomField {
+  id?: string;
+  label: string;
+  value: string;
+}
+
 interface BankPaymentDetails {
   accountHolder: string;
   iban: string;
   bic: string;
-  bankName: string;
+  bankName?: string;
+  bankAddress?: string;
   paymentReference?: string;
+  customFields?: BankCustomField[];
 }
 
 interface EmailCopy {
@@ -77,6 +85,7 @@ interface EmailCopy {
   bankSectionTitle: string;
   labelAccountHolder: string;
   labelBankName: string;
+  labelBankAddress: string;
   labelIban: string;
   labelBic: string;
   labelExactAmount: string;
@@ -90,6 +99,7 @@ interface EmailCopy {
   paymentTextBankIntro: string;
   paymentTextHolder: string;
   paymentTextBank: string;
+  paymentTextBankAddress: string;
   paymentTextAmount: string;
   paymentTextReference: string;
   paymentTextFooterFree: string;
@@ -134,6 +144,7 @@ const EMAIL_COPY: Record<EmailLang, EmailCopy> = {
     bankSectionTitle: "💳 Coordonnées bancaires",
     labelAccountHolder: "Titulaire du compte",
     labelBankName: "Nom de la banque",
+    labelBankAddress: "Adresse de la banque",
     labelIban: "IBAN",
     labelBic: "BIC / SWIFT",
     labelExactAmount: "Montant exact à régler",
@@ -153,6 +164,7 @@ const EMAIL_COPY: Record<EmailLang, EmailCopy> = {
       "Voici les coordonnées bancaires pour effectuer le règlement par virement :",
     paymentTextHolder: "Titulaire du compte",
     paymentTextBank: "Banque",
+    paymentTextBankAddress: "Adresse de la banque",
     paymentTextAmount: "Montant exact",
     paymentTextReference: "Référence à indiquer",
     paymentTextFooterFree:
@@ -196,6 +208,7 @@ const EMAIL_COPY: Record<EmailLang, EmailCopy> = {
     bankSectionTitle: "💳 Bankverbindung",
     labelAccountHolder: "Kontoinhaber",
     labelBankName: "Name der Bank",
+    labelBankAddress: "Adresse der Bank",
     labelIban: "IBAN",
     labelBic: "BIC / SWIFT",
     labelExactAmount: "Exakter Zahlungsbetrag",
@@ -215,6 +228,7 @@ const EMAIL_COPY: Record<EmailLang, EmailCopy> = {
       "Hier sind unsere Bankdaten für Ihre Überweisung:",
     paymentTextHolder: "Kontoinhaber",
     paymentTextBank: "Bank",
+    paymentTextBankAddress: "Adresse der Bank",
     paymentTextAmount: "Exakter Betrag",
     paymentTextReference: "Verwendungszweck",
     paymentTextFooterFree:
@@ -258,6 +272,7 @@ const EMAIL_COPY: Record<EmailLang, EmailCopy> = {
     bankSectionTitle: "💳 Bankopplysninger",
     labelAccountHolder: "Kontoinnehaver",
     labelBankName: "Banknavn",
+    labelBankAddress: "Bankadresse",
     labelIban: "IBAN",
     labelBic: "BIC / SWIFT",
     labelExactAmount: "Nøyaktig beløp å betale",
@@ -277,6 +292,7 @@ const EMAIL_COPY: Record<EmailLang, EmailCopy> = {
       "Her er bankopplysningene for å gjennomføre overføringen:",
     paymentTextHolder: "Kontoinnehaver",
     paymentTextBank: "Bank",
+    paymentTextBankAddress: "Bankadresse",
     paymentTextAmount: "Nøyaktig beløp",
     paymentTextReference: "Referanse",
     paymentTextFooterFree:
@@ -517,9 +533,13 @@ function wrapEmailShell(params: {
                       </div>`
                     : ""
                 }
-                <div style="margin-top:14px;font-size:20px;font-weight:800;color:#2b1e18;line-height:1.35;">
-                  ${params.headlineHtml}
-                </div>
+                ${
+                  params.headlineHtml
+                    ? `<div style="margin-top:14px;font-size:20px;font-weight:800;color:#2b1e18;line-height:1.35;">
+                        ${params.headlineHtml}
+                      </div>`
+                    : ""
+                }
               </td>
             </tr>
 
@@ -664,33 +684,76 @@ function buildPaymentInstructionsHtml(
 ): { html: string; text: string; subject: string } {
   const copy = EMAIL_COPY[lang];
   const shippingCents = Number(order.shipping_cents ?? 0);
-  const reference = bank.paymentReference?.trim() || order.order_number;
+  const trimmedRef = bank.paymentReference?.trim() ?? "";
+  const bannerReference = trimmedRef || order.order_number;
   const subject = copy.paymentSubject(order.order_number);
 
-  const bankRows = [
-    { label: copy.labelAccountHolder, valueHtml: escapeHtml(bank.accountHolder.trim()) },
-    {
+  const bankRows: Array<{ label: string; valueHtml: string }> = [];
+  const textBankLines: string[] = [];
+
+  if (bank.accountHolder?.trim()) {
+    const val = bank.accountHolder.trim();
+    bankRows.push({ label: copy.labelAccountHolder, valueHtml: escapeHtml(val) });
+    textBankLines.push(`- ${copy.paymentTextHolder} : ${val}`);
+  }
+  if (bank.iban?.trim()) {
+    const val = bank.iban.trim();
+    bankRows.push({
       label: copy.labelIban,
-      valueHtml: `<span style="font-family:monospace;">${escapeHtml(bank.iban.trim())}</span>`,
-    },
-    {
+      valueHtml: `<span style="font-family:monospace;">${escapeHtml(val)}</span>`,
+    });
+    textBankLines.push(`- IBAN : ${val}`);
+  }
+  if (bank.bic?.trim()) {
+    const val = bank.bic.trim();
+    bankRows.push({
       label: copy.labelBic,
-      valueHtml: `<span style="font-family:monospace;">${escapeHtml(bank.bic.trim())}</span>`,
-    },
-    {
-      label: copy.labelExactAmount,
-      valueHtml: `<span style="color:#9a4d12;font-size:18px;font-weight:800;">${formatEurHtml(order.total_cents)}</span>`,
-    },
-    {
+      valueHtml: `<span style="font-family:monospace;">${escapeHtml(val)}</span>`,
+    });
+    textBankLines.push(`- BIC / SWIFT : ${val}`);
+  }
+  if (bank.bankName?.trim()) {
+    const val = bank.bankName.trim();
+    bankRows.push({ label: copy.labelBankName, valueHtml: escapeHtml(val) });
+    textBankLines.push(`- ${copy.paymentTextBank} : ${val}`);
+  }
+  if (bank.bankAddress?.trim()) {
+    const val = bank.bankAddress.trim();
+    bankRows.push({ label: copy.labelBankAddress, valueHtml: escapeHtml(val) });
+    textBankLines.push(`- ${copy.paymentTextBankAddress} : ${val}`);
+  }
+
+  bankRows.push({
+    label: copy.labelExactAmount,
+    valueHtml: `<span style="color:#9a4d12;font-size:18px;font-weight:800;">${formatEurHtml(order.total_cents)}</span>`,
+  });
+  textBankLines.push(`- ${copy.paymentTextAmount} : ${formatEur(order.total_cents)}`);
+
+  if (trimmedRef) {
+    bankRows.push({
       label: copy.labelReference,
-      valueHtml: `<span style="font-family:monospace;">${escapeHtml(reference)}</span>`,
-    },
-  ];
+      valueHtml: `<span style="font-family:monospace;">${escapeHtml(trimmedRef)}</span>`,
+    });
+    textBankLines.push(`- ${copy.paymentTextReference} : ${trimmedRef}`);
+  }
+
+  if (Array.isArray(bank.customFields)) {
+    for (const field of bank.customFields) {
+      const label = String(field?.label ?? "").trim();
+      const value = String(field?.value ?? "").trim();
+      if (!label || !value) continue;
+      bankRows.push({
+        label,
+        valueHtml: escapeHtml(value),
+      });
+      textBankLines.push(`- ${label} : ${value}`);
+    }
+  }
 
   const bannerHtml =
     shippingCents > 0
-      ? copy.paymentInfoBannerPaid(reference)
-      : copy.paymentInfoBannerFree(reference);
+      ? copy.paymentInfoBannerPaid(bannerReference)
+      : copy.paymentInfoBannerFree(bannerReference);
 
   const contentHtml = `
     <p style="margin:0 0 12px 0;font-size:16px;line-height:1.55;color:#2c211c;">
@@ -725,11 +788,7 @@ function buildPaymentInstructionsHtml(
     "",
     copy.paymentTextBankIntro,
     "",
-    `- ${copy.paymentTextHolder} : ${bank.accountHolder.trim()}`,
-    `- IBAN : ${bank.iban.trim()}`,
-    `- BIC / SWIFT : ${bank.bic.trim()}`,
-    `- ${copy.paymentTextAmount} : ${formatEur(order.total_cents)}`,
-    `- ${copy.paymentTextReference} : ${reference}`,
+    ...textBankLines,
     "",
     shippingCents > 0 ? copy.paymentTextFooterPaid : copy.paymentTextFooterFree,
     "",
@@ -740,22 +799,18 @@ function buildPaymentInstructionsHtml(
 }
 
 function buildCustomClientEmailHtml(params: {
-  customerName?: string;
   orderNumber?: string;
   subject: string;
   message: string;
   lang: EmailLang;
   replyEmail: string;
 }): { html: string; text: string } {
-  const name = (params.customerName ?? "").trim();
   const orderRef = (params.orderNumber ?? "").trim();
   const messageHtml = escapeHtml(params.message.trim()).replaceAll("\n", "<br />");
 
   const localized = {
     fr: {
       badge: "✉️ Message Bois Premium",
-      headline: name ? `Bonjour ${escapeHtml(name)}` : "Message de notre équipe",
-      greeting: name ? `Bonjour <strong>${escapeHtml(name)}</strong>,` : "Bonjour,",
       replyBanner:
         "💬 Vous pouvez répondre directement à cet e-mail pour échanger avec notre équipe Bois Premium.",
       ctaLabel: "Répondre par e-mail",
@@ -763,8 +818,6 @@ function buildCustomClientEmailHtml(params: {
     },
     de: {
       badge: "✉️ Nachricht von Bois Premium",
-      headline: name ? `Guten Tag ${escapeHtml(name)}` : "Nachricht unseres Teams",
-      greeting: name ? `Guten Tag <strong>${escapeHtml(name)}</strong>,` : "Guten Tag,",
       replyBanner:
         "💬 Sie können direkt auf diese E-Mail antworten, um mit unserem Bois Premium-Team zu sprechen.",
       ctaLabel: "Per E-Mail antworten",
@@ -772,8 +825,6 @@ function buildCustomClientEmailHtml(params: {
     },
     nb: {
       badge: "✉️ Melding fra Bois Premium",
-      headline: name ? `Hei ${escapeHtml(name)}` : "Melding fra vårt team",
-      greeting: name ? `Hei <strong>${escapeHtml(name)}</strong>,` : "Hei,",
       replyBanner:
         "💬 Du kan svare direkte på denne e-posten for å komme i kontakt med vårt Bois Premium-team.",
       ctaLabel: "Svar på e-post",
@@ -782,9 +833,6 @@ function buildCustomClientEmailHtml(params: {
   }[params.lang];
 
   const contentHtml = `
-    <p style="margin:0 0 14px 0;font-size:16px;line-height:1.55;color:#2c211c;">
-      ${localized.greeting}
-    </p>
     <div style="background:#faf6f1;border:1px solid #e5dacd;border-radius:12px;padding:18px 20px;margin:0 0 16px 0;font-size:15px;line-height:1.65;color:#2b1e18;">
       ${messageHtml}
     </div>
@@ -796,7 +844,7 @@ function buildCustomClientEmailHtml(params: {
     htmlLang: params.lang,
     subject: params.subject,
     badge: localized.badge,
-    headlineHtml: localized.headline,
+    headlineHtml: "",
     orderNumber: orderRef || undefined,
     contentHtml,
     ctaUrl: `mailto:${encodeURIComponent(params.replyEmail)}?subject=${encodeURIComponent(`Re: ${params.subject}`)}`,
@@ -804,27 +852,17 @@ function buildCustomClientEmailHtml(params: {
   });
 
   const text = [
-    name
-      ? params.lang === "de"
-        ? `Guten Tag ${name},`
-        : params.lang === "nb"
-          ? `Hei ${name},`
-          : `Bonjour ${name},`
-      : params.lang === "de"
-        ? "Guten Tag,"
-        : params.lang === "nb"
-          ? "Hei,"
-          : "Bonjour,",
     orderRef ? `[${orderRef}]` : "",
-    "",
+    orderRef ? "" : null,
     params.message.trim(),
     "",
     localized.replyBanner.replace("💬 ", ""),
     "",
     localized.signature,
   ]
-    .filter((line, idx, arr) => !(line === "" && arr[idx - 1] === ""))
-    .join("\n");
+    .filter((line): line is string => line !== null)
+    .join("\n")
+    .trim();
 
   return { html, text };
 }
@@ -1040,7 +1078,6 @@ Deno.serve(async (req) => {
       }
 
       const { html, text } = buildCustomClientEmailHtml({
-        customerName,
         orderNumber,
         subject: customSubject,
         message: customMessage,

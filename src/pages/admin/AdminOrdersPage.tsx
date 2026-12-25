@@ -1,6 +1,6 @@
 import { useCallback, useEffect, useMemo, useState, type FormEvent } from "react";
 import { useNavigate } from "react-router-dom";
-import { ArrowLeft, Check, Eye, Landmark, Mail, MapPin, MessageSquare, Phone, Send, ShoppingCart, X } from "lucide-react";
+import { ArrowLeft, Check, Eye, Landmark, Mail, MapPin, MessageSquare, Phone, Plus, Send, ShoppingCart, Trash2, X } from "lucide-react";
 import { AdminLayout } from "@/pages/admin/AdminLayout";
 import { Button } from "@/components/ui/Button";
 import { Card, Skeleton } from "@/components/ui/Card";
@@ -18,7 +18,7 @@ import {
   sendPaymentInstructionsAdmin,
   updateOrderAdmin,
 } from "@/services/shopService";
-import type { BankPaymentDetails, Order, OrderLanguage, OrderStatus } from "@/types";
+import type { BankCustomField, BankPaymentDetails, Order, OrderLanguage, OrderStatus } from "@/types";
 
 const BANK_STORAGE_KEY = "bois_premium_bank_details_v1";
 
@@ -33,6 +33,8 @@ interface PaymentTemplateMeta {
   holderLabel: string;
   ibanLabel: string;
   bicLabel: string;
+  bankNameLabel: string;
+  bankAddressLabel: string;
   amountLabel: string;
   referenceLabel: string;
   deliveryBanner: (reference: string, shippingCents: number) => string;
@@ -52,6 +54,8 @@ const PAYMENT_TEMPLATES: Record<OrderLanguage, PaymentTemplateMeta> = {
     holderLabel: "Titulaire du compte",
     ibanLabel: "IBAN",
     bicLabel: "BIC / SWIFT",
+    bankNameLabel: "Nom de la banque",
+    bankAddressLabel: "Adresse de la banque",
     amountLabel: "Montant exact à régler",
     referenceLabel: "Référence à indiquer",
     deliveryBanner: (ref, shipCents) =>
@@ -73,6 +77,8 @@ const PAYMENT_TEMPLATES: Record<OrderLanguage, PaymentTemplateMeta> = {
     holderLabel: "Kontoinhaber",
     ibanLabel: "IBAN",
     bicLabel: "BIC / SWIFT",
+    bankNameLabel: "Name der Bank",
+    bankAddressLabel: "Adresse der Bank",
     amountLabel: "Exakter Zahlungsbetrag",
     referenceLabel: "Verwendungszweck",
     deliveryBanner: (ref, shipCents) =>
@@ -94,6 +100,8 @@ const PAYMENT_TEMPLATES: Record<OrderLanguage, PaymentTemplateMeta> = {
     holderLabel: "Kontoinnehaver",
     ibanLabel: "IBAN",
     bicLabel: "BIC / SWIFT",
+    bankNameLabel: "Banknavn",
+    bankAddressLabel: "Bankadresse",
     amountLabel: "Nøyaktig beløp å betale",
     referenceLabel: "Betalingsreferanse",
     deliveryBanner: (ref, shipCents) =>
@@ -115,18 +123,53 @@ function inferOrderTemplateLanguage(order: Order): OrderLanguage {
   return "fr";
 }
 
+function createCustomFieldId(): string {
+  return `cf-${Date.now()}-${Math.random().toString(36).slice(2, 8)}`;
+}
+
 function loadSavedBankDetails(): Omit<BankPaymentDetails, "paymentReference"> {
   try {
     const raw = localStorage.getItem(BANK_STORAGE_KEY);
-    if (!raw) return { accountHolder: "", iban: "", bic: "" };
+    if (!raw) {
+      return {
+        accountHolder: "",
+        iban: "",
+        bic: "",
+        bankName: "",
+        bankAddress: "",
+        customFields: [],
+      };
+    }
     const parsed = JSON.parse(raw) as Partial<BankPaymentDetails>;
+    const savedCustomFields: BankCustomField[] = Array.isArray(parsed.customFields)
+      ? (parsed.customFields as unknown[])
+          .filter(
+            (f): f is Partial<BankCustomField> =>
+              Boolean(f && typeof f === "object"),
+          )
+          .map((f) => ({
+            id: typeof f.id === "string" && f.id ? f.id : createCustomFieldId(),
+            label: typeof f.label === "string" ? f.label : "",
+            value: typeof f.value === "string" ? f.value : "",
+          }))
+      : [];
     return {
       accountHolder: parsed.accountHolder ?? "",
       iban: parsed.iban ?? "",
       bic: parsed.bic ?? "",
+      bankName: parsed.bankName ?? "",
+      bankAddress: parsed.bankAddress ?? "",
+      customFields: savedCustomFields,
     };
   } catch {
-    return { accountHolder: "", iban: "", bic: "" };
+    return {
+      accountHolder: "",
+      iban: "",
+      bic: "",
+      bankName: "",
+      bankAddress: "",
+      customFields: [],
+    };
   }
 }
 
@@ -209,6 +252,36 @@ export function AdminOrdersPage() {
     setPaymentModalOrder(null);
   };
 
+  const addCustomBankField = () => {
+    setBankDetails((prev) => ({
+      ...prev,
+      customFields: [
+        ...(prev.customFields ?? []),
+        { id: createCustomFieldId(), label: "", value: "" },
+      ],
+    }));
+  };
+
+  const updateCustomBankField = (
+    id: string,
+    key: "label" | "value",
+    newValue: string,
+  ) => {
+    setBankDetails((prev) => ({
+      ...prev,
+      customFields: (prev.customFields ?? []).map((field) =>
+        field.id === id ? { ...field, [key]: newValue } : field,
+      ),
+    }));
+  };
+
+  const removeCustomBankField = (id: string) => {
+    setBankDetails((prev) => ({
+      ...prev,
+      customFields: (prev.customFields ?? []).filter((field) => field.id !== id),
+    }));
+  };
+
   const handleSendPaymentEmail = async (e: FormEvent) => {
     e.preventDefault();
     if (!paymentModalOrder) return;
@@ -224,6 +297,24 @@ export function AdminOrdersPage() {
       return;
     }
 
+    const normalizedCustomFields = (bankDetails.customFields ?? [])
+      .map((field) => ({
+        id: field.id,
+        label: field.label.trim(),
+        value: field.value.trim(),
+      }))
+      .filter((field) => field.label.length > 0 && field.value.length > 0);
+
+    const payloadBankDetails: BankPaymentDetails = {
+      accountHolder: bankDetails.accountHolder.trim(),
+      iban: bankDetails.iban.trim(),
+      bic: bankDetails.bic.trim(),
+      bankName: bankDetails.bankName?.trim() ?? "",
+      bankAddress: bankDetails.bankAddress?.trim() ?? "",
+      paymentReference: bankDetails.paymentReference?.trim() ?? "",
+      customFields: normalizedCustomFields,
+    };
+
     setBankError(null);
     setIsSendingPayment(true);
     try {
@@ -231,9 +322,14 @@ export function AdminOrdersPage() {
         localStorage.setItem(
           BANK_STORAGE_KEY,
           JSON.stringify({
-            accountHolder: bankDetails.accountHolder.trim(),
-            iban: bankDetails.iban.trim(),
-            bic: bankDetails.bic.trim(),
+            accountHolder: payloadBankDetails.accountHolder,
+            iban: payloadBankDetails.iban,
+            bic: payloadBankDetails.bic,
+            bankName: payloadBankDetails.bankName,
+            bankAddress: payloadBankDetails.bankAddress,
+            customFields: (bankDetails.customFields ?? []).filter(
+              (f) => f.label.trim().length > 0 || f.value.trim().length > 0,
+            ),
           }),
         );
       } catch {
@@ -242,7 +338,7 @@ export function AdminOrdersPage() {
 
       const result = await sendPaymentInstructionsAdmin(
         paymentModalOrder.id,
-        bankDetails,
+        payloadBankDetails,
         templateLang,
       );
       showToast(
@@ -468,8 +564,80 @@ export function AdminOrdersPage() {
       {/* Modale d'envoi du template email bancaire */}
       {paymentModalOrder && (() => {
         const tpl = PAYMENT_TEMPLATES[templateLang];
-        const refValue = bankDetails.paymentReference || paymentModalOrder.orderNumber;
+        const trimmedRef = bankDetails.paymentReference?.trim() ?? "";
+        const bannerRef = trimmedRef || paymentModalOrder.orderNumber;
         const shipCents = paymentModalOrder.shippingCents ?? 0;
+
+        const previewBankRows: Array<{
+          key: string;
+          label: string;
+          value: string;
+          className?: string;
+        }> = [];
+        if (bankDetails.accountHolder.trim()) {
+          previewBankRows.push({
+            key: "holder",
+            label: tpl.holderLabel,
+            value: bankDetails.accountHolder.trim(),
+            className: "break-words text-sm font-bold text-[#2b1e18]",
+          });
+        }
+        if (bankDetails.iban.trim()) {
+          previewBankRows.push({
+            key: "iban",
+            label: tpl.ibanLabel,
+            value: bankDetails.iban.trim(),
+            className: "break-all font-mono text-sm font-bold text-[#2b1e18]",
+          });
+        }
+        if (bankDetails.bic.trim()) {
+          previewBankRows.push({
+            key: "bic",
+            label: tpl.bicLabel,
+            value: bankDetails.bic.trim(),
+            className: "font-mono text-sm font-bold text-[#2b1e18]",
+          });
+        }
+        if (bankDetails.bankName?.trim()) {
+          previewBankRows.push({
+            key: "bankName",
+            label: tpl.bankNameLabel,
+            value: bankDetails.bankName.trim(),
+            className: "break-words text-sm font-bold text-[#2b1e18]",
+          });
+        }
+        if (bankDetails.bankAddress?.trim()) {
+          previewBankRows.push({
+            key: "bankAddress",
+            label: tpl.bankAddressLabel,
+            value: bankDetails.bankAddress.trim(),
+            className: "break-words text-sm font-bold text-[#2b1e18]",
+          });
+        }
+        previewBankRows.push({
+          key: "amount",
+          label: tpl.amountLabel,
+          value: formatPrice(paymentModalOrder.totalCents),
+          className: "whitespace-nowrap text-base font-extrabold text-[#9a4d12]",
+        });
+        if (trimmedRef) {
+          previewBankRows.push({
+            key: "reference",
+            label: tpl.referenceLabel,
+            value: trimmedRef,
+            className: "font-mono text-sm font-bold text-[#2b1e18]",
+          });
+        }
+        for (const customField of bankDetails.customFields ?? []) {
+          if (customField.label.trim() && customField.value.trim()) {
+            previewBankRows.push({
+              key: customField.id,
+              label: customField.label.trim(),
+              value: customField.value.trim(),
+              className: "break-words text-sm font-bold text-[#2b1e18]",
+            });
+          }
+        }
 
         const renderEmailPreview = () => (
           <>
@@ -508,50 +676,25 @@ export function AdminOrdersPage() {
                   </div>
 
                   <div className="overflow-hidden rounded-xl border border-[#e5dacd] bg-white">
-                    <div className="border-b border-[#efe7dc] px-3.5 py-2.5">
-                      <p className="text-[10px] font-bold uppercase tracking-wider text-[#8a4f1b]">
-                        {tpl.holderLabel}
-                      </p>
-                      <p className="mt-0.5 break-words text-sm font-bold text-[#2b1e18]">
-                        {bankDetails.accountHolder || "—"}
-                      </p>
-                    </div>
-                    <div className="border-b border-[#efe7dc] bg-[#fcfaf7] px-3.5 py-2.5">
-                      <p className="text-[10px] font-bold uppercase tracking-wider text-[#8a4f1b]">
-                        {tpl.ibanLabel}
-                      </p>
-                      <p className="mt-0.5 break-all font-mono text-sm font-bold text-[#2b1e18]">
-                        {bankDetails.iban || "—"}
-                      </p>
-                    </div>
-                    <div className="border-b border-[#efe7dc] px-3.5 py-2.5">
-                      <p className="text-[10px] font-bold uppercase tracking-wider text-[#8a4f1b]">
-                        {tpl.bicLabel}
-                      </p>
-                      <p className="mt-0.5 font-mono text-sm font-bold text-[#2b1e18]">
-                        {bankDetails.bic || "—"}
-                      </p>
-                    </div>
-                    <div className="border-b border-[#efe7dc] bg-[#fcfaf7] px-3.5 py-2.5">
-                      <p className="text-[10px] font-bold uppercase tracking-wider text-[#8a4f1b]">
-                        {tpl.amountLabel}
-                      </p>
-                      <p className="mt-0.5 whitespace-nowrap text-base font-extrabold text-[#9a4d12]">
-                        {formatPrice(paymentModalOrder.totalCents)}
-                      </p>
-                    </div>
-                    <div className="px-3.5 py-2.5">
-                      <p className="text-[10px] font-bold uppercase tracking-wider text-[#8a4f1b]">
-                        {tpl.referenceLabel}
-                      </p>
-                      <p className="mt-0.5 font-mono text-sm font-bold text-[#2b1e18]">
-                        {refValue}
-                      </p>
-                    </div>
+                    {previewBankRows.map((row, idx) => (
+                      <div
+                        key={row.key}
+                        className={cn(
+                          "px-3.5 py-2.5",
+                          idx < previewBankRows.length - 1 && "border-b border-[#efe7dc]",
+                          idx % 2 === 1 && "bg-[#fcfaf7]",
+                        )}
+                      >
+                        <p className="text-[10px] font-bold uppercase tracking-wider text-[#8a4f1b]">
+                          {row.label}
+                        </p>
+                        <p className={cn("mt-0.5", row.className)}>{row.value}</p>
+                      </div>
+                    ))}
                   </div>
 
                   <div className="rounded-lg border border-[#a7f3d0] bg-[#ecfdf5] px-3 py-2 text-xs text-[#065f46]">
-                    {tpl.deliveryBanner(refValue, shipCents)}
+                    {tpl.deliveryBanner(bannerRef, shipCents)}
                   </div>
                 </div>
               </div>
@@ -660,30 +803,128 @@ export function AdminOrdersPage() {
                       />
                     </FormField>
 
-                    <div className="grid grid-cols-1 gap-3.5 sm:grid-cols-2 sm:gap-4">
-                      <FormField id="bic" label="BIC / SWIFT" required>
-                        <Input
-                          id="bic"
-                          value={bankDetails.bic}
-                          onChange={(e) =>
-                            setBankDetails((prev) => ({ ...prev, bic: e.target.value }))
-                          }
-                          placeholder="Ex. AGRIFRPP"
-                          className="font-mono text-xs sm:text-sm"
-                        />
-                      </FormField>
+                    <FormField id="bic" label="BIC / SWIFT" required>
+                      <Input
+                        id="bic"
+                        value={bankDetails.bic}
+                        onChange={(e) =>
+                          setBankDetails((prev) => ({ ...prev, bic: e.target.value }))
+                        }
+                        placeholder="Ex. AGRIFRPP"
+                        className="font-mono text-xs sm:text-sm"
+                      />
+                    </FormField>
 
-                      <FormField id="paymentReference" label="Référence virement">
-                        <Input
-                          id="paymentReference"
-                          value={bankDetails.paymentReference ?? ""}
-                          onChange={(e) =>
-                            setBankDetails((prev) => ({ ...prev, paymentReference: e.target.value }))
-                          }
-                          placeholder={paymentModalOrder.orderNumber}
-                          className="font-mono text-xs sm:text-sm"
-                        />
-                      </FormField>
+                    <FormField
+                      id="bankName"
+                      label="Nom de la banque (optionnel)"
+                      hint="Masqué dans l'e-mail si laissé vide."
+                    >
+                      <Input
+                        id="bankName"
+                        value={bankDetails.bankName ?? ""}
+                        onChange={(e) =>
+                          setBankDetails((prev) => ({ ...prev, bankName: e.target.value }))
+                        }
+                        placeholder="Ex. UBS Switzerland AG"
+                      />
+                    </FormField>
+
+                    <FormField
+                      id="bankAddress"
+                      label="Adresse de la banque (optionnel)"
+                      hint="Masquée dans l'e-mail si laissée vide."
+                    >
+                      <Input
+                        id="bankAddress"
+                        value={bankDetails.bankAddress ?? ""}
+                        onChange={(e) =>
+                          setBankDetails((prev) => ({ ...prev, bankAddress: e.target.value }))
+                        }
+                        placeholder="Ex. Bahnhofstrasse 45, 8001 Zürich"
+                      />
+                    </FormField>
+
+                    <FormField
+                      id="paymentReference"
+                      label="Référence virement (optionnel)"
+                      hint="Masquée du tableau si laissée vide."
+                    >
+                      <Input
+                        id="paymentReference"
+                        value={bankDetails.paymentReference ?? ""}
+                        onChange={(e) =>
+                          setBankDetails((prev) => ({ ...prev, paymentReference: e.target.value }))
+                        }
+                        placeholder={paymentModalOrder.orderNumber}
+                        className="font-mono text-xs sm:text-sm"
+                      />
+                    </FormField>
+
+                    {/* Cases personnalisées supplémentaires */}
+                    <div className="space-y-2.5 rounded-xl border border-dashed border-border bg-secondary/25 p-3">
+                      <div className="flex items-center justify-between gap-2">
+                        <p className="text-[11px] font-bold uppercase tracking-wider text-muted-foreground">
+                          Cases supplémentaires
+                        </p>
+                        <Button
+                          type="button"
+                          variant="outline"
+                          size="sm"
+                          onClick={addCustomBankField}
+                          className="h-8 px-2.5 text-xs"
+                        >
+                          <Plus className="h-3.5 w-3.5" aria-hidden="true" />
+                          Ajouter une case
+                        </Button>
+                      </div>
+
+                      {(bankDetails.customFields ?? []).length === 0 ? (
+                        <p className="text-[11px] text-muted-foreground">
+                          Ajoutez librement d&apos;autres informations (pays, agence, code guichet…). Toute case vide reste masquée dans l&apos;e-mail.
+                        </p>
+                      ) : (
+                        <div className="space-y-2.5">
+                          {(bankDetails.customFields ?? []).map((field, idx) => (
+                            <div
+                              key={field.id}
+                              className="space-y-2 rounded-lg border border-border bg-card p-2.5"
+                            >
+                              <div className="flex items-center justify-between gap-2">
+                                <span className="text-[11px] font-semibold text-muted-foreground">
+                                  Case #{idx + 1}
+                                </span>
+                                <button
+                                  type="button"
+                                  onClick={() => removeCustomBankField(field.id)}
+                                  aria-label={`Supprimer la case ${idx + 1}`}
+                                  className="inline-flex h-7 w-7 items-center justify-center rounded-md text-muted-foreground transition-colors hover:bg-red-50 hover:text-destructive"
+                                >
+                                  <Trash2 className="h-3.5 w-3.5" aria-hidden="true" />
+                                </button>
+                              </div>
+                              <Input
+                                value={field.label}
+                                onChange={(e) =>
+                                  updateCustomBankField(field.id, "label", e.target.value)
+                                }
+                                placeholder="Titre (ex. Pays de la banque)"
+                                aria-label={`Titre de la case ${idx + 1}`}
+                                className="h-9 text-xs"
+                              />
+                              <Input
+                                value={field.value}
+                                onChange={(e) =>
+                                  updateCustomBankField(field.id, "value", e.target.value)
+                                }
+                                placeholder="Valeur (masquée si vide)"
+                                aria-label={`Valeur de la case ${idx + 1}`}
+                                className="h-9 text-xs"
+                              />
+                            </div>
+                          ))}
+                        </div>
+                      )}
                     </div>
 
                     {/* Bouton d'aperçu en pop-up sur mobile / tablette */}

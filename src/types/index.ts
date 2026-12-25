@@ -191,10 +191,18 @@ export interface ContactInfoItem {
 
 export type ContactInfoInput = Omit<ContactInfoItem, "id" | "createdAt" | "updatedAt">;
 
+export interface BankCustomField {
+  id: string;
+  label: string;
+  value: string;
+}
+
 export interface BankPaymentDetails {
   accountHolder: string;
   iban: string;
   bic: string;
   bankName?: string;
+  bankAddress?: string;
   paymentReference?: string;
+  customFields?: BankCustomField[];
 }
